@@ -1,0 +1,54 @@
+{
+  "lang": "es",
+  "fish_voice_id": "",
+  "fish_api_base": "https://api.fish.audio",
+  "whisper_model": "small",
+  "whisper_lang": "es",
+  "default_format": "low-poly",
+  "target_duration_s": 30,
+  "target_wps": 2.77,
+  "target_lufs": -10.4,
+  "caption_share": 0.52,
+  "subtitle_font": "Anton",
+  "subtitle_font_path": "../recursos/fonts/Anton-Regular.ttf",
+  "sfx_dir": "../recursos/sfx-cc0",
+  "music_dir": "../recursos/musica-cc0",
+  "blender_bin": "blender",
+  "max_concurrent_renders": 1,
+  "formats": {
+    "low-poly": {
+      "engine": "EEVEE",
+      "resolution": [270, 480],
+      "upscale": 6,
+      "upscale_filter": "NEAREST",
+      "fps": 24
+    },
+    "roblox": {
+      "engine": "EEVEE",
+      "resolution": [1080, 1920],
+      "fps": 24
+    },
+    "cartoon": {
+      "engine": "EEVEE",
+      "resolution": [1080, 1920],
+      "fps": 24
+    },
+    "3d-documental": {
+      "engine": "EEVEE",
+      "resolution": [1920, 1080],
+      "fps": 30
+    },
+    "3d-animado": {
+      "engine": "CYCLES",
+      "resolution": [1080, 1920],
+      "samples": 128,
+      "fps": 24
+    },
+    "miniatura": {
+      "engine": "CYCLES",
+      "resolution": [1280, 720],
+      "samples": 256,
+      "fps": 1
+    }
+  }
+}

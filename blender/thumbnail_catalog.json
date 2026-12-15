@@ -1,0 +1,99 @@
+{
+  "version": "1.0.0",
+  "description": "Catálogo de miniaturas para canal faceless ES. Cada receta define qué renderizar.",
+  "defaults": {
+    "resolution": [1280, 720],
+    "engine": "BLENDER_EEVEE",
+    "background": "blue_void",
+    "blue_void_rgb": [82, 164, 222],
+    "font_title": "Anton-400.ttf",
+    "font_subtitle": "Montserrat-700.ttf",
+    "text_color": "#FFFFFF",
+    "text_shadow": true,
+    "emoji_position": "top_right"
+  },
+  "recipes": [
+    {
+      "id": "curiosidad_centrado",
+      "name": "Curiosidad centrado",
+      "description": "Sujeto centrado, título arriba, emoji reacción",
+      "layout": {
+        "subject": "center",
+        "subject_scale": 0.7,
+        "title": {"position": "top", "max_chars": 35, "font_size": 72},
+        "emoji": {"position": "top_right", "size": 96}
+      },
+      "cam_preset": "medium",
+      "examples": ["¿Cómo funcionan las puntadas? 😯", "¿Por qué las venas se ven azules? 🤔"]
+    },
+    {
+      "id": "versus_split",
+      "name": "Versus / comparación",
+      "description": "Dos sujetos a los lados, VS en el centro",
+      "layout": {
+        "subject_left": {"position": "left_third", "scale": 0.6},
+        "subject_right": {"position": "right_third", "scale": 0.6},
+        "vs_badge": {"position": "center", "text": "VS", "font_size": 96, "color": "#FF4444"},
+        "title": {"position": "bottom", "max_chars": 30, "font_size": 54}
+      },
+      "cam_preset": "wide",
+      "examples": ["Armor vs Bullets 🛡️", "Músculo vs Grasa 💪"]
+    },
+    {
+      "id": "zoom_detalle",
+      "name": "Zoom a detalle",
+      "description": "Close-up extremo del objeto/órgano, título lateral",
+      "layout": {
+        "subject": "center",
+        "subject_scale": 1.2,
+        "title": {"position": "left", "max_chars": 25, "font_size": 64, "rotation": -5},
+        "emoji": {"position": "bottom_right", "size": 80}
+      },
+      "cam_preset": "close",
+      "examples": ["¿Qué hay dentro de un quiste? 😬", "Así funciona el oído 👂"]
+    },
+    {
+      "id": "secuencia_pasos",
+      "name": "Secuencia / pasos",
+      "description": "3 mini-renders en fila mostrando el proceso",
+      "layout": {
+        "panels": 3,
+        "panel_layout": "horizontal_thirds",
+        "arrows_between": true,
+        "title": {"position": "top", "max_chars": 35, "font_size": 60}
+      },
+      "cam_preset": "medium",
+      "examples": ["Así se quita una astilla 😱", "Cómo funciona una sutura"]
+    },
+    {
+      "id": "revelacion",
+      "name": "Revelación / corte",
+      "description": "Sujeto con corte transversal mostrando el interior",
+      "layout": {
+        "subject": "center_left",
+        "subject_scale": 0.8,
+        "cutaway_visible": true,
+        "title": {"position": "right", "max_chars": 30, "font_size": 60},
+        "arrow": {"from": "cutaway", "to": "title"}
+      },
+      "cam_preset": "medium",
+      "examples": ["¿Qué pasa si tragas chicle? 🤔", "Dentro de una bala 💥"]
+    }
+  ],
+  "casting_rules": {
+    "primary_character": "Hero",
+    "secondary_pool": ["Doctor", "Scientist", "Worker", "Kid"],
+    "pick_by_topic": {
+      "medicina": "Doctor",
+      "ciencia": "Scientist",
+      "ingeniería": "Worker",
+      "niños": "Kid"
+    }
+  },
+  "workflow": [
+    "1. Elegir receta por tipo de contenido",
+    "2. Renderizar sujeto en Blender con cam_preset",
+    "3. Compositar título + emoji en PIL o ffmpeg",
+    "4. Verificar: texto legible a 120px de alto, contraste >4.5:1"
+  ]
+}
