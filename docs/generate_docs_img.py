@@ -222,9 +222,9 @@ for r in range(rows):
 label(d, "3D-ANIMATED · ALL SHOTS PREVIEW", 20, H - 40, font_sm, "#888")
 save(img, "preview_all_shots.png")
 
-# ── 3D-DOCUMENTARY (dark studio, neon data) ──────────────────────
+# ── 3D-DOCUMENTAL (dark studio, neon data) ──────────────────────
 
-print("3D-documentary:")
+print("3D-documental:")
 
 # template_2d
 img = Image.new("RGB", (W, H), "#0D1117")

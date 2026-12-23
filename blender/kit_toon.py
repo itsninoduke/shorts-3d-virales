@@ -1,8 +1,8 @@
 """Kit del formato cartoon W22: figuras de formas simples con contorno de casco invertido desigual, calcomanías de
 cara que se deslizan, lugares pintados sin tinta, recetas de luz y Cycles por tiers.
 
-Blender 5.x. Coordenadas: frente de personaje y coche = -Y; suelo XY, Z arriba. Implementación PROPIA: las cifras
-vienen de especificaciones/cartoon-shorts.md; los dibujos, materiales y código son nuestros.
+Blender 5.x. Coordenadas: frente de personaje y coche = -Y; suelo XY, Z arriba. Implementación PROPIA: dibujos,
+materiales y código propios.
 Los tiempos usan cuadros globales (el director los escribe en short.json) o fracciones del plano (`f(u)`).
 """
 import math

@@ -1,4 +1,4 @@
-"""Regla de la especificación low-poly-shorts §4.3: máximo 4 rondas por plano; si no se arregla, queda KEPT con su motivo."""
+"""Regla del formato low-poly: máximo 4 rondas por plano; si no se arregla, queda KEPT con su motivo."""
 import json
 import sys
 import tempfile

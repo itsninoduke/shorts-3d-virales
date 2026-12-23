@@ -1,7 +1,7 @@
 """Compositor de la casa en numpy (equivale al de Blender): bloom por luz, viñeta elíptica y negros levantados.
 
 Se aplica sobre los PNG del render; así los stills y los cuadros finales pasan por el MISMO acabado y se puede
-probar sin Blender. Valores de la especificación: viñeta elíptica 0,95 x 1,05 desenfocada 300 px (a 1440 de ancho),
+probar sin Blender. Valores de la receta: viñeta elíptica 0,95 x 1,05 desenfocada 300 px (a 1440 de ancho),
 negros +4 % hacia gris lila (0,36; 0,33; 0,45), corrección leve de verde (-0,018 sombras, -0,022 medios).
 """
 import numpy as np

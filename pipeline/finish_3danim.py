@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Acabado del 3d-animado (W25b): grano, viñeteado, glow sin quemar y etalonado por plano, cuadro a cuadro.
 
-Cadena (orden de la especificación): bloom solo de altas luces → suavidad de lente → viñeta (máscara elíptica
+Cadena (orden de la receta): bloom solo de altas luces → suavidad de lente → viñeta (máscara elíptica
 desenfocada, multiplicada) → grano blanco por cuadro (semilla = cuadro · 1,618, multiplicativo) → exposición por plano.
 Todo lo dimensional escala con ancho/1440. Pillow + numpy; sin Blender.
 Uso: finish_3danim.py <carpeta_cuadros|video_entrada> <salida> [--perfil perfil.json] [--shots shots.json]
@@ -17,7 +17,7 @@ from PIL import Image, ImageFilter
 
 PERFIL_BASE = {"expo": 0.0, "bloom": 0.12, "umbral": 0.85, "bloom_radio": 0.012, "suavidad": 0.4, "vineta": 0.15,
                "grano": 0.04, "techo": 0.985, "sat": 1.0, "bruma": 0.0, "bruma_color": (0.62, 0.66, 0.72), "bruma_curva": 1.4}
-# por plano del calco «Vasos sanguíneos» (parámetros de la especificación; «—» hereda la base)
+# por plano del calco «Vasos sanguíneos» (parámetros de la receta; «—» hereda la base)
 PERFILES = {
     1: {"expo": -0.55, "bloom": 0.12, "vineta": 0.08, "grano": 0.04},
     2: {"expo": -0.20, "bloom": 0.05, "vineta": 0.10, "grano": 0.03},

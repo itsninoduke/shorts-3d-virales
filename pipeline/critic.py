@@ -26,7 +26,7 @@ if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acent
 PY = "py" if os.name == "nt" else "python3"   # comando de Python que se muestra en los mensajes
 
 PASS_THRESHOLD = 7
-MAX_RONDAS = 4  # especificación low-poly-shorts §4.3: máximo 4 rondas por plano
+MAX_RONDAS = 4  # regla del formato low-poly: máximo 4 rondas por plano
 TIMEOUT_S = 900
 
 PROMPT_TEMPLATE = """Eres un director de arte DURO revisando los stills de preview de un short vertical 3D faceless

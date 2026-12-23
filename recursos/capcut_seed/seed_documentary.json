@@ -1,7 +1,7 @@
 {
   "type": "capcut_project_seed",
   "version": "1.0",
-  "description": "Plantilla CapCut para 3D-documentary (16:9). Incluye track de data-overlay para gráficos y visualizaciones.",
+  "description": "Plantilla CapCut para 3D-documental (16:9). Incluye track de data-overlay para gráficos y visualizaciones.",
   "project": {
     "name": "doc_3d_es",
     "fps": 30,

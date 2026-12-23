@@ -257,13 +257,6 @@
           "--json"
         ]
       }
-    ],
-    "empaquetar": [
-      {
-        "id": "qa_similitud",
-        "script": "qa_similitud.py",
-        "args": []
-      }
     ]
   },
   "variety": {

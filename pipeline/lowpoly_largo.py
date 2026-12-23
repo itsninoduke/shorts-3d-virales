@@ -1,7 +1,7 @@
 """Perfil `largo` del low-poly PSX (W20): planos, cámara y SFX. Python puro, sin Blender.
 
-Implementación propia de las cifras de especificaciones/low-poly-shorts.md (§2.4, §2.6, §2.13, §4.2).
-Sin tramado, sin cuantización de color y sin vibración de vértices: el original no los lleva.
+Cifras de planos, cámara y sonido del formato low-poly.
+Sin tramado, sin cuantización de color y sin vibración de vértices.
 """
 import math
 import random

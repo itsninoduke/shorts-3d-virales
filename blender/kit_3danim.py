@@ -92,7 +92,7 @@ def ajustes_3danim(preview=False, resolucion=1080, muestras=96, dispositivo="aut
     s.cycles.use_denoising = True
     s.cycles.denoiser = os.environ.get("W25_DENOISER") or ("OPTIX" if backend == "OPTIX" else "OPENIMAGEDENOISE")   # W25_DENOISER=OPENIMAGEDENOISE si OptiX no arranca (caja L40S)
     s.cycles.use_adaptive_sampling = True
-    s.cycles.adaptive_threshold = .03          # 0,015 no se distingue de 0,03 (medido en la especificación)
+    s.cycles.adaptive_threshold = .03          # 0,015 no se distingue de 0,03 (medido)
     s.cycles.seed = 317
     s.cycles.use_animated_seed = False
     s.cycles.max_bounces = 6

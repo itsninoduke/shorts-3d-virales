@@ -4,7 +4,7 @@
   "categories": {
     "school": [
       {"name": "desk_student", "mesh": "cube_stretched", "color": "#8B6914", "scale": [1.2, 0.6, 0.75]},
-      {"name": "chair_classroom", "mesh": "cube_stack", "color": "#4A4A4A", "scale": [0.5, 0.5, 0.9]},
+      {"name": "chair_aula", "mesh": "cube_stack", "color": "#4A4A4A", "scale": [0.5, 0.5, 0.9]},
       {"name": "blackboard", "mesh": "plane", "color": "#2C3E2C", "scale": [3.0, 0.1, 1.8]},
       {"name": "backpack", "mesh": "cube_rounded", "color": "#E74C3C", "scale": [0.3, 0.2, 0.4]},
       {"name": "book_stack", "mesh": "cube_stack_3", "color": "#3498DB", "scale": [0.3, 0.2, 0.25]}

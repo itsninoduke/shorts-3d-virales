@@ -14,7 +14,7 @@ RES = (540, 960)
 MUESTRAS = 2
 SIN_CLAY = ("3d-documental", "miniatura", "micro-historia-3d", "micro-drama-cine")
 
-# Movimiento del clay. La especificación de informational-3d-shorts no da una cifra de movimiento por plano (el gate 4
+# Movimiento del clay. La receta del formato informacional no da una cifra de movimiento por plano (el gate 4
 # habla de "alguien > 5 % del alto quieto", que exige seguir a cada actor en la escena, no solo el video). Medimos
 # entonces algo que se puede comprobar sobre los cuadros: fracción de píxeles que cambian entre el primer y el último
 # cuadro del plano (canal máximo, diferencia > UMBRAL_PIXEL/255). Un plano vivo (cámara o sujeto) cambia bastante más

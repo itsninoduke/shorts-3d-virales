@@ -1,4 +1,4 @@
-"""Sonido (diferencia 8): plan de efectos literales, niveles por categoría y reglas de mezcla de la especificación.
+"""Sonido (diferencia 8): plan de efectos literales, niveles por categoría y reglas de mezcla de la receta.
 
 Enganche W06: la mezcla real (ffmpeg) la hace el módulo de audio; este módulo escribe `sonido.json` y calcula los
 niveles. Sin ducking: cada sonido mantiene un nivel de principio a fin.
@@ -178,7 +178,7 @@ def plan_sonido(plan, lugares=None, musica="bajo_caminante", espacio_por_lugar=N
 
 
 def validar(sonido, duracion_s):
-    """Errores del plan de sonido contra la especificación."""
+    """Errores del plan de sonido contra la receta."""
     errs = []
     if sonido.get("ducking"):
         errs.append("la música no lleva ducking")

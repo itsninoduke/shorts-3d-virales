@@ -1,6 +1,6 @@
 # Proyecto ejemplo: Miniatura viral — «¿Y si dejas de dormir?»
 
-Formato: blender-thumbnail (Cycles, 1280×720) | Tipo: miniatura estática para YouTube
+Formato: miniatura 3D (Cycles, 1280×720) | Tipo: miniatura estática para YouTube
 
 ## Composición
 
