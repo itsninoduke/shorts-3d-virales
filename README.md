@@ -6,7 +6,7 @@ Skill de Claude Code para producir shorts faceless en español de punta a punta:
 
 ## Formatos
 
-Low-poly, documental 3D, 3D animado, informacional con corte, cartoon y roblox. Además, miniatura 3D y dos formatos de video generado con IA. Cada uno tiene su guía en [`formatos/`](formatos/).
+Low-poly, documental 3D, 3D animado, informacional con corte, cartoon (con el perfil pro nuevo), roblox y «Resulta que…» (datos curiosos con tarjetas). Low-poly y roblox traen además un modo premium en beta. Además, miniatura 3D y dos formatos de video generado con IA. Cada uno tiene su guía en [`formatos/`](formatos/).
 
 ## Instalar
 

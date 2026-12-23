@@ -1,0 +1,24 @@
+{
+  "slug": "cartoon-pro-demo",
+  "formato": "cartoon",
+  "perfil": "pro",
+  "estilo": "cartoon",
+  "resolution": "2k",
+  "ficcion": true,
+  "titulo": "El pueblo puso un radar para que frenaran. Se volvió un marcador",
+  "descripcion": "Un radar, un número y una abuela en primer lugar. Se llama ley de Goodhart: cuando una medida se vuelve la meta, deja de servir para medir. Animado entero en Blender con Claude.",
+  "cta": "",
+  "tags": [
+    "cartoon",
+    "shorts",
+    "blender",
+    "animacion 3d",
+    "ia",
+    "claude",
+    "ley de goodhart"
+  ],
+  "resalta": [
+    "ley de Goodhart"
+  ],
+  "parpadeos": []
+}

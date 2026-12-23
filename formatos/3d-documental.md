@@ -160,5 +160,8 @@ catálogo de `qa_doc` y exigen `titulo` y `nota` (fuente) en el plano. Campos de
 - `archivo_vf` (cadena ffmpeg: recorte, grado, grano) y `archivo_bucle` (repite un clip corto); `titulo` sobre archivo usa banda blanca.
 - Escenas y gráficos: título ≥ 4 % del alto de tinta; mediana de plano entre 3 y 8 s.
 Comandos exactos, en orden: `render-nube.md` → «Documental 3D horizontal».
-Si tras las rondas de stills algo sigue bajo 7, queda como KEPT (se dice, no bloquea) y el critic automático deja pasar el
-render; no se usa `--force`.
+Si tras las rondas de stills un plano sigue bajo 7, FALLA y bloquea el render. Rehazlo desde cero y registra
+`auditar ... --rehacer N` con cuadros distintos para obtener una ronda más, o quítalo del guion. Solo la persona
+dueña del canal puede usar `--aceptar-bajo-barra N --motivo "..."` (mínimo 15 caracteres); un agente nunca lo usa
+por su cuenta. El gate y el sello declaran los planos aceptados con nota y motivo. La aceptación caduca con cuadros
+distintos o un nuevo veredicto; una película bajo su umbral siempre falla. No se usa `--force`.

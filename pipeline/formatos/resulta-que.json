@@ -1,0 +1,34 @@
+{
+  "id": "resulta-que",
+  "schema_version": 1,
+  "extends": "low-poly",
+  "status": "ready",
+  "fps": 30,
+  "engine": "COMPOSICION_2D",
+  "resolution": [1440, 2560],
+  "upscale": 1,
+  "adapter": "pipeline.resulta_que.cli:dispatch",
+  "scaffold": "pipeline.resulta_que.scaffold:create",
+  "styles": {},
+  "lint": {
+    "mode": "datos-rapidos",
+    "validator": "resulta_que.guion",
+    "words": {"min": 75, "max": 105},
+    "duration_s": {"min": 30, "max": 45}
+  },
+  "plan": {"validator": "resulta_que.voz", "count": {"min": 20, "max": 26}, "shot_duration": {"min": 0.6, "max": 2.4}, "duration_s": {"min": 30, "max": 45}},
+  "qa": {"duration_s": {"min": 30, "max": 45, "target": 33}, "resolution": [[1440, 2560]], "lufs": {"tol": 1.5}},
+  "subs": {"profile": "palabra", "renderer": "resulta_que.render", "font": "Anton", "size": 160, "outline": 13, "anchor_y": 0.586, "max_words": 1},
+  "steps": ["new", "guion", "lint", "voz", "cazar", "elegir", "jurado", "render", "qa", "final", "publicar"],
+  "step_files": {"guion": ["guion.json"], "voz": ["voz.wav", "tarjetas.json"], "cazar": ["medios/*/candidatos.json"], "elegir": ["elecciones.txt"], "jurado": ["jurado/hoja.jpg"], "render": ["*_final.mp4"]},
+  "prereqs": {"voz": ["lint"], "render": ["voz", "elegir"], "qa": ["render"], "publicar": ["qa"]},
+  "gates": {
+    "render": [],
+    "final": [],
+    "qa": [
+      {"id": "qa_resulta_que", "script": "qa_resulta_que.py", "args": ["{video}", "--short", "{short}", "--json"]}
+    ]
+  },
+  "variety": {"nota": "La variedad la exige el chequeo de elecciones (casi duplicados, mismo tema, repeticiones)."},
+  "audio": {"target_lufs": -17, "tp_max_db": -1.5, "musica_db": -12}
+}

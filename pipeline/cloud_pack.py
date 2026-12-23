@@ -7,7 +7,7 @@ Uso:  python3 pipeline/cloud_pack.py <slug> [-o salida.tar] [--etapa stills|clay
 Deja un .tar con el skill (sin secretos ni referencias) + shorts/<slug>, listo para que
 pipeline/cloud_box.sh lo renderice en la máquina remota. Imprime tamaño y md5.
 """
-import argparse, hashlib, io, json, os, re, sys, tarfile, tempfile
+import argparse, hashlib, io, json, os, re, shutil, sys, tarfile, tempfile
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -22,7 +22,8 @@ def fuera_short(etapa):
     return FUERA_SHORT - {"stills"} if etapa == "clay" else FUERA_SHORT
 
 
-def filtro(excluir):
+def filtro(excluir, audio=()):
+    """`audio`: archivos de sonido del short que sí viajan (el cartoon pro monta la película en la caja)."""
     def f(info: tarfile.TarInfo):
         partes = Path(info.name).parts
         name = Path(info.name).name
@@ -30,6 +31,8 @@ def filtro(excluir):
                 or name.endswith((".pem", ".key", ".tar", ".tar.gz")) or info.issym() or info.islnk()
                 or any(word in name.lower() for word in ("credentials", "cookies", "token", "secrets"))):
             return None
+        if name in audio and "shorts" in partes and "mix_stems" not in partes:
+            return info
         if info.name.endswith((".mp4", ".wav")) and "shorts" in partes and "archivo" not in partes:
             return None  # el render no necesita audio ni videos (salvo los clips de archivo del documental)
         return info
@@ -49,11 +52,53 @@ def polyhaven_dirs():
     return dirs + [SKILL / "recursos" / "psx" / "polyhaven", Path.home() / ".cache" / "canal-faceless" / "polyhaven"]
 
 
+def _disponibles():
+    """{id: carpeta} de los props ya bajados; la primera carpeta que lo tiene gana."""
+    out = {}
+    for base in polyhaven_dirs():
+        for d in (base.iterdir() if base.is_dir() else ()):
+            if d.is_dir():
+                out.setdefault(d.name, d)
+    return out
+
+
+def _copiar_props(ids, disponibles, max_px, prefijo):
+    """Copia temporal de los props con las texturas a ≤ `max_px`. Si algo falla, no deja la copia a medias."""
+    from PIL import Image
+    tmp = Path(tempfile.mkdtemp(prefix=prefijo))
+    try:
+        for pid in ids:
+            for f in disponibles[pid].rglob("*"):
+                if not f.is_file():
+                    continue
+                dest = tmp / pid / f.relative_to(disponibles[pid])
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if f.suffix.lower() in (".jpg", ".jpeg", ".png"):
+                    with Image.open(f) as im:
+                        im.thumbnail((max_px, max_px))
+                        im.save(dest)
+                else:
+                    dest.write_bytes(f.read_bytes())
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    return tmp
+
+
+def props_premium(short, max_px=1024):
+    """Modelos de Poly Haven que nombran las escenas de un short premium, con texturas a ≤ `max_px`."""
+    escena = short / "escenas.py"
+    texto = escena.read_text(encoding="utf-8", errors="replace") if escena.is_file() else ""
+    disponibles = _disponibles()
+    ids = sorted(p for p in disponibles if re.search(rf"""["']{re.escape(p)}["']""", texto))
+    faltan = sorted(set(re.findall(r"""prop\(\s*['"]([A-Za-z0-9_]+)['"]""", texto)) - set(disponibles))
+    return _copiar_props(ids, disponibles, max_px, "cf_polyhaven_premium_"), ids, faltan
+
+
 def props_polyhaven(max_px=256):
     """Props de Poly Haven del catálogo de low-poly (recursos/props_largo.json) que el alumno ya bajó, con texturas
     a ≤ `max_px` (el look PSX usa texturas Closest). Sin ellos la caja renderizaría cajas de color en vez de objetos.
     Devuelve (carpeta temporal, ids incluidos, ids que faltan)."""
-    from PIL import Image
     catalogo = SKILL / "recursos" / "props_largo.json"
     if not catalogo.is_file():
         return None, [], []
@@ -62,55 +107,19 @@ def props_polyhaven(max_px=256):
     escena = "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in (SKILL / "blender").glob("*.py")
                        if f.name.startswith(("escena", "sets_", "special_", "kit_lowpoly")))
     ids = sorted({f["id"] for name, f in props.items() if f.get("id") and re.search(rf"""["']{re.escape(name)}["']""", escena)})
-    tmp = Path(tempfile.mkdtemp(prefix="cf_polyhaven_"))
-    incluidos, faltan = [], []
-    for pid in ids:
-        origen = next((d / pid for d in polyhaven_dirs() if (d / pid).is_dir()), None)
-        if origen is None:
-            faltan.append(pid)
-            continue
-        for f in origen.rglob("*"):
-            if not f.is_file():
-                continue
-            dest = tmp / pid / f.relative_to(origen)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            if f.suffix.lower() in (".jpg", ".jpeg", ".png"):
-                with Image.open(f) as im:
-                    im.thumbnail((max_px, max_px))
-                    im.save(dest)
-            else:
-                dest.write_bytes(f.read_bytes())
-        incluidos.append(pid)
-    return tmp, incluidos, faltan
+    disponibles = _disponibles()
+    incluidos = [p for p in ids if p in disponibles]
+    return _copiar_props(incluidos, disponibles, max_px, "cf_polyhaven_"), incluidos, [p for p in ids if p not in disponibles]
 
 
 def props_polyhaven_doc(max_px=1024):
     """Props de Poly Haven que nombran las escenas del documental (blender/escenas_doc.py y kit_doc.py), con texturas a
     ≤ `max_px` (Cycles las ve de cerca). Sin ellos la caja dibujaría cajas en vez de muebles. Mismo contrato que props_polyhaven."""
-    from PIL import Image
     codigo = "\n".join((SKILL / "blender" / n).read_text(encoding="utf-8", errors="replace") for n in ("escenas_doc.py", "kit_doc.py"))
-    disponibles = {}
-    for base in polyhaven_dirs():                       # la primera carpeta que lo tiene gana (POLYHAVEN_CACHE, luego las del skill)
-        for d in (base.iterdir() if base.is_dir() else ()):
-            if d.is_dir():
-                disponibles.setdefault(d.name, d)
+    disponibles = _disponibles()
     ids = sorted(p for p in disponibles if re.search(rf"""["']{re.escape(p)}["']""", codigo))
     pedidos = sorted(set(re.findall(r"""prop\(\s*['"]([A-Za-z0-9_]+)['"]""", codigo)))
-    faltan = [p for p in pedidos if p not in disponibles]
-    tmp = Path(tempfile.mkdtemp(prefix="cf_polyhaven_doc_"))
-    for pid in ids:
-        for f in disponibles[pid].rglob("*"):
-            if not f.is_file():
-                continue
-            dest = tmp / pid / f.relative_to(disponibles[pid])
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            if f.suffix.lower() in (".jpg", ".jpeg", ".png"):
-                with Image.open(f) as im:
-                    im.thumbnail((max_px, max_px))
-                    im.save(dest)
-            else:
-                dest.write_bytes(f.read_bytes())
-    return tmp, ids, faltan
+    return _copiar_props(ids, disponibles, max_px, "cf_polyhaven_doc_"), ids, [p for p in pedidos if p not in disponibles]
 
 
 def main():
@@ -141,28 +150,40 @@ def main():
         if motor not in (None, "cycles"):
             sys.exit("3d-animado requiere --motor cycles")
         motor = "cycles"
-    plan = {"slug": a.slug, "motor": motor, "formato": meta.get("formato"),
+    pro = meta.get("formato") == "cartoon" and meta.get("perfil") == "pro"
+    if pro and a.etapa == "frames" and not (short / "mix.wav").is_file():
+        sys.exit(f"Falta la mezcla: corre primero `studio.py audio {a.slug}` (la caja monta la película entera con ella)")
+    plan = {"slug": a.slug, "motor": motor, "formato": meta.get("formato"), "perfil": meta.get("perfil"),
             "render": meta.get("render", {}), "estimacion": "studio.py estimar " + a.slug}
-    if meta.get("formato") == "3d-documental":
+    if meta.get("premium"):
+        motor = "cycles"
+        plan["motor"] = motor
+        props, incluidos, faltan = props_premium(short)
+        if faltan:
+            shutil.rmtree(props, ignore_errors=True)
+            sys.exit(f"Faltan modelos de Poly Haven: {', '.join(faltan)} (setup/descargar_premium.py --polyhaven <id>)")
+    elif meta.get("formato") == "3d-documental":
         props, incluidos, faltan = props_polyhaven_doc()
     else:
         props, incluidos, faltan = props_polyhaven() if meta.get("formato") == "low-poly" else (None, [], [])
     if faltan:
         print(f"AVISO: {len(faltan)} props de Poly Haven sin bajar ({', '.join(faltan[:6])}{'…' if len(faltan) > 6 else ''}): "
               "la caja dibujará cajas de color en su lugar. Bájalos con `python3 setup/descargar_psx.py --polyhaven <id>`.")
-    with tarfile.open(out, "w") as t:
-        t.add(SKILL, arcname="skill", filter=filtro(FUERA_SKILL))
-        if props:
-            t.add(props, arcname="polyhaven")
-        t.add(short, arcname=f"shorts/{a.slug}", filter=filtro(fuera_short(a.etapa)))
-        data = json.dumps(plan, ensure_ascii=False, indent=2).encode("utf-8")
-        info = tarfile.TarInfo("render_plan.json")
-        info.size = len(data)
-        t.addfile(info, io.BytesIO(data))
+    try:
+        with tarfile.open(out, "w") as t:
+            t.add(SKILL, arcname="skill", filter=filtro(FUERA_SKILL))
+            if props:
+                t.add(props, arcname="polyhaven")
+            t.add(short, arcname=f"shorts/{a.slug}", filter=filtro(fuera_short(a.etapa) | ({"banco", "mix_stems", "clay"} if pro else set()), ("mix.wav", "voz.wav") if pro else ()))
+            data = json.dumps(plan, ensure_ascii=False, indent=2).encode("utf-8")
+            info = tarfile.TarInfo("render_plan.json")
+            info.size = len(data)
+            t.addfile(info, io.BytesIO(data))
+    finally:
+        if props:                       # copia temporal con las texturas reducidas: no se queda aunque el tar falle
+            shutil.rmtree(props, ignore_errors=True)
     if props:
-        import shutil
-        shutil.rmtree(props, ignore_errors=True)
-        print(f"Props de Poly Haven incluidos: {len(incluidos)} (texturas ≤ {1024 if meta.get('formato') == '3d-documental' else 256} px)")
+        print(f"Props de Poly Haven incluidos: {len(incluidos)} (texturas ≤ {1024 if meta.get('formato') == '3d-documental' or meta.get('premium') else 256} px)")
     md5 = hashlib.md5(out.read_bytes()).hexdigest()
     print(f"OK {out} {out.stat().st_size/1e6:.1f} MB md5 {md5}")
 

@@ -108,14 +108,10 @@ def gate_passed(d: Path, gate: str) -> bool:
     # El critic solo cuenta si lo hizo el revisor independiente (critic --auto), no notas propias.
     if gate == "critic" and data.get("modo") != "auto":
         return False
-    if gate == "critic" and not data.get("passed"):
-        return _critic_kept(d)
+    if gate == "critic":
+        import critic
+        return critic.comprobar_gate(d, data)[0]
     return bool(data.get("passed"))
-
-
-def _critic_kept(d: Path) -> bool:
-    import rondas
-    return rondas.critic_kept(d)
 
 
 def load_config() -> dict:

@@ -1,5 +1,9 @@
 # Cartoon: personajes blancos en un mundo con detalle
 
+**¿Tienes GPU NVIDIA, una Mac con chip M potente o créditos de Higgsfield? Usa el perfil pro:** `new mi-historia cartoon --perfil pro`.
+Es otro motor, con el mundo en 3D realista, y tiene su propia guía: [cartoon-pro.md](cartoon-pro.md). Lo que sigue es el
+cartoon que se dibuja en cualquier computadora.
+
 El formato tiene dos kits y el short decide cuál usa:
 
 - **Acabado completo (el probado de punta a punta)**: `blender/kit_toon.py`, con `short.json`. Lo genera

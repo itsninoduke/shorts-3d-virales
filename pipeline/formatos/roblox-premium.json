@@ -1,0 +1,24 @@
+{
+  "id": "roblox-premium",
+  "schema_version": 1,
+  "extends": "roblox",
+  "engine": "CYCLES",
+  "resolution": [1080, 1440],
+  "kit": "kit_roblox_mundo",
+  "samples": 40,
+  "lint": {"words": {"min": 70, "max": 140}, "duration_s": {"min": 26, "max": 45}, "display_duration": 34},
+  "plan": {"count": {"min": 4, "max": 12}, "shot_duration": {"min": 2.0, "max": 16.0}, "median_s": {"min": 3.0, "max": 9.0}, "duration_s": {"min": 26, "max": 45}},
+  "qa": {"duration_s": {"min": 26, "max": 45, "target": 34}, "resolution": [[1080, 1440]]},
+  "subs": {"profile": "roblox-premium", "renderer": "finish_roblox", "font": "Montserrat", "size": 82, "max_words": 1, "anchor_y": 0.692, "outline": 4, "shadow_offset": [3, 5], "grito_rojo": false},
+  "variety": {"lugares_min": 3, "lugar_max_pct": 40, "fija_max_pct": 0, "lugares_ignorar": [], "zona_ancla": false},
+  "gates": {
+    "qa": [
+      {"id": "qa", "script": "qa_short.py", "args": ["{video}", "--json", "--formato", "{formato}"], "optional_files": {"subs.srt": ["--subs", "{short}/subs.srt"], "words.json": ["--words", "{short}/words.json"]}},
+      {"id": "qa_premium_roblox", "script": "qa_premium_roblox.py", "args": ["{short}", "--video", "{video}", "--json"]},
+      {"id": "qa_variedad", "script": "qa_variedad.py", "args": ["{short}", "--formato", "{formato}", "--json"]},
+      {"id": "qa_cuadros", "script": "qa_cuadros.py", "args": ["{video}", "--json"], "optional_files": {"subs.srt": ["--srt", "{short}/subs.srt"], "words.json": ["--words", "{short}/words.json"]}},
+      {"id": "qa_rondas", "script": "qa_rondas.py", "args": ["{short}", "--etapa", "review", "--json"]}
+    ]
+  },
+  "audio": {"target_lufs": -14, "tp_max_db": -1.0, "musica_db": -12, "fade_s": 0.9}
+}

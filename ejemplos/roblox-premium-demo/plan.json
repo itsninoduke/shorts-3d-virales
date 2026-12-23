@@ -1,0 +1,62 @@
+[
+  {
+    "start_word": 0,
+    "end_word": 18,
+    "cam_type": "wide",
+    "description": "Un árbol camina sobre sus raíces por la calle y la cámara sube hasta mostrar la aldea",
+    "lugar": "entrada de la aldea",
+    "tipo": "general",
+    "camara": "dolly",
+    "props": []
+  },
+  {
+    "start_word": 19,
+    "end_word": 28,
+    "cam_type": "medium",
+    "description": "Un árbol se lleva una casa puesta mientras los dueños corren detrás",
+    "lugar": "calle de la casa",
+    "tipo": "medio",
+    "camara": "travelling",
+    "props": []
+  },
+  {
+    "start_word": 29,
+    "end_word": 44,
+    "cam_type": "medium",
+    "description": "Vecinos amarran casas con cuerdas y la cámara llega al cartel NUNCA ABRACES UN ÁRBOL",
+    "lugar": "plaza del cartel",
+    "tipo": "medio",
+    "camara": "dolly",
+    "props": []
+  },
+  {
+    "start_word": 45,
+    "end_word": 59,
+    "cam_type": "close",
+    "description": "Tito, con capucha roja, solo y triste mientras los demás están acompañados",
+    "lugar": "centro de la plaza",
+    "tipo": "primer_plano",
+    "camara": "orbita",
+    "props": []
+  },
+  {
+    "start_word": 60,
+    "end_word": 74,
+    "cam_type": "low",
+    "description": "De noche el árbol más viejo se levanta, todos huyen y Tito lo abraza",
+    "lugar": "pie del árbol viejo",
+    "tipo": "medio",
+    "camara": "dolly",
+    "props": []
+  },
+  {
+    "start_word": 75,
+    "end_word": 92,
+    "cam_type": "crane",
+    "description": "El árbol se sienta y el pueblo entero abraza árboles",
+    "lugar": "aldea al atardecer",
+    "tipo": "general",
+    "camara": "dolly",
+    "props": []
+  }
+]

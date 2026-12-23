@@ -20,6 +20,7 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -145,6 +146,9 @@ def build_prompt(short_dir: Path, stills: list[Path], formato: str) -> str:
     if formato == "3d-animado":     # W60: 3D animado = Cycles fotorrealista tipo infografía animada, no low-poly PSX
         prompt = prompt.replace("(low-poly PSX: píxel grande, colores planos, luz simple)",
                                 "(3D animado en Cycles: materiales y luz realistas, tomas de infografía animada; NO es low-poly PSX y no restes por no serlo)")
+    if formato == "cartoon":        # mundo 3D realista con figuras dibujadas: tampoco es low-poly PSX
+        prompt = prompt.replace("(low-poly PSX: píxel grande, colores planos, luz simple)",
+                                "(mundo 3D con materiales y luz de verdad, y figuras de dibujo animado con cabeza blanca redonda y línea de tinta; NO es low-poly PSX)")
     prompt = prompt.format(formato=formato, planos="\n".join(lineas))
     if refs:
         prompt += CALCO_BLOQUE
@@ -222,24 +226,15 @@ def count_rondas(result: dict, reviewed_ids, rondas: dict[int, int]) -> dict[int
     return nuevas
 
 
-def kept_shots(result: dict, rondas: dict[int, int]) -> list[dict]:
-    """Planos bajo el umbral que agotaron MAX_RONDAS: quedan KEPT con su nota y su motivo."""
-    kept = []
-    for shot in result.get("shots", []):
-        i = int(shot.get("id", -1))
-        avg = float(shot.get("promedio", 0))
-        if avg < PASS_THRESHOLD and rondas.get(i, 0) >= MAX_RONDAS:
-            fixes = shot.get("fixes") or []
-            kept.append({"id": i, "promedio": avg, "rondas": rondas[i],
-                         "motivo": "; ".join(fixes) if fixes else (shot.get("nota") or "sin fixes especificados")})
-    return kept
-
-
-def evaluate_result(result: dict, expected_ids: list[int], rondas: dict[int, int] | None = None
+def evaluate_result(result: dict, expected_ids: list[int], rondas: dict[int, int] | None = None, short_dir=None
                     ) -> tuple[bool, list[str]]:
-    """Bloquea por cada plano bajo el umbral, salvo los que agotaron sus rondas (KEPT)."""
+    """Las rondas agotadas nunca dispensan una nota baja; solo su aceptación humana vigente."""
     errors = []
-    kept_ids = {k["id"] for k in kept_shots(result, rondas or {})}
+    aceptados = set()
+    if short_dir is not None:
+        import rondas as R
+        if R.critic_aceptado(short_dir):
+            aceptados = {a["plano"] for a in R.aceptados_bajo_barra(short_dir, "stills")}
     shots = result.get("shots", [])
     got = {int(s.get("id", -1)) for s in shots}
     falt = [i for i in expected_ids if i not in got]
@@ -247,7 +242,7 @@ def evaluate_result(result: dict, expected_ids: list[int], rondas: dict[int, int
         errors.append(f"El revisor no puntuó los planos {falt}")
     for shot in shots:
         avg = float(shot.get("promedio", 0))
-        if avg < PASS_THRESHOLD and int(shot.get("id", -1)) not in kept_ids:
+        if avg < PASS_THRESHOLD and int(shot.get("id", -1)) not in aceptados:
             fixes = shot.get("fixes", [])
             errors.append(f"Plano #{shot.get('id', '?')}: {avg:.1f}/10 — "
                           f"{'; '.join(fixes) if fixes else 'sin fixes especificados'}"
@@ -255,13 +250,33 @@ def evaluate_result(result: dict, expected_ids: list[int], rondas: dict[int, int
     return len(errors) == 0, errors
 
 
-def save_gate(short_dir: Path, passed: bool, result: dict | None, errors: list[str], modo: str,
-              kept: list[dict] | None = None):
+def comprobar_gate(short_dir: Path, data: dict) -> tuple[bool, str]:
+    """Revalida también los sellos viejos que dejaban pasar por agotar rondas."""
+    import rondas as R
+    scores = data.get("scores")
+    if data.get("kept") and not scores:
+        return False, "critic FALLÓ: el sello antiguo dispensó notas bajas; repite la revisión"
+    if scores:
+        ids = [still_id(s, i) for i, s in enumerate(find_stills(short_dir), 1)]
+        ok, errors = evaluate_result(scores, ids, short_dir=short_dir)
+        if not ok:
+            return False, "critic FALLÓ: " + "; ".join(errors)
+    e = R.cargar(short_dir)["etapas"].get("stills")
+    if e and e["rondas"]:
+        ok, lineas = R.gate(short_dir, "stills")
+        if not ok:
+            return False, "; ".join(l for l in lineas if l.startswith("FALLA"))
+    if data.get("passed") or (scores and data.get("modo") == "auto" and R.critic_aceptado(short_dir)):
+        return True, ""
+    return False, "critic FALLÓ: " + "; ".join(data.get("errors") or ["sin detalle"])
+
+
+def save_gate(short_dir: Path, passed: bool, result: dict | None, errors: list[str], modo: str):
     gates_dir = short_dir / ".gates"
     gates_dir.mkdir(exist_ok=True)
     (gates_dir / "critic.json").write_text(json.dumps({
         "gate": "critic", "passed": passed, "modo": modo, "errors": errors, "scores": result,
-        "kept": kept or [], "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
@@ -352,13 +367,14 @@ def main():
         save_rondas(short_dir, rondas)
     else:
         rondas = {}
-    kept = kept_shots(result, rondas)
+    import rondas as R
+    R.invalidar_aceptaciones(short_dir, "stills")  # un veredicto nuevo exige otra decisión humana
     passed, errors = evaluate_result(result, all_ids, rondas)
-    save_gate(short_dir, passed, result, errors, modo, kept)
+    save_gate(short_dir, passed, result, errors, modo)
 
     if args.json_out:
         print(json.dumps({"gate": "critic", "passed": passed, "modo": modo, "errors": errors,
-                          "kept": kept, "scores": result}, indent=2, ensure_ascii=False))
+                          "scores": result}, indent=2, ensure_ascii=False))
         sys.exit(0 if passed else 1)
 
     if modo == "manual":
@@ -372,12 +388,7 @@ def main():
         for fix in shot.get("fixes", []):
             print(f"      → {fix}")
     print()
-    if passed and kept:
-        print(f"  {yellow}PASA con {len(kept)} plano(s) KEPT{reset} (agotaron {MAX_RONDAS} rondas bajo {PASS_THRESHOLD}):")
-        for k in kept:
-            print(f"      #{k['id']}: {k['promedio']:.1f}/10 — {k['motivo']}")
-        print()
-    elif passed:
+    if passed:
         print(f"  {green}PASA{reset} — todos los planos >= {PASS_THRESHOLD}/10.\n")
     else:
         print(f"  {red}FALLA{reset} — corregir:\n")

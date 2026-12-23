@@ -84,6 +84,8 @@ else
   curl -sSfL -o pack.tar "$URL"
   [[ -z "$MD5" ]] || { [[ "$(md5sum pack.tar | cut -d' ' -f1)" == "$MD5" ]] || { echo "md5 del paquete no coincide" >&2; exit 1; }; cp pack.tar "$W/cache/packs/$MD5.tar"; }
 fi
+# Cartoon pro: los cuadros de la corrida anterior de este short se quedan en el disco de la caja; solo se dibuja lo que cambió.
+[[ ! -f "shorts/$SLUG/frames/planos.json" ]] || { rm -rf cuadros_previos; mv "shorts/$SLUG/frames" cuadros_previos; }
 rm -rf skill shorts polyhaven && tar xf pack.tar && rm -f pack.tar
 [[ -d skill/recursos/assets-3d/cache ]] && export ASSETS_3D_CACHE="$PWD/skill/recursos/assets-3d/cache"  # el paquete trae sus texturas
 
@@ -99,9 +101,18 @@ fi
 if [[ -f render_plan.json ]] && grep -q '"formato": "3d-animado"' render_plan.json && [[ ! -f skill/recursos/assets-3d/cache/makehuman/base.obj ]]; then
   python3 skill/setup/descargar_miniatura.py humano || echo "AVISO: no se pudo bajar la malla humana base"
 fi
+# Cartoon pro: biblioteca propia (una vez, queda en /workspace/cache) y las librerías del acabado.
+PRO=0
+if [[ -f render_plan.json ]] && grep -q '"perfil": "pro"' render_plan.json; then
+  PRO=1
+  python3 -c "import cv2, numpy, PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages opencv-python-headless numpy pillow >/dev/null 2>&1 \
+    || python3 -m pip install -q opencv-python-headless numpy pillow
+  export CARTOON_PRO_LIB=/workspace/cache/cartoon-pro CARTOON_CC0=/workspace/cache/cartoon-cc0-pro CARTOON_FUENTES="$PWD/skill/recursos/fonts"
+  python3 skill/setup/descargar_cartoon_pro.py --out "$CARTOON_PRO_LIB" --cc0 "$CARTOON_CC0" || { echo "ERROR: falta la biblioteca del cartoon pro" >&2; exit 6; }
+fi
 # W60: el cartoon dibuja autos (Kenney Car Kit), árboles y cielos CC0 que no viajan en el paquete (sin ellos: «Falta el auto police»).
 # Se bajan una vez a /workspace/cache/cartoon-cc0 (persiste entre cajas) y W22_CC0 apunta ahí.
-if [[ -f render_plan.json ]] && grep -q '"formato": "cartoon"' render_plan.json || grep -q '"formato": "cartoon"' "shorts/$SLUG/meta.json" 2>/dev/null; then
+if [[ "$PRO" == 0 ]] && { [[ -f render_plan.json ]] && grep -q '"formato": "cartoon"' render_plan.json || grep -q '"formato": "cartoon"' "shorts/$SLUG/meta.json" 2>/dev/null; }; then
   if [[ ! -d /workspace/cache/cartoon-cc0/kenney-car-kit ]]; then
     ( cd skill && python3 setup/descargar_escena_cartoon.py --res 1k && mkdir -p /workspace/cache && rm -rf /workspace/cache/cartoon-cc0 \
       && mv recursos/cartoon-cc0 /workspace/cache/cartoon-cc0 ) || echo "AVISO: no se pudieron bajar los assets CC0 del cartoon"
@@ -110,6 +121,11 @@ if [[ -f render_plan.json ]] && grep -q '"formato": "cartoon"' render_plan.json 
 fi
 # W60: en la caja L40S el denoiser OptiX no se crea ("Failed to create OptiX denoiser"); el 3d-animado usa OIDN (la imagen es la misma)
 export W25_DENOISER="${W25_DENOISER:-OPENIMAGEDENOISE}"
+# Premium de roblox: modelos, texturas y cielos CC0 reales (no viajan en el paquete; se bajan una vez a la caché).
+if grep -q '"formato": "roblox-premium"' "shorts/$SLUG/meta.json" 2>/dev/null; then
+  export ASSETS_3D_CACHE="$W/cache/assets-3d"
+  python3 skill/setup/descargar_mundo.py || { echo "ERROR: no se pudieron bajar los assets del mundo" >&2; exit 6; }
+fi
 printf '{"blender_bin": "%s"}\n' "$BD/blender" > skill/pipeline/config.local.json
 t0=$(date +%s)
 if [[ -z "$MOTOR" && -f render_plan.json ]]; then
@@ -125,16 +141,29 @@ if [[ "$ESTIMAR" == 1 ]]; then
 fi
 SAL=(); NOMBRE="${SLUG}_${MODO}.tar"
 case "$MODO" in
-  stills) python3 skill/pipeline/studio.py stills "$SLUG" --shots "$PLANOS" "${EXTRA[@]}"; SAL=(stills) ;;
+  stills) python3 skill/pipeline/studio.py stills "$SLUG" --shots "$PLANOS" "${EXTRA[@]}"; SAL=(stills)
+          [[ ! -f shorts/$SLUG/camara.json ]] || SAL+=(camara.json) ;;
   clay)   python3 skill/pipeline/studio.py clay "$SLUG" --shots "$PLANOS"; SAL=(clay)
+          [[ "$PRO" == 0 ]] || SAL=()
           [[ ! -f shorts/$SLUG/clay.mp4 ]] || SAL+=(clay.mp4) ;;
   frames) APR=(); [[ "$PRUEBA" == 0 ]] || APR=(--sin-aprobacion --force)
           # W60: el tar no conserva las marcas de tiempo al segundo: el sello .gates/plan_check.json puede quedar «más viejo» que
           # shots.json y el render lo rechaza («Gates sin pasar: plan_check»). El plan_check se repite aquí (es el mismo gate, sin saltarlo).
           python3 skill/pipeline/plan_check.py "shorts/$SLUG" >/dev/null || { echo "ERROR: plan_check no pasa en la caja" >&2; exit 5; }
           [[ -z "$CUADROS" ]] || EXTRA+=(--cuadros "$CUADROS")
+          if [[ "$PRO" == 1 ]]; then
+            [[ ! -d cuadros_previos ]] || { rm -rf "shorts/$SLUG/frames"; mv cuadros_previos "shorts/$SLUG/frames"; }
+            [[ -n "$CUADROS" ]] || EXTRA+=(--cambiados)
+          fi
           python3 skill/pipeline/studio.py render "$SLUG" --shots "$PLANOS" "${EXTRA[@]}" "${APR[@]}"
           SAL=(frames); NOMBRE="${SLUG}_frames.tar"
+          if [[ "$PRO" == 1 ]]; then   # la película se monta aquí: vuelve el video, su sello y un cuadro por plano (no 10 GB de PNG)
+            rm -f "shorts/$SLUG/${SLUG}_final.mp4"
+            python3 skill/pipeline/studio.py armar "$SLUG" "${APR[@]:0:1}" || echo "AVISO: armar terminó con avisos; el control de calidad se repite en tu computadora"
+            [[ -s "shorts/$SLUG/${SLUG}_final.mp4" ]] || { echo "ERROR: la película no se montó. Los cuadros siguen en $PWD/shorts/$SLUG/frames: vuelve a lanzar con --planos all y solo se dibuja lo que falta" >&2; exit 6; }
+            mapfile -t FOTOS < <(cd "shorts/$SLUG" && find frames -maxdepth 1 -name 'frame_*.png' | sort)
+            SAL=(frames/render.json frames/planos.json "${FOTOS[@]}" "${SLUG}_final.mp4" subs.srt)
+          fi
           for _c in camara.json camara_poses.json carteles.json; do   # W60: poses de cámara (qa_camara); 3d-animado escribe camara_poses.json
             [[ ! -f shorts/$SLUG/$_c ]] || SAL+=("$_c")
           done
@@ -154,14 +183,17 @@ PY
 esac
 SEG=$(( $(date +%s) - t0 ))
 echo "RENDER_S $SEG"
-N=$(find "shorts/$SLUG/${SAL[0]}" -name '*.png' | wc -l); echo "CUADROS $N"
+N=$(find "shorts/$SLUG/${SAL[0]%%/*}" -name '*.png' | wc -l); echo "CUADROS $N"
 printf '{"slug": "%s", "modo": "%s", "planos": "%s", "motor": "%s", "segundos": %s, "archivos": %s}\n' \
   "$SLUG" "$MODO" "$PLANOS" "${MOTOR:-plan}" "$SEG" "$N" > "shorts/$SLUG/tiempos_$MODO.json"
 SAL+=("tiempos_$MODO.json")
 tar cf "$NOMBRE" -C "shorts/$SLUG" "${SAL[@]}"
 # W60: el hueco de media_upload da 413 con archivos grandes (443 MB sube, 576 MB no): los frames se parten en .tar de <= 400 MB
 MAXMB="${CLOUD_PARTE_MB:-400}"
-if [[ "$MODO" == frames && "$PUT" != "-" && $(( $(stat -c %s "$NOMBRE") / 1048576 )) -gt $MAXMB ]]; then
+if [[ "$MODO" == frames && "$PRO" == 1 && "$PUT" != "-" && $(( $(stat -c %s "$NOMBRE") / 1048576 )) -gt 440 ]]; then
+  echo "ERROR: $NOMBRE pesa más de 440 MB y la subida lo rechaza. Está en $PWD/$NOMBRE: bájalo por ssh o acorta la película" >&2
+  exit 3
+elif [[ "$MODO" == frames && "$PRO" == 0 && "$PUT" != "-" && $(( $(stat -c %s "$NOMBRE") / 1048576 )) -gt $MAXMB ]]; then
   mapfile -t PARTES < <(python3 skill/pipeline/partir_frames.py "shorts/$SLUG" "partes_$SLUG" --max-mb "$MAXMB")
   echo "PARTES ${#PARTES[@]} (<= $MAXMB MB c/u); URLs de subida dadas: ${#PUTS[@]}"
   if (( ${#PUTS[@]} < ${#PARTES[@]} )); then

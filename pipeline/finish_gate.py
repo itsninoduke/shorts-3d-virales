@@ -71,14 +71,14 @@ def check_prior_gate(short_dir: Path, gate_name: str, aceptar_manual: bool = Fal
         data = json.loads(gate_file.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, KeyError):
         return False, f"{gate_name}.json corrupto"
-    if not data.get("passed"):
+    if gate_name == "critic":
+        import critic
+        ok, mensaje = critic.comprobar_gate(short_dir, data)
+        if not ok:
+            return False, mensaje
+    elif not data.get("passed"):
         errors = data.get("errors", [])
-        kept = False
-        if gate_name == "critic" and data.get("modo") == "auto":
-            import rondas
-            kept = rondas.critic_kept(short_dir)      # regla KEPT (W56): rondas de revisor agotadas, se dice y no bloquea
-        if not kept:
-            return False, f"{gate_name} FALLÓ: {errors[0] if errors else 'sin detalle'}"
+        return False, f"{gate_name} FALLÓ: {errors[0] if errors else 'sin detalle'}"
     if gate_name == "plan_check":
         inputs = tuple(gate_inputs(short_dir, gate_name)) or PLAN_INPUTS
         if detect_format(short_dir) == "3d-documental":
@@ -167,7 +167,7 @@ def check_render(short_dir: Path, video: Path | None) -> list[str]:
     esc_cambiados = [i for i in ids if i in stamp and stamp[i].get("escena")
                      and stamp[i]["escena"] != plan_hash.escena_hash(short_dir, i)]
     if esc_cambiados:
-        errs.append(f"escena cambiada después del render (short.json): {', '.join(esc_cambiados)} (vuelve a renderizarlos)")
+        errs.append(f"escena cambiada después del render (short.json o planos.py): {', '.join(esc_cambiados)} (vuelve a renderizarlos)")
     # W70: el kit (blender/*, etc.) cambió después del render. Sellos sin huella de kit (anteriores) no se miran.
     if any(stamp.get(i, {}).get("kit") for i in ids):
         kit_actual = plan_hash.kit_hash(short_dir)
@@ -201,6 +201,8 @@ def check_render(short_dir: Path, video: Path | None) -> list[str]:
     if video is not None and video.exists():
         frames = [f for f in (short_dir / "frames").glob("*") if f.suffix in (".png", ".jpg")]
         ref = max([gate_t] + [f.stat().st_mtime for f in frames])
+        if (short_dir / "planos.py").is_file():     # cartoon pro: los cuadros van en subcarpetas; manda la hora del sello
+            ref = max([ref] + [float(v.get("epoch", 0)) for v in stamp.values()])
         if video.stat().st_mtime < ref:
             errs.append(f"{video.name} es más viejo que los frames o los gates: vuelve a correr armar")
     return errs
@@ -301,14 +303,16 @@ def find_final_video(short_dir: Path) -> Path | None:
     return candidates[0] if candidates else None
 
 
-def read_kept(short_dir: Path) -> list[dict]:
-    """Planos KEPT que dejó el critic independiente vigente (vacío si no hay o no es auto)."""
-    p = short_dir / ".gates" / "critic.json"
+def read_aceptados(short_dir: Path) -> list[dict]:
+    """Planos con aceptación humana aún vigente; nunca se fía del pase de un sello anterior."""
+    import rondas
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+        aceptados = rondas.aceptados_bajo_barra(short_dir, "review")
+        if rondas.critic_aceptado(short_dir) and check_prior_gate(short_dir, "critic")[0]:
+            aceptados += rondas.aceptados_bajo_barra(short_dir, "stills")
+        return aceptados
+    except (OSError, ValueError, KeyError):
         return []
-    return list(data.get("kept") or []) if data.get("modo") == "auto" and data.get("passed") else []
 
 
 def save_gate(short_dir: Path, passed: bool, checks: list[dict]):
@@ -318,7 +322,8 @@ def save_gate(short_dir: Path, passed: bool, checks: list[dict]):
         "gate": "finish",
         "passed": passed,
         "checks": checks,
-        "kept": next((c.get("kept", []) for c in checks if c.get("check") == "critic_kept"), []),
+        "aceptados_bajo_barra": next((c.get("aceptados_bajo_barra", []) for c in checks
+                                     if c.get("check") == "planos_aceptados"), []),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     (gates_dir / "finish.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -381,12 +386,24 @@ def main():
         if not args.json_out:
             print(f"  {fail_sym} Voz real\n      {red}{msg}{reset}")
 
-    # 1b. Planos KEPT del critic (agotaron 4 rondas): se sellan con su nota y su motivo
-    kept = read_kept(short_dir)
-    if kept:
-        resumen = "; ".join(f"#{k['id']} {k['promedio']:.1f}/10 ({k['rondas']} rondas): {k['motivo']}" for k in kept)
-        checks.append({"check": "critic_kept", "status": "pass", "detail": resumen, "kept": kept})
-        warnings.append(f"{len(kept)} plano(s) KEPT tras 4 rondas, quedan bajo 7: {resumen}")
+    # 1b. Las notas bajas no se dispensan por agotar rondas ni por un sello viejo.
+    import rondas
+    for etapa, estado in rondas.cargar(short_dir)["etapas"].items():
+        if estado["rondas"]:
+            ok, lineas = rondas.gate(short_dir, etapa)
+            detalle = "; ".join(l for l in lineas if l.startswith(("FALLA", "VEREDICTO")))
+            checks.append({"check": f"rondas_{etapa}", "status": "pass" if ok else "fail", "detail": detalle})
+            if not ok:
+                errors.append(detalle)
+    aceptados = read_aceptados(short_dir)
+    if aceptados:
+        resumen = "; ".join(f"plano {a['plano']} ({a['etapa']}): {a['score']:g}/10 — {a['motivo']}" for a in aceptados)
+        checks.append({"check": "planos_aceptados", "status": "pass", "detail": resumen,
+                       "aceptados_bajo_barra": aceptados})
+        warnings.append(f"{len({a['plano'] for a in aceptados})} plano(s) bajo la barra, aceptados por ti: {resumen}")
+        if not args.json_out:
+            for a in aceptados:
+                print(f"ACEPTADO plano {a['plano']} ({a['etapa']}): {a['score']:g}/10 — {a['motivo']}")
 
     # 2. Final video
     video = find_final_video(short_dir)
@@ -574,6 +591,7 @@ def main():
             "errors": errors,
             "warnings": warnings,
             "checks": checks,
+            "aceptados_bajo_barra": aceptados,
         }, indent=2, ensure_ascii=False))
     else:
         print()
@@ -585,15 +603,13 @@ def main():
                 print(f"  {red}ERROR{reset} {e}")
         print()
         if passed:
-            if warnings:
+            if aceptados:
+                n = len({a['plano'] for a in aceptados})
+                print(f"  {green}PASA CON {n} PLANO(S) BAJO LA BARRA, aceptados por ti{reset}.\n")
+            elif warnings:
                 print(f"  {green}PASA{reset} (con {len(warnings)} aviso(s)) — listo para publicar.\n")
             else:
                 print(f"  {green}PASA{reset} — listo para publicar.\n")
-            if kept:
-                print("  Dile al alumno: estos planos quedaron bajo 7 tras 4 rondas y se conservan:")
-                for k in kept:
-                    print(f"    - plano #{k['id']}: {k['promedio']:.1f}/10 — {k['motivo']}")
-                print()
         else:
             print(f"  {red}FALLA{reset} — {len(errors)} bloqueante(s). Corregir antes de entregar.\n")
 

@@ -10,8 +10,9 @@ Reglas en código:
 - Topes duros: cartel que nombra a una persona o plano de solo cartel -> 4; decorado ajeno -> 5; quinto inferior de
   suelo vacío -> 6; nadie se mueve -> 6. El código recorta la nota; nunca la sube.
 - Ronda 2+: un plano que los arreglos no tocaron conserva su nota anterior salvo que haya empeorado.
-- Máximo 2 rondas de revisor por etapa; arreglos con re-render: 2 (3 desde 90 s). Al tope, lo que sigue bajo la
-  barra queda como KEPT (se dice, no bloquea). Solo el alumno puede sumar una ronda (`--una-ronda-mas`).
+- Máximo 2 rondas de revisor por etapa; arreglos con re-render: 2 (3 desde 90 s). Bajo la barra siempre FALLA.
+  Rehacer con cuadros distintos concede una ronda más. Solo la persona dueña del canal puede aceptar una
+  nota baja con motivo; un agente nunca lo hace por su cuenta. Se conserva `--una-ronda-mas`.
 - Veredicto final: una vez por película, sin ronda de arreglos nueva (`final: true`); exige todos los cuadros.
 - Piso de trabajo: 180 min desde 45 s (180 x segundos / 45 por debajo, nunca menos de 20); solo cuentan los minutos
   en que la película cambió. Es un AVISO salvo `--exigir-piso`.
@@ -50,9 +51,10 @@ def _ruta(short):
 
 def cargar(short):
     p = _ruta(short)
-    if p.is_file():
-        return json.loads(p.read_text(encoding="utf-8"))
-    return {"version": 1, "etapas": {}, "ab": []}
+    estado = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {"version": 1, "etapas": {}, "ab": []}
+    for etapa in estado.setdefault("etapas", {}):
+        _etapa(estado, etapa)
+    return estado
 
 
 def guardar(short, estado):
@@ -60,7 +62,18 @@ def guardar(short, estado):
 
 
 def _etapa(estado, etapa):
-    return estado["etapas"].setdefault(etapa, {"rondas": [], "parches": [], "arreglos": 0, "final": None, "extra": 0})
+    if etapa not in ETAPAS:
+        raise ValueError(f"Etapa inválida: {etapa}")
+    e = estado.setdefault("etapas", {}).setdefault(etapa, {})
+    for k, v in {"rondas": [], "parches": [], "arreglos": 0, "final": None, "extra": 0,
+                 "extra_rehacer": 0, "rehechos": [], "rehacer_pendiente": None,
+                 "parches_revisados": 0, "aceptaciones": []}.items():
+        e.setdefault(k, v)
+    return e
+
+
+def _tope_revisor(e):
+    return RONDAS_REVISOR + e["extra"] + e["extra_rehacer"]
 
 
 def _formato(short):
@@ -145,6 +158,135 @@ def exigir_cuadros(short, etapa):
                          "termina el render antes de pedir la revisión")
 
 
+def _archivos_cuadros(short, etapa):
+    """Todos los cuadros de cada plano: una modificación fuera del centro también cuenta."""
+    imgs = cuadros_por_plano(short, etapa)
+    if etapa == "stills":
+        return {i: [p] for i, p in imgs.items()}
+    frames = sorted((Path(short) / "frames").glob("frame_*.png"))
+    numerados = [(int(re.findall(r"\d+", p.stem)[-1]), p) for p in frames]
+    shots = json.loads((Path(short) / "shots.json").read_text(encoding="utf-8"))
+    return {int(s.get("id", i)): [p for n, p in numerados
+                                  if s.get("start_frame", 0) <= n <= s.get("end_frame", 0)]
+            or ([imgs[int(s.get("id", i))]] if int(s.get("id", i)) in imgs else [])
+            for i, s in enumerate(shots, 1)}
+
+
+def _hashes_cuadros(short, etapa):
+    hashes = {}
+    for pid, archivos in _archivos_cuadros(short, etapa).items():
+        if archivos:
+            h = hashlib.sha256()
+            for p in archivos:
+                h.update(hashlib.sha256(p.read_bytes()).digest())
+            hashes[str(pid)] = h.hexdigest()
+    return hashes
+
+
+def _cambio_desde(short, etapa, pid, veredicto, hashes):
+    anterior = veredicto.get("hashes", {}).get(str(pid))
+    if anterior is not None:
+        return hashes.get(str(pid)) != anterior
+    # Compatibilidad con rondas anteriores a las huellas de contenido.
+    fecha = datetime.fromisoformat(veredicto["fecha"])
+    if fecha.tzinfo is None:
+        fecha = fecha.replace(tzinfo=timezone.utc)
+    return any(p.stat().st_mtime > fecha.timestamp() for p in _archivos_cuadros(short, etapa).get(pid, []))
+
+
+def _identidad(veredicto):
+    return hashlib.sha256(json.dumps(veredicto, sort_keys=True).encode()).hexdigest()
+
+
+def _critic_veredicto(short):
+    p = Path(short) / ".gates" / "critic.json"
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
+def _marcados(short, etapa, e, ids):
+    ultimo = e["final"] or (e["rondas"][-1] if e["rondas"] else None)
+    if not ultimo:
+        raise ValueError("Aún no hay veredicto de revisor")
+    ids = sorted(set(int(i) for i in ids))
+    marcados, _ = defectos_abiertos(short, etapa, ultimo)
+    permitidos = {d["plano"] for d in marcados}
+    if not ids or set(ids) - permitidos:
+        raise ValueError(f"Solo se admiten planos que el último revisor marcó: {sorted(permitidos)}")
+    exigir_cuadros(short, etapa)
+    return ultimo, ids, _hashes_cuadros(short, etapa)
+
+
+def rehacer(short, etapa, ids):
+    """Registra una nueva puesta en escena ya renderizada y concede UNA ronda más."""
+    estado = cargar(short)
+    e = _etapa(estado, etapa)
+    ultimo, ids, hashes = _marcados(short, etapa, e, ids)
+    if e["rehacer_pendiente"]:
+        raise ValueError("Ya hay planos rehechos pendientes: pide su ronda de revisor antes de registrar otro rehacer")
+    sin_cambio = [i for i in ids if not _cambio_desde(short, etapa, i, ultimo, hashes)]
+    if sin_cambio:
+        raise ValueError(f"Rehacer rechazado: no cambió el contenido de los cuadros de los planos {sin_cambio}")
+    registro = {"fecha": datetime.now(timezone.utc).isoformat(), "planos": ids,
+                "veredicto": _identidad(ultimo), "hashes": {str(i): hashes[str(i)] for i in ids}}
+    e["rehechos"].append(registro)
+    e["rehacer_pendiente"] = registro
+    e["extra_rehacer"] += 1
+    guardar(short, estado)
+    return registro
+
+
+def aceptar_bajo_barra(short, etapa, ids, motivo):
+    """Solo la persona dueña del canal decide esto; un agente nunca lo usa por su cuenta."""
+    motivo = (motivo or "").strip()
+    if len(motivo) < 15:
+        raise ValueError("La aceptación humana exige un motivo de al menos 15 caracteres")
+    estado = cargar(short)
+    e = _etapa(estado, etapa)
+    ultimo, ids, hashes = _marcados(short, etapa, e, ids)
+    if any(_cambio_desde(short, etapa, i, ultimo, hashes) for i in ids):
+        raise ValueError("Los cuadros cambiaron desde el último veredicto: pide una revisión antes de aceptar")
+    registro = {"fecha": datetime.now(timezone.utc).isoformat(), "planos": ids, "motivo": motivo,
+                "notas": {str(i): ultimo["shots"][str(i)]["score"] for i in ids},
+                "hashes": {str(i): hashes[str(i)] for i in ids}, "veredicto": _identidad(ultimo),
+                "critic_veredicto": _critic_veredicto(short)}
+    e["aceptaciones"].append(registro)
+    guardar(short, estado)
+    return registro
+
+
+def aceptados_bajo_barra(short, etapa):
+    """Aceptaciones vigentes, vinculadas a los cuadros y al último veredicto."""
+    e = cargar(short)["etapas"].get(etapa)
+    if not e or not e["aceptaciones"]:
+        return []
+    ultimo = e["final"] or (e["rondas"][-1] if e["rondas"] else None)
+    if not ultimo:
+        return []
+    hashes = _hashes_cuadros(short, etapa)
+    abiertos, _ = defectos_abiertos(short, etapa, ultimo)
+    bajos = {d["plano"] for d in abiertos}
+    aceptados = {}
+    for a in e["aceptaciones"]:
+        if (a.get("anulada") or a["veredicto"] != _identidad(ultimo)
+                or a.get("critic_veredicto") != _critic_veredicto(short)):
+            continue
+        for i in a["planos"]:
+            if i in bajos and hashes.get(str(i)) == a["hashes"].get(str(i)):
+                aceptados[i] = {"plano": i, "score": a["notas"][str(i)], "motivo": a["motivo"],
+                                "fecha": a["fecha"], "etapa": etapa}
+    return [aceptados[i] for i in sorted(aceptados)]
+
+
+def invalidar_aceptaciones(short, etapa):
+    """Un veredicto nuevo del critic también revoca las decisiones anteriores, sin borrar su historial."""
+    estado = cargar(short)
+    e = estado["etapas"].get(etapa)
+    if e and e["aceptaciones"]:
+        for a in e["aceptaciones"]:
+            a.setdefault("anulada", datetime.now(timezone.utc).isoformat())
+        guardar(short, estado)
+
+
 # ------------------------------------------------------------------ veredicto
 def aplicar_topes(score, flags):
     tope = min([TOPES[f] for f in (flags or []) if f in TOPES], default=None)
@@ -214,16 +356,28 @@ def registrar(short, etapa, veredicto, final=False):
     if final:
         if e["final"]:
             raise ValueError("El veredicto final ya se dio (una vez por película)")
-    elif len(e["rondas"]) >= RONDAS_REVISOR + e["extra"]:
-        raise ValueError(f"Tope de {RONDAS_REVISOR + e['extra']} rondas de revisor en {etapa}: lo que siga bajo la barra queda KEPT. "
-                         "Solo el alumno puede añadir una ronda (--una-ronda-mas)")
-    previo = e["rondas"][-1] if e["rondas"] else None
+    elif len(e["rondas"]) >= _tope_revisor(e):
+        raise ValueError(f"Tope de {_tope_revisor(e)} rondas de revisor en {etapa}: bajo la barra sigue FALLA. "
+                         "Rehaz el plano desde cero y registra --rehacer, o quítalo del guion. "
+                         "Solo tú puedes pedir --una-ronda-mas")
+    previo = e["final"] or (e["rondas"][-1] if e["rondas"] else None)
+    tocados = {i for parche in e["parches"][e["parches_revisados"]:] for i in parche}
+    pendiente = e["rehacer_pendiente"]
+    if pendiente:
+        hashes = _hashes_cuadros(short, etapa)
+        if any(not _cambio_desde(short, etapa, i, previo, hashes) for i in pendiente["planos"]):
+            raise ValueError("Los planos rehechos volvieron al contenido del último veredicto: rehazlos antes de revisar")
+        tocados.update(pendiente["planos"])
     ronda = len(e["rondas"]) + (0 if final else 1)
-    v, avisos = validar(short, etapa, veredicto, ronda, previo, e["parches"][-1] if (e["parches"] and not final) else [], final)
+    v, avisos = validar(short, etapa, veredicto, ronda, previo, tocados, final)
+    v["hashes"] = _hashes_cuadros(short, etapa)
     if final:
         e["final"] = v
     else:
         e["rondas"].append(v)
+        e["final"] = None
+    e["parches_revisados"] = len(e["parches"])
+    e["rehacer_pendiente"] = None
     guardar(short, estado)
     out = Path(short) / "qa_rondas"
     out.mkdir(exist_ok=True)
@@ -243,7 +397,8 @@ def parchear(short, etapa, ids):
     if ajenos:
         raise ValueError(f"Solo se parchean los planos que el revisor marcó {sorted(ok)}; no toques {ajenos}")
     if e["arreglos"] >= tope_arreglos(short):
-        raise ValueError(f"Tope de {tope_arreglos(short)} rondas de arreglo con re-render: lo que siga bajo la barra queda KEPT")
+        raise ValueError(f"Tope de {tope_arreglos(short)} rondas de arreglo con re-render: bajo la barra sigue FALLA. "
+                         "Rehaz el plano desde cero y registra --rehacer, o quítalo del guion")
     e["arreglos"] += 1
     e["parches"].append(sorted(ids))
     guardar(short, estado)
@@ -272,31 +427,53 @@ def piso_minutos(segundos):
     return 180 if segundos >= 45 else max(20, round(180 * segundos / 45))
 
 
+def desactualizada(short, etapa, v):
+    """Motivos por los que una revisión ya no vale: otra lista de planos o cuadros distintos de los que vio el revisor."""
+    ids = ids_planos(short)
+    if {int(k) for k in v["shots"]} != set(ids):
+        return ["cambió la lista de planos después de la revisión"]
+    if not v.get("hashes"):         # rondas anteriores a las huellas de contenido: no hay con qué comparar
+        return []
+    hashes = _hashes_cuadros(short, etapa)
+    faltan = [i for i in ids if str(i) not in hashes]
+    otros = [i for i in ids if str(i) in hashes and hashes[str(i)] != v["hashes"].get(str(i))]
+    return ([f"faltan los cuadros de los planos {faltan}"] if faltan else []) + \
+           ([f"los cuadros de los planos {otros} cambiaron después de la revisión"] if otros else [])
+
+
 def gate(short, etapa, exigir_piso=False):
-    """(pasa, lineas). FALLA con defecto abierto y rondas por usar; KEPT al tope; PASA sin defectos."""
+    """(pasa, lineas). Bajo la barra siempre FALLA, salvo aceptación humana vigente por plano."""
     estado = cargar(short)
     e = estado["etapas"].get(etapa)
     L = []
     if not e or not e["rondas"]:
         return False, [f"FALLA {etapa}: aún no hay veredicto de revisor (auditar {Path(short).name} --etapa {etapa} --revisor)"]
     ultimo = e["final"] or e["rondas"][-1]
+    vieja = desactualizada(short, etapa, ultimo) if etapa == "review" else []
+    if vieja:
+        return False, [f"FALLA {etapa}: {m}. Repite la revisión (auditar {Path(short).name} --etapa {etapa} --revisor)" for m in vieja]
     plano_min, film_min = umbrales(short, etapa)
     abiertos, film_bajo = defectos_abiertos(short, etapa, ultimo)
-    topes = len(e["rondas"]) >= RONDAS_REVISOR + e["extra"] or e["arreglos"] >= tope_arreglos(short) or bool(e["final"])
-    ok = True
-    if abiertos or film_bajo:
-        for d in abiertos:
-            L.append(f"{'KEPT' if topes else 'FALLA'} plano {d['plano']}: {d['score']:g} < {plano_min:g} — {d['fix'] or 'sin arreglo (tope)'}")
-        if film_bajo:
-            L.append(f"{'KEPT' if topes else 'FALLA'} película: {ultimo['film']['score']:g} < {film_min:g}")
-        ok = topes
+    topes = len(e["rondas"]) >= _tope_revisor(e) or e["arreglos"] >= tope_arreglos(short) or bool(e["final"])
+    aceptados = {a["plano"]: a for a in aceptados_bajo_barra(short, etapa)}
+    ok = not film_bajo
+    for d in abiertos:
+        pid = d["plano"]
+        if pid in aceptados:
+            L.append(f"ACEPTADO plano {pid}: {d['score']:g} < {plano_min:g} — {aceptados[pid]['motivo']}")
+            continue
+        salida = (f". Se acabaron las rondas: rehaz el plano desde cero (otra puesta en escena) y márcalo "
+                  f"con --rehacer {pid}, o quítalo del guion." if topes else "")
+        L.append(f"FALLA plano {pid}: {d['score']:g} < {plano_min:g} — {d['fix'] or 'sin arreglo indicado'}{salida}")
+        ok = False
+    if film_bajo:
+        L.append(f"FALLA película: {ultimo['film']['score']:g} < {film_min:g}")
     if ok and not abiertos and not film_bajo:
         L.append(f"VEREDICTO {etapa}: PASA. Todos los planos >= {plano_min:g} y la película >= {film_min:g} (ronda {ultimo['ronda']}).")
     elif ok:
-        n = len(abiertos)
-        resto = ([f"{n} plano(s) ({', '.join(str(d['plano']) for d in abiertos)})"] if n else []) + (["la película"] if film_bajo else [])
-        L.append(f"VEREDICTO {etapa}: SIGUES (KEPT). Se acabaron las rondas y {' y '.join(resto)} quedan bajo la barra; "
-                 f"ya no bloquea y no es un PASA limpio. Quieres subir la nota: `studio.py auditar {Path(short).name} --etapa {etapa} --una-ronda-mas`.")
+        L.append(f"VEREDICTO {etapa}: PASA CON {len(aceptados)} PLANO(S) BAJO LA BARRA, aceptados por ti.")
+    else:
+        L.append(f"VEREDICTO {etapa}: FALLA.")
     if etapa == "stills" and ok:
         import clay
         clay.sellar_stills(short, ultimo["ronda"])   # puerta del clay: stills revisados y sin cambios después
@@ -334,6 +511,11 @@ def brief(short, etapa, ronda, final=False):
         previo = ("\nEs una SEGUNDA ronda: lee el veredicto anterior (qa_rondas/ en la carpeta). Un plano que los arreglos no tocaron "
                   "conserva su nota salvo que haya empeorado. Juzga los planos arreglados contra las líneas `fix` de la primera "
                   "ronda; no inventes gustos nuevos.\n")
+        e = cargar(short)["etapas"].get(etapa, {})
+        rehechos = (e.get("rehacer_pendiente") or {}).get("planos", [])
+        if rehechos:
+            previo += (f"Planos REHECHOS desde cero: {rehechos}. Puntúalos de nuevo por lo que muestran ahora; "
+                       "los demás conservan su nota salvo que hayan empeorado o tengan un arreglo registrado.\n")
     cabeza = ("RONDA FINAL, solo veredicto: nada va a cambiar. Puntúa lo que HAY en los cuadros ahora, cada plano y la película, "
               "en el mismo JSON y con `\"final\": true`. No hacen falta líneas `fix`.\n" if final else "")
     return f"""Eres el revisor de un short vertical ({_formato(short)}) que NO hiciste. Sé el amigo estricto que dice la verdad:
@@ -426,7 +608,7 @@ def bucle(short, etapa, rondas, obtener, parche=None, rerender=None):
     for _ in range(rondas):
         estado = cargar(short)
         e = _etapa(estado, etapa)
-        if len(e["rondas"]) >= RONDAS_REVISOR + e["extra"]:
+        if len(e["rondas"]) >= _tope_revisor(e):
             break
         ronda = len(e["rondas"]) + 1
         v, _avisos = registrar(short, etapa, obtener(ronda))
@@ -434,8 +616,9 @@ def bucle(short, etapa, rondas, obtener, parche=None, rerender=None):
         abiertos, film_bajo = defectos_abiertos(short, etapa, v)
         if not abiertos and not film_bajo:
             break
-        if not parche or len(cargar(short)["etapas"][etapa]["rondas"]) >= RONDAS_REVISOR + cargar(short)["etapas"][etapa]["extra"]:
-            break  # sin quien arregle, o ya no cabe otra ronda: el gate dirá FALLA o KEPT
+        e = cargar(short)["etapas"][etapa]
+        if not parche or len(e["rondas"]) >= _tope_revisor(e):
+            break  # sin quien arregle, o ya no cabe otra ronda: el gate sigue bloqueando
         ids = sorted(d["plano"] for d in abiertos)
         if not ids:
             break  # solo la película está baja: no hay plano que parchear
@@ -447,18 +630,15 @@ def bucle(short, etapa, rondas, obtener, parche=None, rerender=None):
     return ok, lineas, usadas
 
 
-def critic_kept(short):
-    """Regla KEPT (W56) en el critic automático: el revisor fresco ya usó sus rondas de stills y lo que sigue bajo la barra
-    quedó como KEPT (se dice, no bloquea). Solo vale si las rondas son posteriores al último still."""
-    short = Path(short)
-    estado = _ruta(short)
-    if not estado.is_file():
-        return False
-    stills = list((short / "stills").glob("*.png")) if (short / "stills").is_dir() else []
-    if stills and max(x.stat().st_mtime for x in stills) > estado.stat().st_mtime:
-        return False
+def critic_aceptado(short):
+    """Solo permite la excepción con aceptación humana vigente y sin otros defectos abiertos."""
     try:
-        ok, lineas = gate(short, "stills")
+        e = cargar(short)["etapas"].get("stills")
+        aceptados = aceptados_bajo_barra(short, "stills")
+        if not e or not aceptados:
+            return False
+        ultimo = e["final"] or e["rondas"][-1]
+        abiertos, film_bajo = defectos_abiertos(short, "stills", ultimo)
+        return not film_bajo and {d["plano"] for d in abiertos} <= {a["plano"] for a in aceptados}
     except (OSError, ValueError, KeyError):
         return False
-    return bool(ok and any(l.startswith("KEPT") for l in lineas))

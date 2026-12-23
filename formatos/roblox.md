@@ -124,3 +124,48 @@ python3 pipeline/qa_roblox.py shorts/escondite/escondite_final.mp4 \
 Devuelve `PASA`/`FALLA` y código 0/1. Decodifica **todos** los cuadros, calcula medias de color sobre el cuadro completo y busca grupos de glifos blancos/rojos junto a bordes oscuros en la franja 60–80%. La proporción de cuadros con texto debe ser ≥80%. Es un detector visual heurístico: no lee el texto ni demuestra que coincida con la voz. Puede fallar ante tipografía inusual o confundir detalles de una escena; los tests incluyen bloques sólidos y texto fuera de franja como negativos.
 
 Con `--shots`, el ritmo se mide sobre un plan contiguo que cubra todo el vídeo; esto no verifica por sí mismo que el montaje respete cada corte declarado. Sin plan, estima cortes por diferencias visuales (MAD RGB >0,10, separación mínima 0,35 s), excluyendo la banda de subtítulos. Un movimiento brusco puede contarse como corte y dos planos parecidos pueden confundirse. Las referencias a 1 fps solo permiten una precisión de 1 segundo: no revelan los cortes originales subsegundo.
+
+## Premium (mundo 3D)
+
+Modo opcional para cuando el short merece más render. El roblox normal no cambia.
+
+```bash
+python3 pipeline/studio.py new mi-short roblox --premium
+```
+
+Crea un short `roblox-premium` con un ejemplo completo que funciona tal cual («En este mundo, los árboles caminan»): guion, plan de 6 planos y `escenas.py`.
+
+| | Roblox normal | Premium |
+|---|---|---|
+| Imagen | 9:16, 1080×1920, EEVEE | 3:4, 1080×1440, Cycles + reducción de ruido |
+| Mundo | kit de bloques | cielo HDRI, texturas fotográficas, 12 modelos reales, bosque y aldea hasta el horizonte |
+| Cámara | 30–60 planos cortos | 4–12 planos largos que nunca se detienen |
+| Personajes | R6 | R6 con ropa 3D, multitudes y 312 movimientos |
+| Subtítulos | hasta 3 palabras | una palabra |
+| Música | la del skill | tema propio `musica-cc0/premium/aldea_curiosa.wav` |
+
+**Requisitos.** Una GPU NVIDIA (en la nube o propia) y unos 450 MB de descargas CC0 de Poly Haven la primera vez. `setup/descargar_mundo.py` los baja (`--dry-run` para ver la lista); `cloud_box.sh` lo hace solo. En una Mac se puede renderizar, pero tarda mucho.
+
+**Guion.** «En este mundo, <regla rara>» → ejemplos → «solo hay una regla» → «pero lo raro es…» → héroe (el más débil) → suceso → giro → el final vuelve al principio. Solo narrador, 70–140 palabras, 26–45 s. La historia es ficción y se declara en `facts.md`.
+
+**Escenas.** `escenas.py` define `plano_N(k, shot)`. Cada plano empieza con `k.mundo('dia'|'atardecer'|'noche')` y termina con `k.camara(claves)`.
+
+| Función | Para qué |
+|---|---|
+| `k.casa`, `k.modelo`, `k.letrero`, `k.cuerda`, `k.estaca` | construir el sitio |
+| `k.arbol`, `k.caminar_arbol`, `k.levantar_arbol` | árboles que caminan |
+| `k.persona`, `k.heroe`, `k.al_azar` | personajes |
+| `k.actua`, `k.recorrer`, `k.cara`, `k.mirar` | actuación |
+| `k.multitud` | público instanciado |
+| `k.hojas`, `k.luciernagas`, `k.polvo` | aire y efectos |
+| `k.camara`, `cm.empuje`, `cm.grua`, `cm.orbita` | cámara (claves `u, pos, mira, lente`; `u` es el tiempo del plano; con solo 2 claves hay freno suave) |
+
+Los movimientos están en `blender/movimientos_premium.py` (`NOMBRES`): 52 básicos, cada uno con `_espejo`, `_rapido`, `_lento`, `_amplio` y `_suave`.
+
+**Flujo.** Es el de siempre: `voz` → `cortar` → `shot_plan` → stills → `revisar` → `storyboard` → `aprobar` → `audio` → render → `armar` → `qa` → `final`. El render en la nube está en [render-nube.md](render-nube.md): los stills y los cuadros salen con `cloud_box.sh` y vuelven con `studio.py recibir`.
+
+**Gate `qa_premium_roblox`.** Reemplaza a `qa_roblox`:
+
+- la cámara se mueve en al menos el 97 % de los cuadros, sin tirones;
+- el héroe mide al menos 12 % del alto del cuadro en el still y está dentro;
+- el video es 1080×1440 y el color tiene negros, blancos, contraste y saturación dentro de rango.

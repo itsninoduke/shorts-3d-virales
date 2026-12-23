@@ -89,20 +89,21 @@ class Rondas(unittest.TestCase):
         self.assertEqual(R.aplicar_topes(9, ["decorado_ajeno", "quieto"]), 5)
         self.assertEqual(R.aplicar_topes(3, ["quieto"]), 3)
 
-    def test_tope_de_rondas_deja_kept_y_rechaza_la_tercera(self):
+    def test_tope_de_rondas_falla_y_rechaza_la_tercera(self):
         R.registrar(self.d, "stills", veredicto(notas={4: 5.0}))
         R.parchear(self.d, "stills", [4])
-        R.registrar(self.d, "stills", veredicto(notas={4: 6.0}))
+        R.registrar(self.d, "stills", veredicto(notas={4: 5.0}))
         ok, lineas = R.gate(self.d, "stills")
-        self.assertTrue(ok)
-        self.assertTrue(any(l.startswith("KEPT plano 4") for l in lineas), lineas)
+        self.assertFalse(ok)
+        self.assertTrue(any(l.startswith("FALLA plano 4: 5 < 7") and "--rehacer 4" in l for l in lineas), lineas)
         veredictos = [l for l in lineas if l.startswith(("VEREDICTO", "PASA"))]
         self.assertEqual(len(veredictos), 1, lineas)  # un solo veredicto, no «PASA» y «bajo la barra» a la vez
-        self.assertTrue(veredictos[0].startswith("VEREDICTO stills: SIGUES (KEPT)"), veredictos)
+        self.assertEqual(veredictos, ["VEREDICTO stills: FALLA."])
         self.assertFalse(any(l.startswith("PASA") for l in lineas), lineas)
         with self.assertRaises(ValueError):
             R.registrar(self.d, "stills", veredicto(notas={4: 9.0}))
         R.una_ronda_mas(self.d, "stills")
+        R.parchear(self.d, "stills", [4])
         R.registrar(self.d, "stills", veredicto(notas={4: 7.5}))
 
     def test_tope_de_arreglos(self):

@@ -537,6 +537,9 @@ def nearest_bone(point,skeleton=None):
     return best[1]
 
 
+# Triángulos del cuerpo importado (objetivo, máximo). El modo premium lo sube (kit_premium.personaje).
+DETALLE = {"presupuesto": 3600, "maximo": 4000}
+
 CELL = {"cuerpo": .05, "cabeza": .0165, "mano": .0135}   # lado de celda (m) por región
 
 
@@ -602,9 +605,10 @@ def simplify_to_budget(P,faces,region,budget,limb=None):
     return best if best else cluster_simplify(P,faces,region,high,limb)
 
 
-def imported_body(path,materials,rig_factory,budget=3600,character_dir=None):
+def imported_body(path,materials,rig_factory,budget=None,character_dir=None):
     """Cuerpo MakeHuman reposado, decimado conservando manos y cabeza, con huesos y UV propios.
     rig_factory(skeleton) crea el rig ya ajustado. Devuelve (objeto, rig)."""
+    budget=budget or DETALLE["presupuesto"]
     V,faces,eyes=load_base_full(path)
     used=sorted({i for f in faces+eyes for i in f}); mapping={v:i for i,v in enumerate(used)}
     P=repose(V[used])
@@ -741,7 +745,7 @@ def personaje(role="protagonista",loc=(0,0,0),rot=0.,character=None,base=None):
     rig.location=loc; rig.rotation_euler[2]=math.radians(rot)
     rig.scale=(cfg["height"]/1.76,)*3
     character_obj=Character(rig,obj,face_mats,photographic)
-    if not 1500<=character_obj.triangles<=4000:
+    if not 1500<=character_obj.triangles<=DETALLE["maximo"]:
         raise ValueError(f"Presupuesto PSX fuera de 1500–4000: {character_obj.triangles}")
     obj["psx_triangles"]=character_obj.triangles
     obj["psx_body"]=body

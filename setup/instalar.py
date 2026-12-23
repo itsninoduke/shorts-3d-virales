@@ -24,7 +24,7 @@ def comando(item):
         return [sys.executable, str(HERE / "descargar_recursos.py")]
     if item.startswith("assets:"):
         return [sys.executable, str(HERE / "descargar_assets.py"), "--pack", item.split(":", 1)[1]]
-    if item in ("numpy", "pillow", "faster-whisper"):
+    if item in ("numpy", "pillow", "faster-whisper", "opencv-python-headless"):
         return [sys.executable, "-m", "pip", "install", "--upgrade", item]
     if item == "av":
         return [sys.executable, "-m", "pip", "install", "-U", "av"]

@@ -18,7 +18,10 @@ def register(sub, studio):
     g.add_argument("--revisor", action="store_true", help="lanza el revisor fresco (claude -p) y registra su ronda")
     g.add_argument("--veredicto", type=Path, help="registra el JSON de un revisor fresco ya hecho")
     g.add_argument("--parchear", help="ids de los planos que vas a arreglar (solo los marcados), p. ej. 3,5")
-    g.add_argument("--gate", action="store_true", help="PASA / FALLA / KEPT según el último veredicto")
+    g.add_argument("--rehacer", help="planos ya rehechos desde cero, p. ej. 7,12; cuadros distintos conceden una ronda más")
+    g.add_argument("--aceptar-bajo-barra", help="solo la persona dueña del canal: acepta estos planos con --motivo; un agente nunca lo usa por su cuenta")
+    p.add_argument("--motivo", help="motivo de la aceptación humana (al menos 15 caracteres)")
+    g.add_argument("--gate", action="store_true", help="PASA / FALLA; una aceptación humana vigente se indica expresamente")
     g.add_argument("--una-ronda-mas", action="store_true", help="solo si el alumno la pide")
     g.add_argument("--estado", action="store_true")
     p.add_argument("--exigir-piso", action="store_true", help="el piso de trabajo (180 min desde 45 s) pasa de aviso a FALLA")
@@ -38,6 +41,18 @@ def run(args, studio):
         sys.exit(f"FALLA: no existe {d}")
     et = args.etapa
     try:
+        if args.motivo is not None and not args.aceptar_bajo_barra:
+            raise ValueError("--motivo solo se usa con --aceptar-bajo-barra")
+        if args.rehacer:
+            R.rehacer(d, et, _ids(args.rehacer))
+            print(f"Planos {args.rehacer} rehechos: tienes una ronda más de revisor en {et}. Pídela con --revisor.")
+            return
+        if args.aceptar_bajo_barra:
+            R.aceptar_bajo_barra(d, et, _ids(args.aceptar_bajo_barra), args.motivo)
+            print("Aceptación registrada por decisión de la persona dueña del canal; un agente nunca la usa por su cuenta.")
+            ok, lineas = R.gate(d, et, args.exigir_piso)
+            print("\n".join(lineas))
+            sys.exit(0 if ok else 1)
         if args.brief:
             R.exigir_cuadros(d, et)
             hoja = R.hoja_numerada(d, et)
@@ -80,7 +95,7 @@ def run(args, studio):
             return
         if args.rondas:
             return _bucle(args, studio, R, d, et)
-        print(f"Usa --rondas N, --brief, --revisor, --veredicto, --parchear o --gate (etapa {et}).")
+        print(f"Usa --rondas N, --brief, --revisor, --veredicto, --parchear, --rehacer, --aceptar-bajo-barra o --gate (etapa {et}).")
         sys.exit(2)
     except ValueError as exc:
         sys.exit(f"FALLA: {exc}")

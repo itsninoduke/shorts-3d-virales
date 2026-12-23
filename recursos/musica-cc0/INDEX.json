@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "total_tracks": 4,
-  "license": "Propias (generadas con ffmpeg). Ver recursos/LICENCIAS.md",
+  "total_tracks": 5,
+  "license": "Propias (generadas con ffmpeg o por síntesis en pipeline/musica_premium.py). Ver recursos/LICENCIAS.md",
   "tracks": [
     {
       "file": "curioso/pad_cmajor_30s.wav",
@@ -30,6 +30,13 @@
       "dur_s": 30,
       "license": "propia",
       "use": "peligro, aviso, suspenso"
+    },
+    {
+      "file": "premium/aldea_curiosa.wav",
+      "mood": "premium",
+      "dur_s": 52,
+      "license": "propia",
+      "use": "roblox premium: tema de aldea (pipeline/musica_premium.py)"
     }
   ],
   "selection_guide": {

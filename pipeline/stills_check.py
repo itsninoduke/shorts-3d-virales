@@ -34,6 +34,7 @@ except ImportError:
 FORMAT_RES = {
     "low-poly": (270, 480),
     "roblox": (1080, 1920),
+    "roblox-premium": (1080, 1440),
     "cartoon": (1080, 1920),
     "3d-documental": (1920, 1080),
     "3d-animado": (1080, 1920),
@@ -193,6 +194,9 @@ def main():
         meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
         width = meta.get("render", {}).get("resolucion", 1080)
         expected_res = (width, width * 16 // 9)
+    if fmt == "low-poly" and (short_dir / "meta.json").exists() \
+            and json.loads((short_dir / "meta.json").read_text(encoding="utf-8")).get("premium"):
+        expected_res = (810, 1440)
     expected_count = get_shot_count(short_dir)
     stills = find_stills(short_dir)
 

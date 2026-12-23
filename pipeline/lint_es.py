@@ -60,7 +60,7 @@ def lint(text: str, duration_s: float | None = None, formato: str | None = "low-
         if spoken.count("«") != spoken.count("»"):
             errors.append("Cierra las comillas «» del diálogo gritado")
         if duration_s is not None and not bands["duration_s"]["min"] <= duration_s <= bands["duration_s"]["max"]:
-            errors.append("Roblox necesita 45–60 segundos")
+            errors.append(f"Roblox necesita {bands['duration_s']['min']:g}–{bands['duration_s']['max']:g} segundos")
         # Historia: admite diálogos, preguntas y onomatopeyas sin mono-tema.
         return errors, []
     errors = []

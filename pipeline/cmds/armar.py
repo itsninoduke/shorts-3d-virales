@@ -37,6 +37,10 @@ def run(args, studio):
                         "--fps", str(fmt_cfg["fps"]), "-o", str(studio.final_video(d))])
         if rc == 0:
             studio.mark_time(args.slug, "armar_done")
+            # qa_roblox mide contra el roblox normal (cortes rápidos, 1080x1920, 3 palabras). El premium declara
+            # sus propios gates en formatos/roblox-premium.json y los corre `studio.py qa`.
+            if fmt == "roblox-premium":
+                sys.exit(0)
             qa_args = [str(studio.final_video(d))]
             if (d / "shots.json").exists():
                 qa_args += ["--shots", str(d / "shots.json")]
@@ -59,6 +63,14 @@ def run(args, studio):
         if rc == 0:
             studio.mark_time(args.slug, "armar_done")
             rc = studio.run_script("qa_doc.py", [str(studio.final_video(d)), "--plan", str(d / "shots.json")])
+        sys.exit(rc)
+
+    if meta.get("premium") and fmt == "low-poly":
+        studio.mark_time(args.slug, "armar_start")
+        rc = studio.run_script("finish_premium.py", [str(d), "--audio", str(audio), "-o", str(studio.final_video(d))])
+        if rc == 0:
+            studio.mark_time(args.slug, "armar_done")
+            rc = studio.run_script("qa_premium.py", [str(studio.final_video(d))])
         sys.exit(rc)
 
     if renderer == "finish_psx":

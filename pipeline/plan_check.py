@@ -33,7 +33,7 @@ DURATION_TOL = get_format()["plan"]["duration_tol"]
 def roblox_meta(short_dir):
     meta = short_dir / "meta.json"
     data = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
-    return data if data.get("formato") == "roblox" else {}
+    return data if data.get("formato") in ("roblox", "roblox-premium") else {}
 
 
 def es_cartoon(short_dir):
@@ -74,7 +74,7 @@ def check_say(short_dir: Path) -> list[str]:
         spec = importlib.util.spec_from_file_location("lint_roblox", Path(__file__).with_name("lint_es.py"))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        return module.lint(text, formato="roblox", calco=bool(roblox_meta(short_dir).get("calco")))[0]
+        return module.lint(text, formato=roblox_meta(short_dir)["formato"], calco=bool(roblox_meta(short_dir).get("calco")))[0]
     errors = []
     words = text.split()
     wc = len(words)
@@ -239,9 +239,9 @@ def check_shots(short_dir: Path, voice_duration: float | None = None, estilo=Non
         if shots[0]["start_s"] != 0:
             errors.append("El primer plano debe empezar en 0")
         if not limits["median_s"]["min"] <= statistics.median(durations) <= limits["median_s"]["max"]:
-            errors.append("La mediana de planos Roblox debe estar entre 0,8 y 1,6 s")
+            errors.append(f"La mediana de planos Roblox debe estar entre {limits['median_s']['min']:g} y {limits['median_s']['max']:g} s".replace(".", ","))
         if not limits["duration_s"]["min"] <= shots[-1]["end_s"] <= limits["duration_s"]["max"]:
-            errors.append("Roblox necesita 45–60 s en total")
+            errors.append(f"Roblox necesita {limits['duration_s']['min']:g}–{limits['duration_s']['max']:g} s en total")
     if shots:
         total_dur = shots[-1]["end_s"] - shots[0]["start_s"]
         if es_cartoon(short_dir):

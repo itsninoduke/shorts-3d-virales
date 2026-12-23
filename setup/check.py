@@ -151,6 +151,8 @@ def comprobar(skill_dir=None, red=True):
         ok = py_import(mod)
         filas.append(fila(nombre, "OK" if ok else "FALTA", "instalado" if ok else f"{PY} -m pip install {nombre.lower()}",
                           None if ok else nombre.lower()))
+    if not py_import("cv2"):
+        filas.append(fila("opencv", "AVISO", f"solo lo pide el cartoon pro (formatos/cartoon-pro.md): {PY} -m pip install opencv-python-headless", "opencv-python-headless"))
     if v >= (3, 15) and not py_import("faster_whisper"):
         filas.append(fila("Python 3.15 y faster-whisper", "AVISO",
                           "faster-whisper aún no trae ruedas para 3.15: usa Python 3.12 o 3.13 para `cortar`"))

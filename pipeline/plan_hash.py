@@ -13,6 +13,7 @@ SKILL = Path(__file__).resolve().parent.parent
 RAICES = {
     "low-poly": ("blender/kit_lowpoly.py",),
     "roblox": ("blender/kit_roblox.py", "pipeline/roblox_textures.py"),
+    "roblox-premium": ("blender/kit_roblox_mundo.py", "pipeline/roblox_textures.py"),
     "cartoon": ("blender/kit_toon.py",),
     "3d-documental": ("blender/kit_doc.py", "blender/render_w23.py", "pipeline/render_doc.py"),
     "3d-animado": ("blender/kit_3danim.py",),
@@ -27,9 +28,39 @@ def shot_hash(shot: dict) -> str:
     return hashlib.sha256(json.dumps(limpio, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
+def _fuente_pro(short_dir, plano_id) -> str | None:
+    """Huella de las funciones de planos.py que dibujan una toma del cartoon pro, con las ayudas del archivo que usan."""
+    f = Path(short_dir) / "planos.py"
+    try:
+        shots = json.loads((Path(short_dir) / "shots.json").read_text(encoding="utf-8"))
+        quiero = set(next(s for s in shots if int(s["id"]) == int(plano_id))["plano"].split("+"))
+        arbol = ast.parse(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError, KeyError, StopIteration, SyntaxError):
+        return None
+    defs = {n.name: n for n in arbol.body if isinstance(n, ast.FunctionDef)}
+    sueltos = [n for n in arbol.body if not isinstance(n, ast.FunctionDef)       # imports, clases, constantes…
+               and not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]
+    pend = [n for n in defs.values() for d in n.decorator_list
+            if isinstance(d, ast.Call) and d.args and isinstance(d.args[0], ast.Constant) and d.args[0].value in quiero]
+    if not pend:
+        return None
+    pend += [defs[x.id] for n in sueltos for x in ast.walk(n) if isinstance(x, ast.Name) and x.id in defs]
+    vistos = {}
+    while pend:
+        n = pend.pop()
+        if n.name in vistos:
+            continue
+        vistos[n.name] = ast.dump(n)
+        pend += [defs[x.id] for x in ast.walk(n) if isinstance(x, ast.Name) and x.id in defs]
+    texto = "\n".join([ast.dump(n) for n in sueltos] + [vistos[k] for k in sorted(vistos)])
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:16]
+
+
 def escena_hash(short_dir, plano_id) -> str | None:
     """Huella de la escena de un plano en short.json (cámara, set, actores, vehículo…): lo que dibuja Blender y
-    shots.json no trae. None si el short no tiene short.json (otros formatos)."""
+    shots.json no trae. En el cartoon pro la escena es el código de planos.py. None si el short no tiene ninguno."""
+    if (Path(short_dir) / "planos.py").is_file():
+        return _fuente_pro(short_dir, plano_id)
     f = Path(short_dir) / "short.json"
     if not f.exists():
         return None
@@ -77,8 +108,12 @@ def archivos_kit(short_dir, root: Path = SKILL) -> list[Path]:
         meta = json.loads((short_dir / "meta.json").read_text(encoding="utf-8"))
         formato = meta.get("formato") or "low-poly"
     except (OSError, ValueError, AttributeError):
-        formato = "low-poly"
+        formato, meta = "low-poly", {}
+    if formato == "cartoon" and meta.get("perfil") == "pro":   # motor aparte: no pasa por build_shots.py
+        return sorted(f for f in (root / "blender" / "pro").glob("*.py") if not f.name.startswith(("prueba_", "lug_pruebas")))
     raices = ["blender/build_shots.py", *RAICES.get(formato, RAICES["low-poly"])]
+    if formato == "low-poly" and isinstance(meta, dict) and meta.get("premium"):
+        raices.append("blender/kit_premium.py")
     if formato == "roblox" and (short_dir / "roblox_pro").exists():
         raices.append("blender/kit_roblox_pro.py")
     pendientes = [root / r for r in raices]
@@ -91,7 +126,8 @@ def archivos_kit(short_dir, root: Path = SKILL) -> list[Path]:
             continue
         vistos.add(f)
         pendientes += _importados(f, root)
-    blend = {"roblox": "scene_roblox_base.blend", "3d-documental": "scene_3d_doc_base.blend",
+    blend = {"roblox": "scene_roblox_base.blend", "roblox-premium": "scene_roblox_base.blend",
+             "3d-documental": "scene_3d_doc_base.blend",
              "cartoon": None}.get(formato, "scene_lowpoly_base.blend")
     if blend and (root / "blender" / blend).is_file():
         vistos.add(root / "blender" / blend)

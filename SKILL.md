@@ -33,8 +33,10 @@ gastas nada de Higgsfield.
 | `3d-documental` | documental horizontal 16:9 de 3-8 min (perfil `muestra`: 2-3 min) | [formatos/3d-documental.md](formatos/3d-documental.md) |
 | `3d-animado` | short 3D realista en Cycles (final solo con GPU NVIDIA) | [formatos/3d-animado.md](formatos/3d-animado.md) |
 | `informacional-corte` | «qué hay debajo de…» con el suelo en corte | [formatos/informacional-corte.md](formatos/informacional-corte.md) |
-| `cartoon` | historia animada con giro | [formatos/cartoon.md](formatos/cartoon.md) |
+| `resulta-que` | dato raro de videojuegos o tecnología sobre parkour propio, con tarjetas y una palabra. 0 créditos de imagen | [formatos/resulta-que.md](formatos/resulta-que.md) |
+| `cartoon` | historia animada con giro. Con `--perfil pro`, la película completa: mundo 3D con acabado realista, coches, clima y efectos (**recomendado si hay GPU o nube**) | [pro](formatos/cartoon-pro.md), [simple](formatos/cartoon.md) |
 | `roblox` | historia de ficción con personajes de bloques | [formatos/roblox.md](formatos/roblox.md) |
+| `roblox --premium` | la misma historia en un mundo 3D grande (3:4, Cycles, pide GPU) | [formatos/roblox.md](formatos/roblox.md#premium-mundo-3d) |
 | `miniatura` | miniatura 3D 16:9 | [formatos/miniatura.md](formatos/miniatura.md) |
 | `micro-historia-3d`, `micro-drama-cine` | video generado con IA (sin Blender, gasta créditos) | [historia](formatos/micro-historia-3d.md), [drama](formatos/micro-drama-cine.md) |
 
@@ -149,10 +151,14 @@ y encadena `armar` → `qa` → `final`; antes corre `audio`). Nunca renderices 
 no deja sello, `recibir` lo rechaza y `final` no pasa. Cuesta créditos de Higgsfield (ver arriba); los pasos exactos, con cada comando, están en
 [formatos/render-nube.md](formatos/render-nube.md). Apaga la caja al terminar.
 
-Si el gate `auditar --gate` dice **`VEREDICTO stills: SIGUES (KEPT)`** se acabaron las rondas con algún
-plano o la película aún bajo la barra: no bloquea, pero tampoco es un PASA limpio. Puedes seguir al
-`storyboard` o pedir una ronda más con `auditar ... --una-ronda-mas`. Solo **`VEREDICTO stills: PASA`**
-significa que todo cumple. Si arreglaste un plano y el revisor «no lo vio», es que faltó
+Si algún plano o la película siguen bajo la barra, `auditar --gate` da **FALLA**, incluso al agotar las rondas.
+Rehaz el plano desde cero (otra puesta en escena), renderízalo y registra `auditar ... --rehacer 7,12`:
+solo si sus cuadros cambiaron desde el último veredicto tienes una ronda más. También puedes quitarlo del guion.
+Se conserva `--una-ronda-mas` si tú la pides. Solo **`VEREDICTO stills: PASA`** significa que todo cumple.
+Solo la persona dueña del canal puede decidir `--aceptar-bajo-barra 7,12 --motivo "..."` (mínimo 15 caracteres):
+el gate dirá **PASA CON N PLANO(S) BAJO LA BARRA, aceptados por ti**, con nota y motivo por plano.
+Un agente nunca usa esa aceptación por su cuenta. Caduca si cambia el contenido o hay otro veredicto;
+la película bajo su umbral siempre bloquea. Si arreglaste un plano y el revisor «no lo vio», registra
 `--parchear N` antes de pedir la ronda.
 
 Archivos que escribes tú (o Claude) en `shorts/<slug>/`: `say.txt` (el ejemplo `brazo-dormido` lo llama
@@ -183,7 +189,7 @@ Miniatura: `studio.py miniatura <slug>` arma una escena 3D desde `thumb_plan.jso
 ## Orden exacto de las puertas
 Cada puerta caduca si cambia lo que revisa. En este orden no se repite nada:
 1. Plan estable: `shot_plan` → `plan_check` (en la ruta tablero de cartoon, `shot_plan` valida el `shots.json` de `armar_short.py`). Cada plano dura **0,6 s o más**; en un calco los planos de la referencia más cortos se alargan quitando tiempo a los vecinos (y sus palabras en `words.json`).
-2. `plan_check` en verde → `stills` → `revisar` (repite hasta PASA; un plano con 4 rondas bajo 7 queda KEPT con su motivo, lo cuentan el sello y el resumen).
+2. `plan_check` en verde → `stills` → `revisar` (repite hasta PASA; agotar rondas nunca permite una nota baja. Rehaz el plano o quítalo; solo tú puedes aceptarlo bajo la barra con motivo, y el sello lo declara).
 3. `auditar --etapa stills --revisor/--gate` → crea `stills_review.ok`; sin él `clay` se niega. Si el clay de una versión anterior sigue sirviendo, `aprobar --sin-clay --nota "motivo"`.
 4. `storyboard` (cada cambio de `shots.json` obliga a repetirlo) → `aprobar`. Aprobar anota la fecha en `meta.json`, pero ya no caduca un `plan_check` que pasaba.
 5. `shot_plan` (confirma `plan_check`) → `audio` → `cloud_pack --etapa frames` → caja (`cloud_box.sh`) → `recibir <slug> <slug>_frames.tar --final` → sello de `final` (finish_gate). Con Blender local: `audio` → `render` → `armar` → `qa` → `final`. Nunca `--force`.
@@ -195,7 +201,7 @@ Dos ajustes del armado: el grade lleva un tope de blancos (0,955) para que `luma
 |---|---|---|
 | lint | `lint` | 70-96 palabras y ritmo ≤ 3.2 palabras/s (frases y muletillas como aviso); caduca si cambias `say.txt`. El voseo no lo detecta: revísalo tú |
 | plan_check | `shot_plan` | guion (70-96 palabras, 4-8 frases, máx. 2 preguntas), `facts.md` con 2 o más fuentes por dato, 6-14 planos de 1.5-5 s sin huecos y cortados en inicio de palabra; caduca si cambian `say.txt`, `facts.md`, `words.json` o `shots.json` |
-| auditar stills | `auditar --etapa stills` | cada plano ≥ 7/10 según un revisor fresco, máx. 2 rondas; si se acaban con algo bajo la barra el veredicto es `SIGUES (KEPT)` (no bloquea, se avisa). Al terminar crea `stills_review.ok`, que el clay exige; caduca si un still cambia |
+| auditar stills | `auditar --etapa stills` | cada plano ≥ 7/10 según un revisor fresco, máx. 2 rondas; bajo la barra siempre FALLA salvo aceptación humana vigente por plano. `--rehacer` exige cuadros distintos y concede una ronda. Al pasar crea `stills_review.ok`, que el clay exige; caduca si un still cambia |
 | qa_variedad | `storyboard`, `aprobar` | cada plano con `lugar`; mínimo 5 lugares distintos, ninguno > 40 % del tiempo, ≤ 75 % de cámara fija |
 | stills_check | `revisar` | un still por plano, resolución del formato, no negro, sujeto en ≥ 15 % del cuadro, sin rosa de textura perdida, sin piezas del personaje sueltas |
 | critic --auto | `revisar` | cada plano ≥ 7/10 según una sesión independiente de Claude; caduca si un still es más nuevo |
@@ -247,7 +253,7 @@ Dos ajustes del armado: el grade lleva un tope de blancos (0,955) para que `luma
 
 ## Ejemplos
 `brazo-dormido` corre completo con `studio.py`. `ejemplos/<formato>-demo/` trae el punto de partida de cada formato
-(y `ejemplos/cartoon-tablero/` el del acabado completo de cartoon). La tabla de formatos está arriba, y
+(y `ejemplos/cartoon-tablero/` el del cartoon por tablero; `ejemplos/cartoon-pro-demo/`, el del perfil pro). La tabla de formatos está arriba, y
 `studio.py guion <slug>` imprime las reglas del formato de tu short.
 
 ## Recursos y licencias
@@ -277,4 +283,3 @@ El CTA, el link y la keyword de ManyChat de cada short salen de tu `config.local
   `render_mac.sh` (legacy, usa `render.py`).
 - `config.json`: valores por defecto. Tus datos van en `config.local.json` (pisa a config.json).
 - Detalle de cada script: `pipeline/README.md`.
-

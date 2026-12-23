@@ -149,8 +149,12 @@ def project_meta(directory):
 
 def project_format(directory, *, formato=None, estilo=None, perfil=None):
     meta = project_meta(directory)
-    return get_format(formato or meta.get("formato"), estilo=estilo or meta.get("estilo"),
-                      perfil=perfil or meta.get("perfil"))
+    profile = get_format(formato or meta.get("formato"), estilo=estilo or meta.get("estilo"),
+                         perfil=perfil or meta.get("perfil"))
+    # Modo premium (meta.json «premium»: true): capa opcional sobre el estilo; el resto del short no cambia.
+    if meta.get("premium") and "premium" in profile.get("styles", {}):
+        profile = merge(profile, profile["styles"]["premium"])
+    return profile
 
 
 def render_config(name=None, config=None, *, estilo=None):

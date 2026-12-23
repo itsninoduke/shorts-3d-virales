@@ -42,7 +42,7 @@ def run(args, studio):
     studio.mark_time(args.slug, "stills_start")
     rc = studio.run_script("render.py", [str(blend), str(stills_dir), "--format", fmt,
                                   "--short", str(d), "--mode", "stills", "--shots", args.shots,
-                                  "--estilo", ("actual" if fmt == "roblox" else meta.get("estilo", "actual")),
+                                  "--estilo", ("actual" if fmt in ("roblox", "roblox-premium") else "premium" if meta.get("premium") else meta.get("estilo", "actual")),
                                   *studio.render_options(args, meta)]
                                  + (["--resolution", meta.get("resolution", "1080")] if fmt == "cartoon" else []))
     if rc == 0:

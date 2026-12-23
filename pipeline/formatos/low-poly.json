@@ -369,6 +369,95 @@
           }
         ]
       }
+    },
+    "premium": {
+      "_nota": "Modo premium (meta.json «premium»: true) SOBRE el estilo psx: luz moderna, Cycles, 1620x2880. Ver formatos/low-poly.md",
+      "engine": "CYCLES",
+      "resolution": [
+        810,
+        1440
+      ],
+      "samples": 32,
+      "final": {
+        "resolution": [
+          1620,
+          2880
+        ],
+        "codec": "libx264",
+        "crf": 17,
+        "preset": "slow",
+        "pix_fmt": "yuv420p"
+      },
+      "look": {
+        "luma_media": 0.32,
+        "luma_min": 0.23,
+        "luma_max": 0.43,
+        "blanco_p98": 0.83,
+        "saturacion": 0.47,
+        "subtitulos_y": 0.79
+      },
+      "qa": {
+        "resolution": [
+          [
+            1620,
+            2880
+          ]
+        ]
+      },
+      "gates": {
+        "qa": [
+          {
+            "id": "qa",
+            "script": "qa_short.py",
+            "args": [
+              "{video}",
+              "--json",
+              "--formato",
+              "{formato}",
+              "--perfil",
+              "{perfil}"
+            ],
+            "optional_files": {
+              "subs.srt": [
+                "--subs",
+                "{short}/subs.srt"
+              ],
+              "words.json": [
+                "--words",
+                "{short}/words.json"
+              ]
+            }
+          },
+          {
+            "id": "qa_premium",
+            "script": "qa_premium.py",
+            "args": [
+              "{video}",
+              "--json"
+            ]
+          },
+          {
+            "id": "qa_variedad",
+            "script": "qa_variedad.py",
+            "args": [
+              "{short}",
+              "--formato",
+              "{formato}",
+              "--json"
+            ]
+          },
+          {
+            "id": "qa_rondas",
+            "script": "qa_rondas.py",
+            "args": [
+              "{short}",
+              "--etapa",
+              "review",
+              "--json"
+            ]
+          }
+        ]
+      }
     }
   },
   "audio": {

@@ -12,6 +12,8 @@ def register(sub, studio):
     p_render.add_argument("--cuadros", default="",
                           help="re-renderiza SOLO estos cuadros (1081,1212), p. ej. los que `recibir` dijo que faltan; "
                                "no borra los demás")
+    p_render.add_argument("--cambiados", action="store_true",
+                          help="cartoon pro: dibuja solo los planos que cambiaron o no están completos")
     p_render.add_argument("--force", action="store_true", help="renderiza aunque falten gates")
     p_render.add_argument("--motor", choices=["cycles", "eevee"])
     p_render.add_argument("--resolucion", type=int, choices=[1080, 1440])
@@ -97,7 +99,7 @@ def run(args, studio):
 
     rc = studio.run_script("render.py", [str(blend), str(frames_dir), "--format", fmt,
                                   "--short", str(d), "--mode", "frames", "--shots", args.shots,
-                                  "--estilo", ("actual" if fmt == "roblox" else meta.get("estilo", "actual")),
+                                  "--estilo", ("actual" if fmt in ("roblox", "roblox-premium") else "premium" if meta.get("premium") else meta.get("estilo", "actual")),
                                   *studio.render_options(args, meta)]
                                  + (["--cuadros", cuadros] if cuadros else [])
                                  + (["--resolution", meta.get("resolution", "1080")] if fmt == "cartoon" else []))

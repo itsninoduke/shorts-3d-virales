@@ -37,6 +37,12 @@ def run(args, studio):
     print(f"\n=== GUION para {args.slug} ({fmt}) ===\n")
     print("Claude: escribe say.txt y facts.md para este short.")
     print(f"Carpeta: {d}\n")
+    if fmt == "roblox-premium":
+        print("«En este mundo, <regla rara>» → ejemplos → «solo hay una regla» → «pero lo raro es…» → héroe → suceso → giro → vuelta al principio.")
+        print("Solo narrador, 70–140 palabras, 26–45 s; 4–12 planos largos con la cámara siempre en movimiento.")
+        print(f"Guía: {studio.FORMATOS_DIR / 'roblox.md'} (sección Premium)")
+        studio.mark_time(args.slug, "guion_start")
+        return
     if fmt == "roblox":
         print("Historia de 70–140 palabras y 45–60 s: noob, pro, hacker, mamá; diálogo y remate.")
         print("Usa «» o MAYÚSCULAS para gritos rojos; 30–60 planos, mediana 0,8–1,6 s.")

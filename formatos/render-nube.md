@@ -64,6 +64,19 @@ también sale en el log de la caja).
 Notas: download.blender.org responde 403 desde estas máquinas (el script usa un mirror). La máquina se apaga
 sola tras 10-15 min sin uso; apágala tú al terminar para no gastar.
 
+## Cartoon pro en la nube
+`cloud_pack.py <slug> --etapa frames` y `cloud_box.sh … --modo frames`, igual que los demás. Diferencias:
+- La caja instala OpenCV y baja la biblioteca (141 MB + texturas) la primera vez; queda en `/workspace/cache/`.
+- `studio.py render` reparte los planos entre **todas** las GPU de la caja. Medido: 1.955 cuadros a 1440 × 2560 en 11 min con
+  8 L40S (568 créditos por hora entre las ocho: unos 104 de render). Con una L40S, el mismo gasto en hora y media.
+- La película se monta en la caja: el `.tar` trae `<slug>_final.mp4`, `subs.srt`, el sello y un cuadro por plano. Por eso
+  `audio` tiene que estar hecho **antes** de empaquetar.
+- Si extraes el paquete a mano, hazlo dentro de la carpeta del trabajo: trae `skill/` y `shorts/` en la raíz.
+- **Para corregir unos planos**, empaqueta de nuevo y repite la misma orden en la misma caja (la carpeta del trabajo sigue en
+  `/workspace/nube/`). La caja reutiliza los cuadros sellados, dibuja solo lo que cambió (`render --cambiados`) y vuelve a montar.
+- Si el montaje falla, la caja termina con código 6 y no borra los cuadros: repite la orden y sigue desde ahí.
+- El `.tar` con la película no puede pasar de 440 MB (límite de la subida). Si pasa, la caja lo dice y te da la ruta para bajarlo por ssh.
+
 ## Finales: el mismo camino que en local
 Un final renderizado en la nube **no** se hace con un script propio de caja (esos finales se saltaban `revisar`, el
 critic y el sello «Render vigente», y `final` no podía darlos por buenos). El camino es siempre el mismo:
@@ -150,7 +163,7 @@ python3 pipeline/cloud_pack.py $P --etapa stills                                
 bash cloud_box.sh @url_pack.txt $P - all --modo stills                                     # PUT=- : subir el .tar con curl PUT + octet-stream
 python3 $S recibir $P ${P}_stills.tar --modo stills
 python3 $S revisar $P                                                                      # stills_check + critic --auto
-python3 $S auditar $P --etapa stills --revisor ; python3 $S auditar $P --etapa stills --gate   # 2 rondas → PASA o KEPT (nunca --force)
+python3 $S auditar $P --etapa stills --revisor ; python3 $S auditar $P --etapa stills --gate   # bajo la barra siempre FALLA; rehacer o decisión humana con motivo (nunca --force)
 python3 $S storyboard $P ; python3 $S aprobar $P --sin-clay
 python3 $S audio $P                                                                        # mix a −15 LUFS
 # Frames: gráficos y archivo en local, escenas 3D en caja (≤ 2 cajas)

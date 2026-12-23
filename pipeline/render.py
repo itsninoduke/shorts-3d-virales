@@ -93,7 +93,7 @@ def build_render_script(engine: str, res_x: int, res_y: int, fps: int,
 def render_por_planos(args, blender, blend, outdir, engine, res_x, res_y, fps, samples) -> int:
     """Un proceso de Blender por plano (estado limpio, un plano roto no tumba los demás)."""
     short = Path(args.short).resolve()
-    if args.fmt == "roblox":
+    if args.fmt in ("roblox", "roblox-premium"):
         if args.estilo == "psx":
             raise ValueError("Roblox no admite acabado PSX")
         subprocess.run([sys.executable, "-I", str(SCRIPT_DIR / "roblox_textures.py"),
@@ -160,7 +160,7 @@ def main():
     ap.add_argument("--short", help="carpeta del short (render por planos con escenas.py)")
     ap.add_argument("--mode", choices=["stills", "frames"], default="frames")
     ap.add_argument("--shots", default="all", help="planos a renderizar: all o 1,3,5")
-    ap.add_argument("--estilo", choices=["actual", "psx", "cartoon", "corte"], default="actual")
+    ap.add_argument("--estilo", choices=["actual", "psx", "cartoon", "corte", "premium"], default="actual")
     ap.add_argument("--resolution", choices=["1080", "2k"], default="1080")
     ap.add_argument("--motor", choices=["cycles", "eevee"])
     ap.add_argument("--preview", action="store_true")
@@ -220,6 +220,8 @@ def main():
         res_x, res_y = fmt.get("resolution_2k", [1440, 2560]) if args.resolution == "2k" else fmt["resolution"]
     if args.estilo == "psx":
         engine, samples = motor_psx(fmt, args.motor)   # resolución y motor vienen del estilo psx del JSON; nube = Cycles
+    if args.estilo == "premium":   # low-poly premium: siempre Cycles (luz y lente de juego moderno)
+        engine, samples = "CYCLES", fmt.get("samples", 32)
     if args.fmt == "3d-animado":
         engine = fmt["engine"]
         res_x, res_y, samples = (540, 960, 16) if args.preview else (args.resolucion, args.resolucion * 16 // 9, args.muestras)
@@ -241,7 +243,7 @@ def main():
 
     if args.short:
         sys.exit(render_por_planos(args, blender, blend, outdir, engine, res_x, res_y, fps,
-                                   samples if args.fmt in ("3d-animado", "informacional-corte") or args.estilo == "psx"   # psx: 1 en EEVEE, 40 en Cycles (nube)
+                                   samples if args.fmt in ("3d-animado", "informacional-corte") or args.estilo in ("psx", "premium")   # psx: 1 en EEVEE, 40 en Cycles (nube)
                                    else fmt.get("samples", 64 if args.fmt == "cartoon" else 8)))
 
     render_py = tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False,

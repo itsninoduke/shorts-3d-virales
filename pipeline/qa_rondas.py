@@ -2,7 +2,7 @@
 """Gate qa_rondas: el veredicto del revisor fresco (auditar --gate) como puerta del QA del formato.
 
 Uso: qa_rondas.py <carpeta_short> [--etapa review|stills] [--exigir-piso] [--json]
-PASA y KEPT (tope de rondas, se dice al alumno) salen con código 0; FALLA con 1. Sin veredicto de revisor FALLA:
+PASA (con aceptación humana explícita si hay planos bajo la barra) sale con código 0; FALLA con 1. Sin veredicto de revisor FALLA:
 nadie se salta la revisión porque el gate «no encuentra nada». Escribe .gates/qa_rondas.json.
 """
 import argparse
@@ -20,10 +20,10 @@ def evaluar(short, etapa="review", exigir_piso=False, escribir=True):
         ok, lineas = rondas.gate(short, etapa, exigir_piso)
     except (OSError, ValueError, KeyError) as exc:
         ok, lineas = False, [f"FALLA {etapa}: {exc}"]
-    kept = any(l.startswith("KEPT") for l in lineas)
-    res = {"gate": "qa_rondas", "etapa": etapa, "passed": ok, "kept": kept,
+    aceptados = rondas.aceptados_bajo_barra(short, etapa) if ok else []
+    res = {"gate": "qa_rondas", "etapa": etapa, "passed": ok, "aceptados_bajo_barra": aceptados,
            "errors": [] if ok else [l for l in lineas if not l.startswith("AVISO")] or lineas,
-           "warnings": [l for l in lineas if l.startswith(("AVISO", "KEPT"))] if ok else [], "lines": lineas}
+           "warnings": [l for l in lineas if l.startswith(("AVISO", "ACEPTADO"))] if ok else [], "lines": lineas}
     if escribir and short.is_dir():
         gates = short / ".gates"
         gates.mkdir(exist_ok=True)

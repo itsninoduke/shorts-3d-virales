@@ -16,7 +16,7 @@ LEGACY_HANDLER = "cmd_recibir"
 # Qué carpetas/archivos puede traer cada modo de cloud_box.sh (nada más se extrae).
 PERMITIDO = {
     "frames": {"frames", "tiempos_frames.json", "camara.json", "camara_poses.json", "carteles.json"},
-    "stills": {"stills", "tiempos_stills.json"},
+    "stills": {"stills", "tiempos_stills.json", "camara.json"},
     "clay": {"clay", "clay.mp4", "tiempos_clay.json"},
 }
 
@@ -102,6 +102,8 @@ def run(args, studio):
                     dst = d / nombre
                     if src.is_dir():
                         shutil.copytree(src, dst, dirs_exist_ok=True)
+                    elif src.is_file() and nombre == "camara.json":
+                        _fundir_camara(dst, src)
                     elif src.is_file():
                         shutil.copy2(src, dst)
     except (tarfile.TarError, ValueError) as exc:

@@ -263,29 +263,36 @@ def test_aprobar_no_caduca_los_gates_por_tocar_meta(tmp_path):
     assert 'storyboard' in json.loads((d / 'meta.json').read_text(encoding='utf-8'))['aprobado']
 
 
-def test_critic_kept_deja_pasar_tras_las_rondas(tmp_path):
-    """Regla KEPT (W56) en el critic automático: rondas de revisor agotadas y lo bajo la barra queda KEPT."""
-    import finish_gate
+def test_critic_solo_deja_pasar_con_aceptacion_humana_vigente(tmp_path):
+    import critic
     import rondas
     import studio
+    from test_rondas import veredicto
     d = tmp_path
-    (d / '.gates').mkdir()
-    (d / '.gates' / 'critic.json').write_text(json.dumps({'passed': False, 'modo': 'auto', 'errors': ['Plano #1: 6/10']}), encoding='utf-8')
-    (d / 'qa_rondas.json').write_text('{}', encoding='utf-8')
-    with mock.patch.object(rondas, 'gate', lambda *_: (True, ['KEPT plano 5: 6 < 7 — x'])):
-        assert rondas.critic_kept(d) is True
-        assert studio.gate_passed(d, 'critic') is True
-        assert finish_gate.check_prior_gate(d, 'critic')[0] is True
-    with mock.patch.object(rondas, 'gate', lambda *_: (False, ['FALLA plano 5'])):
-        assert rondas.critic_kept(d) is False
-        assert finish_gate.check_prior_gate(d, 'critic')[0] is False
-    with mock.patch.object(rondas, 'gate', lambda *_: (True, ['VEREDICTO stills: PASA'])):
-        assert rondas.critic_kept(d) is False          # sin KEPT no hay nada que dejar pasar
-    (d / '.gates' / 'critic.json').write_text(json.dumps({'passed': False, 'modo': 'manual'}), encoding='utf-8')
-    with mock.patch.object(rondas, 'gate', lambda *_: (True, ['KEPT plano 5'])):
-        assert finish_gate.check_prior_gate(d, 'critic')[0] is False   # un critic manual nunca cuenta
+    (d / 'stills').mkdir()
+    cuadro = d / 'stills/shot_01.png'
+    Image.new('RGB', (90, 160), 'red').save(cuadro)
+    (d / 'shots.json').write_text(json.dumps([{'id': 1}]))
+    rondas.registrar(d, 'stills', veredicto(notas={1: 5}))
+    rondas.registrar(d, 'stills', veredicto(notas={1: 5}))
+    critic.save_gate(d, False, {'shots': [{'id': 1, 'promedio': 5}]}, ['Plano #1: 5/10'], 'auto')
+    assert not rondas.critic_aceptado(d)
+    assert not studio.gate_passed(d, 'critic')
+    assert not finish_gate.check_prior_gate(d, 'critic')[0]
+    rondas.aceptar_bajo_barra(d, 'stills', [1], 'Acepto esta puesta en escena por su contexto')
+    assert rondas.critic_aceptado(d)
+    assert studio.gate_passed(d, 'critic')
+    assert finish_gate.check_prior_gate(d, 'critic')[0]
+    critic.save_gate(d, False, {'shots': [{'id': 1, 'promedio': 5}]}, [], 'manual')
+    rondas.aceptar_bajo_barra(d, 'stills', [1], 'Acepto esta puesta en escena por su contexto')
+    assert not studio.gate_passed(d, 'critic')
+    assert not finish_gate.check_prior_gate(d, 'critic')[0]  # un critic manual nunca cuenta
+    rondas.una_ronda_mas(d, 'stills')
+    rondas.parchear(d, 'stills', [1])
+    rondas.registrar(d, 'stills', veredicto())
+    assert not rondas.critic_aceptado(d)  # PASA limpio no implica aceptación
     (d / 'qa_rondas.json').unlink()
-    assert rondas.critic_kept(d) is False
+    assert not rondas.critic_aceptado(d)
 
 
 def test_variedad_acepta_el_plan_del_documental():

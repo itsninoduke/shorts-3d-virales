@@ -40,7 +40,7 @@ def args_blender():
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--engine", required=True, choices=["EEVEE", "CYCLES", "eevee", "cycles"])
     ap.add_argument("--format", default="low-poly", dest="fmt")
-    ap.add_argument("--estilo", choices=["actual", "psx", "cartoon", "corte"], default="actual")
+    ap.add_argument("--estilo", choices=["actual", "psx", "cartoon", "corte", "premium"], default="actual")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--dispositivo", choices=["auto", "optix", "metal", "cpu"], default="auto")
     ap.add_argument("--benchmark", help="JSON de medición de un solo cuadro")
@@ -66,12 +66,19 @@ def ajustes_render(a):
         print("AJUSTES", kit.ajustes_cartoon(tuple(a.res), a.samples, *motor))
         s.render.fps = a.fps
         return
-    if a.fmt == "roblox":
+    if a.fmt in ("roblox", "roblox-premium"):
         s.render.fps = a.fps
         return
     if a.estilo == "psx":
         s.render.fps = a.fps
         return  # El preset se aplica después de crear luces y materiales del plano.
+    if a.estilo == "premium":   # luz, lente y motor los pone kit_premium.acabado tras la función del plano
+        s.render.fps = a.fps
+        s.render.resolution_x, s.render.resolution_y = a.res
+        s.render.resolution_percentage = 100
+        s.render.image_settings.file_format = "PNG"
+        s.render.image_settings.color_mode = "RGB"
+        return
     s.render.engine = "BLENDER_EEVEE" if a.engine.upper() == "EEVEE" else "CYCLES"
     s.render.resolution_x, s.render.resolution_y = a.res
     s.render.resolution_percentage = 100
@@ -101,6 +108,9 @@ def main():
         else:
             import kit_roblox
         kit = kit_roblox
+    if a.fmt == "roblox-premium":
+        import kit_roblox_mundo
+        kit = kit_roblox_mundo
     if a.fmt == "cartoon":
         # W70: short.json (armar_short.py) = acabado toon; un escenas.py con plano_N(k, shot) usa el kit simple.
         if (Path(a.short).resolve() / "short.json").exists():
@@ -133,18 +143,24 @@ def main():
     if a.fmt not in ("3d-documental", "3d-animado", "informacional-corte"):
         ajustes_render(a)
     kit.limpiar()
-    if a.fmt == "roblox":
+    if a.fmt in ("roblox", "roblox-premium"):
         kit.iniciar(shot, a.fps, assets=short_dir / "assets/roblox")
     elif a.fmt == "informacional-corte":
         kit.iniciar(shot, a.fps, assets=short_dir / "humanos")
     else:
         kit.iniciar(shot, a.fps)
+    if a.estilo == "premium":
+        import kit_premium
+        kit_premium.preparar(short_dir)
     fn(kit, shot)
     if a.fmt == "roblox":
         if hasattr(kit, "ajustes_pro"):
             kit.ajustes_pro(16 if a.mode == 'still' else a.samples)  # 16 stills / 24 final
         else:
             kit.ajustes_roblox(max(32, a.samples))
+    if a.fmt == "roblox-premium":
+        clay = any(getattr(h, "__name__", "") == "a_arcilla" for h in bpy.app.handlers.render_pre)
+        kit.ajustes_mundo(8 if clay else a.samples, (540, 720) if clay else tuple(a.res))
     if a.fmt == "3d-documental":
         kit.ajustes_doc(tuple(a.res), a.fps, max(64, a.samples))
     hardware = None
@@ -161,6 +177,9 @@ def main():
         kit.ajustes_psx(shot.get("luz", "sala"))
         if a.engine.upper() == "CYCLES":
             kit.psx_cycles(a.samples, "CPU" if a.dispositivo == "cpu" else "OPTIX")
+
+    if a.estilo == "premium":
+        kit_premium.acabado(shot, a.samples)
 
     if hasattr(kit, "poses_camara"):          # qa_camara lee camara.json: se funde por plano (un proceso por plano)
         cj = short_dir / "camara.json"

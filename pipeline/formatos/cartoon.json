@@ -191,5 +191,32 @@
     "voz_lufs": -16,
     "voz_toma_unica": true,
     "ducking": false
+  },
+  "perfiles": {
+    "pro": {
+      "adapter": "cartoon_pro:dispatch",
+      "kit": "pro",
+      "blend": "pro/render_pro.py",
+      "samples": 64,
+      "plan": {
+        "count": {
+          "min": 20,
+          "max": 60
+        },
+        "shot_duration": {
+          "min": 0.4,
+          "max": 4.0
+        },
+        "median_s": {
+          "min": 0.9,
+          "max": 2.4
+        }
+      },
+      "variety": {
+        "lugares_min": 4,
+        "lugar_max_pct": 40,
+        "fija_max_pct": 30
+      }
+    }
   }
 }

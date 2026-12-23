@@ -67,3 +67,6 @@ pruebas_w23/voz_v2/*.wav
 
 # Humanos GLB del alumno (se generan con la receta de formatos/3d-documental.md; no van en git)
 recursos/humanos-w23/*.glb
+
+# resulta-que: el fondo se renderiza en tu equipo (blender/parkour_voxel.py)
+recursos/resulta-que/fondo/

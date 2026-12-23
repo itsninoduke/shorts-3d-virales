@@ -39,7 +39,7 @@ WHITE, RED = (255, 255, 255), (255, 35, 35)
 
 
 @lru_cache(maxsize=32)
-def font(size=64):
+def font(size=64, familia=None):
     root = Path(__file__).resolve().parents[1]
     for path in (root / 'recursos/fonts/Montserrat-700.ttf',
                  root / 'recursos/fonts/DejaVuSans-Bold.ttf',
@@ -84,7 +84,7 @@ def script_tokens(script):
     return result
 
 
-def subtitle_groups(words, script=None):
+def subtitle_groups(words, script=None, max_words=3):
     tokens = script_tokens(script) if script is not None else None
     if tokens is not None and len(tokens) != len(words):
         raise ValueError('say.txt y words.json tienen distinta cantidad de palabras; realinea la voz')
@@ -115,7 +115,7 @@ def subtitle_groups(words, script=None):
     for entry in entries:
         current = groups[-1] if groups else None
         candidate = (current['text'] + ' ' + entry['text']) if current else entry['text']
-        if (current and len(current['text'].split()) < 3 and current['shout'] == entry['shout']
+        if (current and len(current['text'].split()) < max_words and current['shout'] == entry['shout']
                 and entry['t0'] - current['t1'] <= .25
                 and not current['text'].endswith(('.', '!', '?', '…'))
                 and font().getlength(candidate) < 950):
@@ -146,7 +146,7 @@ def finish_frame(image, time_s, subtitles=(), perfil=None):
                 raise ValueError('Subtítulo demasiado ancho')
             # Misma capa que el resto de formatos (W07): centro óptico en anchor_y, sombra y contorno fino.
             capa = subtitulos.capa(image.size, sub['text'], {'anchor_y': subs['anchor_y']},
-                                   fill=RED if sub['shout'] else WHITE, stroke_px=subs['outline'],
+                                   fill=RED if sub['shout'] and subs.get('grito_rojo', True) else WHITE, stroke_px=subs['outline'],
                                    face=font(size), shadow=(dx, dy, (15, 15, 15)))
             result = result.convert('RGBA')
             result.alpha_composite(capa)
@@ -167,7 +167,10 @@ def encode(frames_dir, audio, out, fps=None, words=(), script=None, formato=None
     duration = len(frames) / fps
     if audio_duration(audio) > duration + 1/fps:
         raise ValueError('El audio supera los frames; amplía el último plano y vuelve a renderizar')
-    subtitles = subtitle_groups(words, script)
+    subtitles = subtitle_groups(words, script, perfil['subs'].get('max_words', 3))
+    if perfil['subs'].get('profile') == 'roblox-premium':   # una palabra limpia: sin la puntuación del guion
+        for sub in subtitles:
+            sub['text'] = sub['text'].strip('.,;:¿?¡!…"')
     if not subtitles:
         raise ValueError('Roblox necesita words.json con subtítulos')
     if subtitles[-1]['t1'] > duration + 1/fps:
@@ -289,6 +292,9 @@ def main():
     args = p.parse_args()
     base = args.frames_dir.parent
     try:
+        formato = args.formato or registro_formato(base)
+        if args.pro and perfil_formato(formato)['subs'].get('profile') == 'roblox-premium':
+            args.pro = False   # premium: el color sale del render; aquí solo el subtítulo de una palabra
         if args.pro:
             result = encode_pro(args.frames_dir, args.audio if args.audio and args.audio.exists() else None,
                                 args.out or base / f'{base.name}_final.mp4', args.fps or 30,

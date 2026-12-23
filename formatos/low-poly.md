@@ -167,3 +167,72 @@ la ejecución de shaders, drivers y el render real se valida en una máquina con
 
 API contrastada: [RenderSettings](https://docs.blender.org/api/current/bpy.types.RenderSettings.html)
 y [SceneEEVEE](https://docs.blender.org/api/current/bpy.types.SceneEEVEE.html).
+
+## Premium (extra opcional) · beta
+
+**beta:** las personas (cara proyectada) todavía no llegan a la barra; usar sobre todo para planos de órganos, objetos y lugares.
+
+Mismo formato, mismo guion y mismas puertas, con otro acabado: luz de juego moderno, lugares vivos y órganos
+reales en rayos X. Sale a 1620x2880 sin píxel. Se activa **por short**, no para todo el skill.
+
+```bash
+python3 pipeline/studio.py new <slug> low-poly --premium     # meta.json: estilo psx + "premium": true
+```
+
+Para pasar un short existente, pon `"premium": true` en su `meta.json` (y repite stills: el render anterior no vale).
+
+**Antes de empezar.** El premium se renderiza con Cycles en una GPU (`cloud_pack.py` + `cloud_box.sh`). En un
+equipo sin GPU NVIDIA o Apple es muy lento. Un plan de planos pensado para el look PSX puede no lucir en premium:
+revísalo (más fondo, más cosas que se mueven, insertos).
+
+| | Low-poly normal | Premium |
+|---|---|---|
+| Render | 270x480, 1 muestra | 810x1440, Cycles 32 muestras + reductor de ruido |
+| Entrega | x4/x6 sin filtro | 1620x2880 lanczos |
+| Luz | plana | 5 luces + lámparas prácticas + AgX |
+| Lente | todo enfocado | foco automático en la cara |
+| Subtítulos | amarillos PSX | blancos, gruesos (Archivo Black) con contorno negro, 79 % de altura |
+| Puerta de acabado | `qa_lowpoly_psx` | `qa_premium` |
+
+### Cómo se escribe una escena
+
+`escenas.py` hace `import kit_premium as P` y usa `plano_N(kit, shot)` como siempre.
+
+- **Lugares:** `P.sala(...)`, `P.exterior(...)`, `P.ventana(...)`. Guarda cada lugar como función y reúsalo.
+  Cada lugar lleva 3 capas de profundidad, 10–20 objetos y 1–3 luces visibles (`lampara` en el nombre del objeto
+  lo enciende solo).
+- **Modelos reales:** `P.prop("Sofa_01", loc, alto=.85)` (Poly Haven, CC0) y `P.modelo("cerdo", loc, rot)`
+  (lo que baja `setup/buscar_modelo.py`). No armes animales, aparatos ni muebles con primitivas.
+- **Personas:** `P.personaje("amigo", expr, mov, loc, rot)` con las caras de `recursos/psx/personajes/`.
+- **Vida:** al menos 2 cosas que se muevan además del protagonista: `P.polvo` (en todo interior), `P.mover`,
+  `P.girar`, `P.mecer`, `P.burbujas`. `P.golpe(u)` hace el zoom y la sacudida del gag.
+- **Rayos X:** cuerpo opaco rojo oscuro y delante los órganos de `P.organos([...], centro)`, con `P.latir`,
+  `P.senal` y `P.foco`. Plano con `"luz": "rayos_x"`: estudio azul marino con motas.
+- **Ajustes por plano:** `shot["premium"] = {"luz": "noche", "dof": false, "principal": 1.4, "neblina": 0.01}`.
+
+### Modelos y licencias
+
+```bash
+python3 setup/descargar_premium.py --polyhaven Sofa_01 potted_plant_01
+python3 setup/descargar_premium.py --organos shorts/<slug>          # BodyParts3D, CC BY 4.0
+python3 setup/buscar_modelo.py buscar hog
+python3 setup/buscar_modelo.py bajar hog <uid> --nombre cerdo --medida 1.25 --eje largo
+cp -R ~/.cache/canal-faceless/modelos/cerdo shorts/<slug>/assets/modelos/
+python3 setup/buscar_modelo.py creditos shorts/<slug>               # líneas para la descripción
+```
+
+Solo CC0 y CC BY. Los CC BY (y BodyParts3D) se citan en la descripción. Nada de marcas, logos ni personajes
+famosos. BodyParts3D no trae todo: si falta un órgano, no se inventa; se enseña otra cosa.
+
+### Orden
+
+El de siempre: `plan_check → stills → revisar → storyboard → aprobar → audio → cloud_pack.py --etapa frames →
+cloud_box.sh --modo frames → recibir --final`. Los stills también se renderizan en la GPU
+(`cloud_pack.py --etapa stills`, `cloud_box.sh --modo stills`, `studio.py recibir <slug> <tar> --modo stills`).
+En la descripción de cada plano de `plan.json` di que el acabado es premium, para que el revisor no pida píxel.
+
+### Rondas y sonido
+
+Separa quien arma la escena de quien la revisa. Ronda 1: corrige todo plano con nota menor de 8. Desde la ronda 2,
+solo menor de 7. Máximo 4. Sonido como el clásico, con unos 33 golpes por minuto en tono calmado y 50–70 si es de
+gags; las transiciones van 4 dB más fuertes y recortadas a 0,22 s.

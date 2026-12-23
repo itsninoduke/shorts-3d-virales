@@ -13,9 +13,13 @@ def register(sub, studio):
     p_new.add_argument("formato", nargs="?", default=None,
                            help=f"Formato: {', '.join(studio.format_ids())} (default: low-poly)")
     p_new.add_argument("--estilo", choices=["actual", "psx"], default="actual")
+    p_new.add_argument("--premium", action="store_true",
+                           help="acabado premium opcional (render en GPU): low-poly (luz moderna, lugares vivos, órganos "
+                                "reales) o roblox (mundo 3D grande, 3:4, Cycles)")
     p_new.add_argument("--format", dest="format_option", choices=studio.format_ids())
     p_new.add_argument("--resolution", choices=["1080", "1440", "2k"], default="1080",
                            help="Cartoon: 1080 o 2k; documental horizontal: 1080 o 1440")
+    p_new.add_argument("--perfil", choices=["pro"], help="Cartoon: «pro» = motor de acabado completo (formatos/cartoon-pro.md)")
     p_new.add_argument("--tema", help="tema del short; «auto» usa el elegido con studio.py ideas")
     p_new.set_defaults(handler=studio.cmd_new)
 
@@ -41,13 +45,19 @@ def run(args, studio):
     if not legacy_format and optional_format and args.formato and optional_format != args.formato:
         sys.exit("El formato posicional y --format deben coincidir")
     fmt = optional_format or args.formato or "low-poly"
+    if getattr(args, "premium", False) and fmt == "roblox":
+        fmt = "roblox-premium"
     if fmt not in studio.format_ids():
         sys.exit(f"Formato '{fmt}' no válido. Opciones: {', '.join(studio.format_ids())}")
     profile = studio.get_format(fmt)
     if profile.get("status") == "planned":
         sys.exit(f"Formato {fmt} registrado, pendiente de implementación (W32/W33)")
+    if getattr(args, "perfil", None) == "pro" and fmt != "cartoon":
+        sys.exit("El perfil pro es del formato cartoon")
     if getattr(args,"estilo","actual") == "psx" and fmt != "low-poly":
         sys.exit("El estilo psx requiere formato low-poly")
+    if getattr(args, "premium", False) and fmt not in ("low-poly", "roblox-premium"):
+        sys.exit("--premium requiere formato low-poly o roblox")
 
     if profile.get("scaffold"):
         import importlib
@@ -102,10 +112,17 @@ def run(args, studio):
     }
     if fmt == "roblox":
         meta.update(estilo="roblox", ficcion=True)
+    if fmt == "roblox-premium":
+        meta.update(estilo="actual", ficcion=True, mood_musica="premium")
+    pro = fmt == "cartoon" and getattr(args, "perfil", None) == "pro"
     if fmt == "cartoon":
         meta.update(estilo="cartoon", resolution=getattr(args, "resolution", "1080"), ficcion=True)
+    if pro:
+        meta.update(perfil="pro", resolution="2k", resalta=[], parpadeos=[])
     if getattr(args, "estilo", "actual") == "psx":
         meta["estilo"] = "psx"
+    if getattr(args, "premium", False) and fmt == "low-poly":
+        meta.update(estilo="psx", premium=True)   # premium parte del flujo PSX (planos, audio y puertas)
     if fmt == "informacional-corte":
         meta.update(estilo="corte", calidad="1080", etapa="stills")
     if fmt == "3d-animado":
@@ -123,7 +140,22 @@ def run(args, studio):
         shutil.copyfile(studio.SKILL_ROOT / "ejemplos/roblox-demo/escenas.py", d / "escenas.py")
         template_plan = json.loads((studio.SKILL_ROOT / "ejemplos/roblox-demo/plan-completo.json").read_text(encoding="utf-8"))
         (d / "plan.json").write_text(json.dumps(template_plan, ensure_ascii=False, indent=2), encoding="utf-8")
-    if fmt == "cartoon":
+    if fmt == "roblox-premium":
+        demo = studio.SKILL_ROOT / "ejemplos/roblox-premium-demo"
+        say_template = (demo / "guion.txt").read_text(encoding="utf-8")
+        shutil.copyfile(demo / "escenas.py", d / "escenas.py")
+        shutil.copyfile(demo / "plan.json", d / "plan.json")
+    if pro:
+        demo = studio.SKILL_ROOT / "ejemplos/cartoon-pro-demo"
+        say_template = (demo / "say.txt").read_text(encoding="utf-8")
+        for nombre in ("planos.py", "sonido_pro.json"):
+            shutil.copyfile(demo / nombre, d / nombre)
+        (d / "LEEME.md").write_text(
+            "# Cartoon pro\n\nEste short empieza con el ejemplo «El radar». Escribe tu historia en say.txt, saca la voz y\n"
+            "después reescribe planos.py y sonido_pro.json con los tiempos de words.json: los del ejemplo son de otra voz.\n"
+            "Primera vez: python3 setup/descargar_cartoon_pro.py (biblioteca, 141 MB).\n"
+            "Pasos exactos: formatos/cartoon-pro.md de la skill.\n", encoding="utf-8")
+    elif fmt == "cartoon":
         say_template = (studio.SKILL_ROOT / "ejemplos/cartoon-demo/plantilla.txt").read_text(encoding="utf-8")
         shutil.copyfile(studio.SKILL_ROOT / "ejemplos/cartoon-demo/escenas.py", d / "escenas.py")
         (d / "LEEME.md").write_text(
@@ -150,9 +182,11 @@ def run(args, studio):
         "  Fuente 1: ... — https://...\n"
         "  Fuente 2: ... — https://...\n"
     )
-    if fmt == "roblox":
+    if fmt in ("roblox", "roblox-premium"):
         facts_template = "# Ficción\nHistoria original. Si introduces afirmaciones reales, documenta sus fuentes y cambia ficcion a false.\n"
-    if fmt == "cartoon":
+    if pro:
+        facts_template = (studio.SKILL_ROOT / "ejemplos/cartoon-pro-demo/facts.md").read_text(encoding="utf-8")
+    elif fmt == "cartoon":
         facts_template = "# Ficción\nHistoria inventada. Si añades afirmaciones reales, documéntalas con dos fuentes por dato.\n"
     (d / "facts.md").write_text(facts_template, encoding="utf-8")
 

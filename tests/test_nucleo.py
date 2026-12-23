@@ -42,7 +42,8 @@ class RegistryTests(unittest.TestCase):
     def test_current_formats_and_fps(self):
         formats = registro.load_formats()
         self.assertEqual(set(formats), {"low-poly", "roblox", "cartoon", "3d-documental", "miniatura",
-                                       "3d-animado", "micro-historia-3d", "micro-drama-cine", "informacional-corte"})
+                                       "3d-animado", "micro-historia-3d", "micro-drama-cine", "informacional-corte",
+                                       "resulta-que", "roblox-premium"})
         for name, profile in formats.items():
             self.assertEqual(profile["fps"], 1 if name == "miniatura" else 30)
         self.assertEqual(formats["informacional-corte"]["status"], "ready")
