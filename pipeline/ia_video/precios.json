@@ -1,0 +1,25 @@
+{
+  "moneda": "creditos",
+  "verificado_en": "2026-12-19",
+  "fuente": "Tarifas leídas en Higgsfield el 19-dic-2026 (Seedance 2.5, Nano Banana 3, Seedream 5.5) y recogidas en los PLAN-CALCO de micro-historia-3d y micro-drama-cine. Vuelve a comprobarlas en tu cuenta antes de aprobar: cambian sin aviso.",
+  "nota": "null significa desconocido, nunca gratis. Los nombres son alias locales (ver `alias`), no identificadores MCP verificados: consulta el esquema del conector. Ninguna cifra incluye reintentos (cuenta ~30 % más).",
+  "resolucion_video_defecto": "720p",
+  "alias": {
+    "nano-banana": "nano_banana_3",
+    "seedance": "seedance_2_5",
+    "seedream": "seedream_5_5"
+  },
+  "imagenes": {
+    "nano_banana_3": {"creditos_por_imagen": 0.5, "creditos_por_imagen_2k": 0.75},
+    "seedream_5_5": {"creditos_por_hoja": 1.5}
+  },
+  "videos": {
+    "seedance_2_5": {
+      "resoluciones": {"480p": 3, "720p": 7, "1080p": 16},
+      "minimo_segundos": 4,
+      "maximo_segundos": 30,
+      "paso_segundos": 1
+    },
+    "kling": {"creditos_por_segundo": null, "minimo_segundos": null, "paso_segundos": null}
+  }
+}

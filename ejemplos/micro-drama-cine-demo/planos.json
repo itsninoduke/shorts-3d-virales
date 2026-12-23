@@ -1,0 +1,143 @@
+{
+  "formato": "micro-drama-cine",
+  "titulo_pie": "Ella devolvió el anillo. Él llevaba otro futuro en el bolsillo.",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "musica_emocion": "nostalgia",
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana coloca un anillo en la palma de Leo y retira la mano.",
+      "camara": "La cámara se acerca en plano medio",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "ana",
+          "texto": "\"No puedo prometer una boda.\"",
+          "inicio": 0.5,
+          "fin": 3.5
+        }
+      ]
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Leo cierra el puño sobre el anillo y baja la mirada.",
+      "camara": "La cámara permanece fija en primer plano",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana recoge su bolso del banco y camina hacia la salida.",
+      "camara": "La cámara sigue las manos lateralmente",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Leo saca una pequeña caja del bolsillo y la aprieta.",
+      "camara": "La cámara se acerca lentamente",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana gira al escuchar que la caja cae al suelo.",
+      "camara": "La cámara baja al nivel de las manos",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Leo recoge la caja y extiende la mano hacia Ana.",
+      "camara": "La cámara acompaña el gesto en plano medio",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana abre la caja y saca una llave de casa junto a una foto de ambos.",
+      "camara": "La cámara se abre y revela el objeto",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "leo",
+          "texto": "\"Solo quería volver a casa contigo.\"",
+          "inicio": 0.5,
+          "fin": 3.5
+        }
+      ]
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana deja el bolso en el banco y abraza a Leo sin recuperar el anillo.",
+      "camara": "La cámara se aleja en plano conjunto",
+      "duracion": 4,
+      "emocion": "nostalgia",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": []
+    }
+  ]
+}

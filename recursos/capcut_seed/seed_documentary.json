@@ -1,0 +1,113 @@
+{
+  "type": "capcut_project_seed",
+  "version": "1.0",
+  "description": "Plantilla CapCut para 3D-documentary (16:9). Incluye track de data-overlay para gráficos y visualizaciones.",
+  "project": {
+    "name": "doc_3d_es",
+    "fps": 30,
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "aspect_ratio": "16:9",
+    "duration_target_s": 60
+  },
+  "timeline": {
+    "tracks": [
+      {
+        "id": "video_main",
+        "type": "video",
+        "label": "Video principal (shots renderizados)",
+        "clips": [],
+        "notes": "Cada clip = un shot del documental. Importar en orden."
+      },
+      {
+        "id": "video_overlay",
+        "type": "video",
+        "label": "Data overlay (gráficos, charts, mapas)",
+        "clips": [],
+        "blend_mode": "screen",
+        "opacity": 0.9,
+        "notes": "PNGs o videos con fondo negro de charts/datos. Blend screen para overlay."
+      },
+      {
+        "id": "audio_voice",
+        "type": "audio",
+        "label": "Voz (narración TTS)",
+        "clips": [],
+        "notes": "WAV de fish_tts.py. Tono serio, ritmo pausado."
+      },
+      {
+        "id": "audio_music",
+        "type": "audio",
+        "label": "Música ambiental",
+        "clips": [],
+        "volume_db": -20,
+        "duck_on": "audio_voice",
+        "duck_db": -8,
+        "notes": "Mood: dark-ambient o tension de musica-cc0/. Más bajo que en shorts."
+      },
+      {
+        "id": "audio_sfx",
+        "type": "audio",
+        "label": "Efectos de sonido",
+        "clips": [],
+        "volume_db": -14,
+        "notes": "Whoosh en transiciones de datos, clicks en aparición de números."
+      },
+      {
+        "id": "text_captions",
+        "type": "text",
+        "label": "Subtítulos",
+        "clips": [],
+        "style": {
+          "font": "Inter-Bold",
+          "size_pt": 36,
+          "color": "#FFFFFF",
+          "stroke_color": "#000000",
+          "stroke_width": 2,
+          "position": "bottom_center",
+          "margin_bottom_px": 60
+        },
+        "notes": "SRT de subs_es.py. Para 16:9 el margen inferior es menor."
+      },
+      {
+        "id": "text_data_labels",
+        "type": "text",
+        "label": "Labels de datos (cifras, países, años)",
+        "clips": [],
+        "style": {
+          "font": "DM-Mono-Regular",
+          "size_pt": 28,
+          "color": "#00FF88",
+          "stroke_color": "#000000",
+          "stroke_width": 1,
+          "position": "custom",
+          "animation": "typewriter"
+        },
+        "notes": "Cifras que aparecen junto a los gráficos. Efecto typewriter."
+      }
+    ]
+  },
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "quality": "high",
+    "fps": 30,
+    "resolution": "1920x1080",
+    "audio_codec": "aac",
+    "audio_bitrate": "192k"
+  },
+  "workflow_notes": [
+    "1. Renderizar shots con render.py (formato 3d-documental, 16:9)",
+    "2. Renderizar overlays de datos (charts PNG con fondo negro)",
+    "3. Generar voz con fish_tts.py (tono documental)",
+    "4. Generar subs con subs_es.py",
+    "5. Importar seed en CapCut",
+    "6. Colocar video en track principal",
+    "7. Colocar overlays en track data-overlay con blend screen",
+    "8. Colocar audio stems",
+    "9. Añadir labels de datos con animación typewriter",
+    "10. Ajustar timing de overlays al narrador y exportar"
+  ]
+}

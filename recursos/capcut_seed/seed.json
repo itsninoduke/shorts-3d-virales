@@ -1,0 +1,87 @@
+{
+  "type": "capcut_project_seed",
+  "version": "1.0",
+  "description": "Plantilla de proyecto CapCut para importar clips renderizados. Se usa como semilla editable para exportar con subtítulos y efectos.",
+  "project": {
+    "name": "short_3d_es",
+    "fps": 30,
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "aspect_ratio": "9:16",
+    "duration_target_s": 30
+  },
+  "timeline": {
+    "tracks": [
+      {
+        "id": "video_main",
+        "type": "video",
+        "label": "Video principal (clips renderizados)",
+        "clips": [],
+        "notes": "Cada clip = un shot de shots.json. Importar en orden."
+      },
+      {
+        "id": "audio_voice",
+        "type": "audio",
+        "label": "Voz (narración TTS)",
+        "clips": [],
+        "notes": "Un archivo WAV generado por fish_tts.py"
+      },
+      {
+        "id": "audio_music",
+        "type": "audio",
+        "label": "Música de fondo",
+        "clips": [],
+        "volume_db": -18,
+        "duck_on": "audio_voice",
+        "duck_db": -6,
+        "notes": "Track de musica-cc0/ según mood en bed_tone.json"
+      },
+      {
+        "id": "audio_sfx",
+        "type": "audio",
+        "label": "Efectos de sonido",
+        "clips": [],
+        "volume_db": -12,
+        "notes": "Clips de sfx-cc0/ según sfx_recipes.json"
+      },
+      {
+        "id": "text_captions",
+        "type": "text",
+        "label": "Subtítulos / texto overlay",
+        "clips": [],
+        "style": {
+          "font": "Montserrat-Bold",
+          "size_pt": 42,
+          "color": "#FFFFFF",
+          "stroke_color": "#000000",
+          "stroke_width": 3,
+          "position": "bottom_center",
+          "margin_bottom_px": 200
+        },
+        "notes": "Generados por subs_es.py (SRT/ASS). Importar como texto animado."
+      }
+    ]
+  },
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "quality": "high",
+    "fps": 30,
+    "resolution": "1080x1920",
+    "audio_codec": "aac",
+    "audio_bitrate": "192k"
+  },
+  "workflow_notes": [
+    "1. Renderizar todos los shots con render.py",
+    "2. Generar voz con fish_tts.py",
+    "3. Generar subs con subs_es.py",
+    "4. Mezclar audio con mix_audio.py (o importar stems sueltos)",
+    "5. Importar este seed en CapCut como estructura base",
+    "6. Colocar clips de video en orden de shot",
+    "7. Colocar audio stems en sus tracks",
+    "8. Importar subtítulos SRT",
+    "9. Ajustar transiciones y exportar"
+  ]
+}

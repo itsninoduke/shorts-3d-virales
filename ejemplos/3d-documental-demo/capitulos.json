@@ -1,0 +1,26 @@
+[
+  {
+    "titulo": "Capítulo 1",
+    "texto": "¿Cómo puedes contar la historia de una población sin perder a las personas detrás de los números? Este recorrido utiliza datos inventados para mostrar distintas formas de mirar una misma tabla. No describe ningún país real. Cada figura representa una parte del conjunto, y los colores permiten seguir los grupos cuando cambia la escala. Antes de interpretar una diferencia, mira qué estamos contando, cuál es la unidad y a qué año pertenece la observación. Esa lectura inicial prepara todas las comparaciones que vienen después."
+  },
+  {
+    "titulo": "Capítulo 2",
+    "texto": "La primera vista reúne a las personas por regiones. Las áreas apiladas permiten comparar el total y sus partes a lo largo del tiempo. Una región puede aumentar su población y reducir su peso relativo si las demás crecen más rápido. Por eso conviene distinguir cantidades de porcentajes. Las burbujas añaden otra dimensión: su superficie representa población. El eje de ingreso es logarítmico. Las distancias iguales indican multiplicaciones iguales, de modo que no debes leerlo como una regla de sumas constantes."
+  },
+  {
+    "titulo": "Capítulo 3",
+    "texto": "Ahora cada franja representa un país de esta muestra ficticia. El orden revela una distribución que se pierde cuando solo miramos el promedio. La línea de corte separa dos grupos y conserva el mismo significado durante la animación. La lista muestra nombres y valores mientras la flecha guía la atención. Cuando sustituyas estos datos, comprueba si las fuentes incluyen los mismos territorios en cada año. Una ausencia puede cambiar el orden sin que haya ocurrido una transformación real en la población."
+  },
+  {
+    "titulo": "Capítulo 4",
+    "texto": "Una rejilla de cien puntos traduce el porcentaje a una escala cotidiana. Cada punto representa una parte de cien, aunque el conteo tenga que redondearse. El número escrito conserva la precisión original. Después, la retícula geográfica sitúa los círculos según longitud y latitud. Las coordenadas de esta demostración también son inventadas. Para tu documental, utiliza posiciones verificadas y explica qué representa cada círculo. La comparación de dos tarjetas permite detenerte en un contraste concreto sin convertirlo automáticamente en una explicación causal."
+  },
+  {
+    "titulo": "Capítulo 5",
+    "texto": "Las escenas de una familia y de un parque acercan la narración a situaciones reconocibles. Son ilustraciones, no pruebas de lo que ocurre en un lugar. Un inserto de archivo puede aportar contexto visual cuando su fecha, su procedencia y sus derechos están comprobados. Conserva esa información junto al proyecto. No uses una imagen de otro periodo como si documentara el presente. La voz debe explicar el alcance de la comparación, mientras la música permanece por debajo para mantener los números y las palabras comprensibles."
+  },
+  {
+    "titulo": "Capítulo 6",
+    "texto": "Al final, vuelve a la pregunta inicial y reúne las vistas que has comparado. Un gráfico de líneas destaca el recorrido; las barras comparan magnitudes; un anillo resume una proporción. Ninguna vista responde por sí sola a todas las preguntas. Revisa las definiciones, los años y las fuentes antes de escribir una conclusión. Sustituye esta tabla y esta narración de demostración por una investigación propia. Conserva los capítulos, el ritmo de lectura y las unidades visibles para que quien mire pueda seguir tu argumento y comprobarlo."
+  }
+]

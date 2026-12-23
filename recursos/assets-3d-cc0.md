@@ -1,6 +1,6 @@
 # Assets 3D CC0 para canal-faceless
 
-Reemplaza los modelos propietarios de Mr Omi con fuentes CC0/CC-BY verificadas.
+Fuentes de modelos 3D libres. Lo que ya viene en la skill y su licencia: `LICENCIAS.md`.
 
 ## Fuentes por tipo
 
@@ -69,4 +69,4 @@ Reemplaza los modelos propietarios de Mr Omi con fuentes CC0/CC-BY verificadas.
 
 Verificar licencia de CADA modelo antes de incluir en el pack.
 CC0 = libre. CC-BY = poner crédito. CC-BY-SA = crédito + misma licencia.
-Nunca incluir modelos "royalty-free" de Sketchfab sin verificar que sean CC0 o CC-BY.
+Nunca incluir modelos "royalty-free" de sitios de terceros sin verificar que sean CC0 o CC-BY.

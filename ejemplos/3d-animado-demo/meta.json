@@ -1,0 +1,7 @@
+{
+  "slug": "3d-animado-demo",
+  "formato": "3d-animado",
+  "titulo": "Prueba técnica: de los poros al planeta",
+  "publicable": false,
+  "render": {"motor": "cycles", "resolucion": 1080, "muestras": 96, "dispositivo": "optix"}
+}

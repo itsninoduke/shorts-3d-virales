@@ -1,0 +1,143 @@
+[
+ {
+  "start_word": 0,
+  "end_word": 3,
+  "cam_type": "medium",
+  "description": "Debajo de esta avenida",
+  "lugar": "superficie",
+  "tipo": "general",
+  "camara": "descenso",
+  "props": []
+ },
+ {
+  "start_word": 4,
+  "end_word": 11,
+  "cam_type": "medium",
+  "description": "máquina del tamaño de un edificio",
+  "lugar": "corte_urbano",
+  "tipo": "general",
+  "camara": "dolly",
+  "props": []
+ },
+ {
+  "start_word": 12,
+  "end_word": 14,
+  "cam_type": "medium",
+  "description": "mira por dentro",
+  "lugar": "maquina_aislada",
+  "tipo": "medio",
+  "camara": "dolly",
+  "props": []
+ },
+ {
+  "start_word": 15,
+  "end_word": 21,
+  "cam_type": "medium",
+  "description": "humus",
+  "lugar": "corte_urbano",
+  "tipo": "inserto",
+  "camara": "descenso",
+  "props": []
+ },
+ {
+  "start_word": 22,
+  "end_word": 29,
+  "cam_type": "medium",
+  "description": "arcilla y tubería",
+  "lugar": "corte_urbano",
+  "tipo": "inserto",
+  "camara": "paneo",
+  "props": []
+ },
+ {
+  "start_word": 30,
+  "end_word": 36,
+  "cam_type": "medium",
+  "description": "agua subterránea",
+  "lugar": "corte_urbano",
+  "tipo": "inserto",
+  "camara": "dolly",
+  "props": []
+ },
+ {
+  "start_word": 37,
+  "end_word": 39,
+  "cam_type": "medium",
+  "description": "roca dura",
+  "lugar": "corte_urbano",
+  "tipo": "inserto",
+  "camara": "descenso",
+  "props": []
+ },
+ {
+  "start_word": 40,
+  "end_word": 49,
+  "cam_type": "medium",
+  "description": "cabeza gira",
+  "lugar": "tunel",
+  "tipo": "inserto",
+  "camara": "dolly",
+  "props": []
+ },
+ {
+  "start_word": 50,
+  "end_word": 54,
+  "cam_type": "medium",
+  "description": "roca nueva",
+  "lugar": "tunel",
+  "tipo": "inserto",
+  "camara": "dolly",
+  "props": [],
+  "continuidad": true
+ },
+ {
+  "start_word": 55,
+  "end_word": 60,
+  "cam_type": "medium",
+  "description": "cinta",
+  "lugar": "tunel",
+  "tipo": "medio",
+  "camara": "paneo",
+  "props": []
+ },
+ {
+  "start_word": 61,
+  "end_word": 68,
+  "cam_type": "medium",
+  "description": "anillos",
+  "lugar": "tunel",
+  "tipo": "medio",
+  "camara": "dolly",
+  "props": []
+ },
+ {
+  "start_word": 69,
+  "end_word": 73,
+  "cam_type": "medium",
+  "description": "dovela",
+  "lugar": "tunel",
+  "tipo": "inserto",
+  "camara": "dolly",
+  "props": []
+ },
+ {
+  "start_word": 74,
+  "end_word": 78,
+  "cam_type": "medium",
+  "description": "diez metros",
+  "lugar": "corte_urbano",
+  "tipo": "general",
+  "camara": "paneo",
+  "props": []
+ },
+ {
+  "start_word": 79,
+  "end_word": 83,
+  "cam_type": "medium",
+  "description": "arriba",
+  "lugar": "superficie",
+  "tipo": "general",
+  "camara": "paneo",
+  "props": []
+ }
+]

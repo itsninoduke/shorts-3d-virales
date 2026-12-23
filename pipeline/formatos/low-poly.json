@@ -1,0 +1,516 @@
+{
+  "id": "low-poly",
+  "schema_version": 1,
+  "status": "ready",
+  "fps": 30,
+  "engine": "EEVEE",
+  "resolution": [
+    270,
+    480
+  ],
+  "upscale": 4,
+  "samples": 16,
+  "upscale_filter": "NEAREST",
+  "blend": "scene_lowpoly_base.blend",
+  "kit": "kit_lowpoly",
+  "lint": {
+    "mode": "curiosidad",
+    "words": {
+      "min": 70,
+      "max": 96,
+      "target": 83,
+      "label": "palabras"
+    },
+    "wps": {
+      "min": 2.3,
+      "max": 3.2,
+      "target": 2.77,
+      "label": "palabras/segundo"
+    },
+    "sentences": {
+      "min": 4,
+      "max": 8,
+      "target": 6,
+      "label": "frases"
+    },
+    "questions_max": 2
+  },
+  "plan": {
+    "count": {
+      "min": 6,
+      "max": 14
+    },
+    "shot_duration": {
+      "min": 1.5,
+      "max": 5.0
+    },
+    "word_align_tol": 0.1,
+    "duration_tol": 2.0,
+    "align_words": true,
+    "gap_tol": 0.05
+  },
+  "qa": {
+    "duration_s": {
+      "min": 20,
+      "max": 45,
+      "target": 30
+    },
+    "resolution": [
+      [
+        1080,
+        1920
+      ]
+    ],
+    "lufs": {
+      "tol": 0.5
+    },
+    "true_peak_max": -1.0,
+    "tail_s": {
+      "min": 0.25,
+      "max": 1.5
+    },
+    "end_db_max": -35.0,
+    "sub_coverage_min": 0.9
+  },
+  "subs": {
+    "profile": "actual",
+    "renderer": "subs_es",
+    "font": "Anton",
+    "size": 88,
+    "margin_v": 430,
+    "resolution": [
+      1080,
+      1920
+    ],
+    "max_chars": 24,
+    "max_words": 4,
+    "min_duration": 0.3,
+    "max_duration": 3.0,
+    "outline": 7,
+    "shadow": 3,
+    "bold": 0,
+    "spacing": 1,
+    "margin_h": 70
+  },
+  "steps": [
+    "new",
+    "guion",
+    "lint",
+    "voz",
+    "cortar",
+    "planos",
+    "stills",
+    "revisar",
+    "render",
+    "audio",
+    "armar",
+    "miniatura",
+    "qa",
+    "final",
+    "publicar"
+  ],
+  "prereqs": {
+    "lint": [
+      "guion"
+    ],
+    "voz": [
+      "guion"
+    ],
+    "cortar": [
+      "voz"
+    ],
+    "planos": [
+      "cortar"
+    ],
+    "stills": [
+      "planos"
+    ],
+    "render": [
+      "planos"
+    ],
+    "audio": [
+      "cortar"
+    ],
+    "armar": [
+      "render",
+      "audio"
+    ],
+    "miniatura": [
+      "guion"
+    ],
+    "qa": [
+      "armar"
+    ],
+    "publicar": [
+      "qa"
+    ]
+  },
+  "gates": {
+    "render": [
+      {
+        "id": "plan_check",
+        "inputs": [
+          "say.txt",
+          "facts.md",
+          "words.json",
+          "shots.json",
+          "meta.json"
+        ]
+      },
+      {
+        "id": "stills_check",
+        "inputs": [
+          "stills/*.png"
+        ]
+      },
+      {
+        "id": "critic",
+        "inputs": [
+          "stills/*.png"
+        ],
+        "modo": "auto"
+      }
+    ],
+    "final": [
+      {
+        "id": "plan_check",
+        "inputs": [
+          "say.txt",
+          "facts.md",
+          "words.json",
+          "shots.json",
+          "meta.json"
+        ]
+      },
+      {
+        "id": "stills_check",
+        "inputs": [
+          "stills/*.png"
+        ]
+      },
+      {
+        "id": "critic",
+        "inputs": [
+          "stills/*.png"
+        ],
+        "modo": "auto"
+      }
+    ],
+    "qa": [
+      {
+        "id": "qa",
+        "script": "qa_short.py",
+        "args": [
+          "{video}",
+          "--json",
+          "--formato",
+          "{formato}",
+          "--perfil",
+          "{perfil}"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--subs",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_variedad",
+        "script": "qa_variedad.py",
+        "args": [
+          "{short}",
+          "--formato",
+          "{formato}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_cuadros",
+        "script": "qa_cuadros.py",
+        "args": [
+          "{video}",
+          "--json"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--srt",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_rondas",
+        "script": "qa_rondas.py",
+        "args": [
+          "{short}",
+          "--etapa",
+          "review",
+          "--json"
+        ]
+      }
+    ],
+    "empaquetar": [
+      {
+        "id": "qa_similitud",
+        "script": "qa_similitud.py",
+        "args": []
+      }
+    ]
+  },
+  "variety": {
+    "lugares_min": 5,
+    "lugar_max_pct": 40,
+    "fija_max_pct": 75
+  },
+  "styles": {
+    "psx": {
+      "engine": "EEVEE",
+      "samples": 1,
+      "cycles": {
+        "samples": 40,
+        "_nota": "motor de la nube (GPU NVIDIA con OptiX): EEVEE headless en Linux va por CPU. cloud_pack.py lo elige solo para psx; en local, `render --motor cycles`"
+      },
+      "lint": {
+        "wps": {
+          "min": 3.0,
+          "max": 3.6,
+          "target": 3.4
+        }
+      },
+      "plan": {
+        "count": {
+          "min": 15,
+          "max": 19
+        },
+        "shot_duration": {
+          "min": 0.6,
+          "max": 2.5
+        },
+        "duration_s": {
+          "min": 25,
+          "max": 30
+        },
+        "median_s": {
+          "min": 1.0,
+          "max": 1.6
+        }
+      },
+      "subs": {
+        "profile": "psx",
+        "renderer": "finish_psx",
+        "font": "Verdana",
+        "size": 10,
+        "resolution": [
+          270,
+          480
+        ],
+        "max_words": 5,
+        "color": "#E6F000",
+        "anchor_y": 0.7
+      },
+      "variety": {
+        "adjacent_set_camera_repeat": false
+      },
+      "gates": {
+        "qa": [
+          {
+            "id": "qa",
+            "script": "qa_short.py",
+            "args": [
+              "{video}",
+              "--json",
+              "--formato",
+              "{formato}",
+              "--perfil",
+              "{perfil}"
+            ],
+            "optional_files": {
+              "subs.srt": [
+                "--subs",
+                "{short}/subs.srt"
+              ],
+              "words.json": [
+                "--words",
+                "{short}/words.json"
+              ]
+            }
+          },
+          {
+            "id": "qa_lowpoly_psx",
+            "script": "qa_lowpoly_psx.py",
+            "args": [
+              "{video}",
+              "--json",
+              "--perfil",
+              "{perfil}"
+            ]
+          },
+          {
+            "id": "qa_variedad",
+            "script": "qa_variedad.py",
+            "args": [
+              "{short}",
+              "--formato",
+              "{formato}",
+              "--json"
+            ]
+          },
+          {
+            "id": "qa_rondas",
+            "script": "qa_rondas.py",
+            "args": [
+              "{short}",
+              "--etapa",
+              "review",
+              "--json"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "audio": {
+    "target_lufs": -15,
+    "tp_max_db": -1.5,
+    "musica_db": -18.6,
+    "efecto_voz": "internet_viejo"
+  },
+  "perfiles": {
+    "largo": {
+      "lint": {
+        "words": {
+          "min": 130,
+          "max": 250,
+          "target": 190,
+          "label": "palabras"
+        },
+        "wps": {
+          "min": 3.0,
+          "max": 4.0,
+          "target": 3.5
+        },
+        "sentences": {
+          "min": 8,
+          "max": 24,
+          "target": 14
+        },
+        "questions_max": 3,
+        "largo": true
+      },
+      "plan": {
+        "count": {
+          "min": 40,
+          "max": 60
+        },
+        "shot_duration": {
+          "min": 0.6,
+          "max": 3.5
+        },
+        "duration_s": {
+          "min": 45,
+          "max": 65
+        },
+        "median_s": {
+          "min": 1.0,
+          "max": 1.8
+        },
+        "fixed_pct": {
+          "min": 25,
+          "max": 75
+        },
+        "camera": "2-claves-lineales"
+      },
+      "qa": {
+        "duration_s": {
+          "min": 45,
+          "max": 65,
+          "target": 58
+        },
+        "resolution": [
+          [
+            1620,
+            2880
+          ]
+        ],
+        "lufs": {
+          "tol": 1.0
+        },
+        "true_peak_max": -0.9
+      },
+      "variety": {
+        "adjacent_set_camera_repeat": true,
+        "lugares_min": 3,
+        "lugares_max": 8,
+        "lugar_max_pct": 40,
+        "fija_max_pct": 75
+      },
+      "upscale": 6,
+      "final": {
+        "scale": 6,
+        "resolution": [
+          1620,
+          2880
+        ],
+        "codec": "libx264",
+        "crf": 15,
+        "preset": "slow",
+        "pix_fmt": "yuv420p"
+      },
+      "gates": {
+        "qa": [
+          {
+            "id": "qa",
+            "script": "qa_short.py",
+            "args": [
+              "{video}",
+              "--json",
+              "--formato",
+              "{formato}",
+              "--perfil",
+              "{perfil}"
+            ],
+            "optional_files": {
+              "subs.srt": [
+                "--subs",
+                "{short}/subs.srt"
+              ],
+              "words.json": [
+                "--words",
+                "{short}/words.json"
+              ]
+            }
+          },
+          {
+            "id": "qa_lowpoly_psx",
+            "script": "qa_lowpoly_psx.py",
+            "args": [
+              "{video}",
+              "--json",
+              "--perfil",
+              "largo"
+            ]
+          },
+          {
+            "id": "qa_variedad",
+            "script": "qa_variedad.py",
+            "args": [
+              "{short}",
+              "--formato",
+              "{formato}",
+              "--json"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

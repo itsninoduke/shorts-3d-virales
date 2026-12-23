@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "note": "Mood/tone presets for shorts. Maps mood keyword to palette, lighting, music, and SFX choices.",
+  "moods": {
+    "curious": {
+      "palette": {"bg": "#1a1a2e", "accent": "#16213e", "highlight": "#0f3460", "text": "#e94560"},
+      "lighting": {"key_color": [0.9, 0.9, 1.0], "key_energy": 3.0, "fill_color": [0.5, 0.5, 0.8], "fill_energy": 1.0, "rim_color": [0.3, 0.3, 0.6], "rim_energy": 2.0},
+      "music": "curioso/pad_cmajor_30s.wav",
+      "sfx_tags": ["notification", "typing", "reveal"],
+      "caption_style": "white_on_dark"
+    },
+    "tense": {
+      "palette": {"bg": "#0d0d0d", "accent": "#1a1a1a", "highlight": "#c0392b", "text": "#ffffff"},
+      "lighting": {"key_color": [1.0, 0.3, 0.2], "key_energy": 2.0, "fill_color": [0.1, 0.1, 0.2], "fill_energy": 0.5, "rim_color": [1.0, 0.1, 0.1], "rim_energy": 3.0},
+      "music": "tenso/drone_low_30s.wav",
+      "sfx_tags": ["riser", "rumble", "heartbeat"],
+      "caption_style": "red_accent"
+    },
+    "epic": {
+      "palette": {"bg": "#0c0c1d", "accent": "#1b1b3a", "highlight": "#f39c12", "text": "#ffffff"},
+      "lighting": {"key_color": [1.0, 0.9, 0.7], "key_energy": 5.0, "fill_color": [0.3, 0.3, 0.5], "fill_energy": 1.5, "rim_color": [1.0, 0.8, 0.3], "rim_energy": 4.0},
+      "music": "epico/fifths_30s.wav",
+      "sfx_tags": ["impact", "fanfare", "boom", "crowd_cheer"],
+      "caption_style": "gold_bold"
+    },
+    "neutral": {
+      "palette": {"bg": "#1e1e2e", "accent": "#2d2d44", "highlight": "#6c757d", "text": "#f8f9fa"},
+      "lighting": {"key_color": [1.0, 1.0, 1.0], "key_energy": 3.0, "fill_color": [0.6, 0.6, 0.6], "fill_energy": 1.5, "rim_color": [0.8, 0.8, 0.8], "rim_energy": 2.0},
+      "music": "neutro/ambient_soft_30s.wav",
+      "sfx_tags": ["click", "pop", "notification"],
+      "caption_style": "white_clean"
+    },
+    "happy": {
+      "palette": {"bg": "#fff8e1", "accent": "#ffecb3", "highlight": "#ff9800", "text": "#1a1a1a"},
+      "lighting": {"key_color": [1.0, 0.95, 0.8], "key_energy": 4.0, "fill_color": [0.9, 0.8, 0.5], "fill_energy": 2.0, "rim_color": [1.0, 0.9, 0.4], "rim_energy": 2.5},
+      "music": "curioso/pad_cmajor_30s.wav",
+      "sfx_tags": ["sparkle", "success", "applause", "pop"],
+      "caption_style": "dark_on_warm"
+    },
+    "mysterious": {
+      "palette": {"bg": "#0a0a1a", "accent": "#1a0a2e", "highlight": "#7b2ff7", "text": "#e0e0e0"},
+      "lighting": {"key_color": [0.4, 0.2, 0.8], "key_energy": 2.0, "fill_color": [0.1, 0.05, 0.2], "fill_energy": 0.5, "rim_color": [0.6, 0.3, 1.0], "rim_energy": 3.0},
+      "music": "tenso/drone_low_30s.wav",
+      "sfx_tags": ["whoosh", "magic", "space_drone", "synapse"],
+      "caption_style": "purple_glow"
+    },
+    "relaxed": {
+      "palette": {"bg": "#e8f5e9", "accent": "#c8e6c9", "highlight": "#4caf50", "text": "#1b5e20"},
+      "lighting": {"key_color": [0.9, 1.0, 0.9], "key_energy": 3.0, "fill_color": [0.5, 0.7, 0.5], "fill_energy": 2.0, "rim_color": [0.3, 0.6, 0.3], "rim_energy": 1.5},
+      "music": "neutro/ambient_soft_30s.wav",
+      "sfx_tags": ["birds", "wind", "water"],
+      "caption_style": "green_nature"
+    },
+    "action": {
+      "palette": {"bg": "#1a0000", "accent": "#2d0000", "highlight": "#ff1744", "text": "#ffffff"},
+      "lighting": {"key_color": [1.0, 0.5, 0.2], "key_energy": 5.0, "fill_color": [0.2, 0.1, 0.05], "fill_energy": 1.0, "rim_color": [1.0, 0.3, 0.1], "rim_energy": 5.0},
+      "music": "epico/fifths_30s.wav",
+      "sfx_tags": ["explosion", "sword", "engine", "impact", "laser"],
+      "caption_style": "red_bold"
+    }
+  },
+  "caption_styles": {
+    "white_on_dark":  {"font": "DM Sans Bold", "size": 42, "color": "#ffffff", "stroke": "#000000", "stroke_width": 3},
+    "red_accent":     {"font": "Montserrat Bold", "size": 44, "color": "#ff4444", "stroke": "#000000", "stroke_width": 4},
+    "gold_bold":      {"font": "Archivo Black", "size": 48, "color": "#ffd700", "stroke": "#000000", "stroke_width": 4},
+    "white_clean":    {"font": "Inter Regular", "size": 40, "color": "#f8f9fa", "stroke": "#1a1a1a", "stroke_width": 2},
+    "dark_on_warm":   {"font": "DM Sans Bold", "size": 42, "color": "#1a1a1a", "stroke": "#ffffff", "stroke_width": 2},
+    "purple_glow":    {"font": "Exo2 Bold", "size": 44, "color": "#bb86fc", "stroke": "#1a0a2e", "stroke_width": 3},
+    "green_nature":   {"font": "Figtree Medium", "size": 40, "color": "#1b5e20", "stroke": "#ffffff", "stroke_width": 2},
+    "red_bold":       {"font": "Anton Regular", "size": 48, "color": "#ff1744", "stroke": "#000000", "stroke_width": 4}
+  }
+}

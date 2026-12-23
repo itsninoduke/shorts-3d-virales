@@ -1,0 +1,14 @@
+Así funciona esta maqueta de una red vascular.
+Primero observas la silueta completa de una pierna.
+Su cubierta se vuelve transparente ante la cámara.
+Debajo aparecen dos redes que recorren el volumen.
+El rojo identifica las arterias de esta representación.
+El azul identifica las venas dentro del modelo.
+Son colores didácticos para distinguir ambos recorridos visualmente.
+Cada trayecto principal se divide en ramas menores.
+Las curvas permanecen dentro de la silueta transparente.
+Unos puntos luminosos recorren las ramas del modelo.
+Su movimiento ayuda a seguir cada dirección representada.
+La cámara se acerca sin perder el vaso central.
+Después retrocede y recupera la vista de conjunto.
+Así mostramos una estructura oculta mediante capas animadas.

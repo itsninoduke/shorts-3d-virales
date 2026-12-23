@@ -1,0 +1,9 @@
+# Historia cartoon: narrador, español neutro y tuteo.
+# Sustituye estos comentarios por 90–180 palabras. Duración real: 45–70 s.
+# Gancho (0–4 s): alguien quiere resolver un problema concreto.
+# Presentación (4–14 s): muestra su deseo y una regla del mundo.
+# Escalada (14–40 s): tres intentos empeoran el problema; una pista anticipa el giro.
+# Giro irónico (40–58 s): la solución beneficia a quien provocó el problema.
+# Remate (58–65 s): una imagen corta revela la contradicción, sin explicar la moraleja.
+# Usa 35–70 planos; 0,8–2 s cada uno, mediana 0,8–1,8 s.
+# Revisa ejemplos/cartoon-demo/guiones/ para tres narraciones completas.

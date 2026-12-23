@@ -1,6 +1,8 @@
 {
   "lang": "es",
   "fish_voice_id": "",
+  "fish_model": "",
+  "fish_speed": 0.82,
   "fish_api_base": "https://api.fish.audio",
   "whisper_model": "small",
   "whisper_lang": "es",
@@ -8,47 +10,77 @@
   "target_duration_s": 30,
   "target_wps": 2.77,
   "target_lufs": -10.4,
-  "caption_share": 0.52,
+  "lufs_tolerance": 0.5,
+  "tail_s": 0.5,
+  "fade_out_s": 1.2,
   "subtitle_font": "Anton",
-  "subtitle_font_path": "../recursos/fonts/Anton-Regular.ttf",
+  "subtitle_font_path": "../recursos/fonts/Anton-400.ttf",
   "sfx_dir": "../recursos/sfx-cc0",
   "music_dir": "../recursos/musica-cc0",
   "blender_bin": "blender",
   "max_concurrent_renders": 1,
+  "cta_default": "El sistema completo está en el link de mi canal",
+  "link_default": "https://tu-sitio.com",
+  "keyword_default": "PALABRA",
+  "tags_default": [
+    "shorts",
+    "curiosidades"
+  ],
+  "hashtags_default": "#shorts #curiosidades",
   "formats": {
     "low-poly": {
       "engine": "EEVEE",
-      "resolution": [270, 480],
-      "upscale": 6,
+      "resolution": [
+        270,
+        480
+      ],
+      "upscale": 4,
+      "samples": 16,
       "upscale_filter": "NEAREST",
-      "fps": 24
+      "fps": 30
     },
     "roblox": {
       "engine": "EEVEE",
-      "resolution": [1080, 1920],
-      "fps": 24
+      "resolution": [
+        1080,
+        1920
+      ],
+      "fps": 30
     },
     "cartoon": {
       "engine": "EEVEE",
-      "resolution": [1080, 1920],
-      "fps": 24
+      "resolution": [
+        1080,
+        1920
+      ],
+      "fps": 30
     },
     "3d-documental": {
       "engine": "EEVEE",
-      "resolution": [1920, 1080],
+      "resolution": [
+        1920,
+        1080
+      ],
       "fps": 30
     },
     "3d-animado": {
       "engine": "CYCLES",
-      "resolution": [1080, 1920],
+      "resolution": [
+        1080,
+        1920
+      ],
       "samples": 128,
-      "fps": 24
+      "fps": 30
     },
     "miniatura": {
       "engine": "CYCLES",
-      "resolution": [1280, 720],
+      "resolution": [
+        1280,
+        720
+      ],
       "samples": 256,
       "fps": 1
     }
-  }
+  },
+  "format_registry": "formatos"
 }

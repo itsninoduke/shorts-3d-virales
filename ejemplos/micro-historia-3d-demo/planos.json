@@ -1,0 +1,129 @@
+{
+  "formato": "micro-historia-3d",
+  "titulo_pie": "Mamá le hizo dos coletas. Ella las vetó las dos. 😂",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "musica_emocion": "humor",
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá ata una coleta y Luna tira del lazo hasta soltarlo.",
+      "camara": "La cámara se acerca en plano medio",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá recoge el pelo del otro lado mientras Luna esconde el primer lazo.",
+      "camara": "La cámara permanece fija en primer plano",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Luna sacude la cabeza y deja caer la segunda coleta.",
+      "camara": "La cámara sigue las manos lateralmente",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá levanta dos lazos; Luna cruza los brazos y niega con la cabeza.",
+      "camara": "La cámara se acerca lentamente",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá deja los lazos en la cama y baja los hombros.",
+      "camara": "La cámara baja al nivel de las manos",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Luna recoge los dos lazos y camina hacia su madre.",
+      "camara": "La cámara acompaña el gesto en plano medio",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Luna coloca los dos lazos en el pelo de mamá y aplaude.",
+      "camara": "La cámara se abre y revela el objeto",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá gira hacia el espejo y abraza a Luna con sus coletas torcidas.",
+      "camara": "La cámara se aleja en plano conjunto",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": []
+    }
+  ]
+}

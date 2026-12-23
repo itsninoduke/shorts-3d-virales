@@ -1,0 +1,30 @@
+{
+  "formato": "micro-historia-3d",
+  "estilo_global": "3D animated feature film style, soft subsurface skin, big expressive eyes, warm cinematic lighting",
+  "personajes": {
+    "mama": {
+      "edad": "34 años",
+      "rasgos": "pelo castaño ondulado, ojos marrones",
+      "ropa": "jersey crema",
+      "paleta": "crema y marrón",
+      "descripcion_fija": "Mamá, 34 años, pelo castaño ondulado, ojos marrones, jersey crema, paleta crema y marrón.",
+      "referencia": "referencias/mama.png"
+    },
+    "luna": {
+      "edad": "5 años",
+      "rasgos": "pelo castaño corto, ojos grandes",
+      "ropa": "pijama rosa",
+      "paleta": "rosa y crema",
+      "descripcion_fija": "Luna, 5 años, pelo castaño corto, ojos grandes, pijama rosa, paleta rosa y crema.",
+      "referencia": "referencias/luna.png"
+    }
+  },
+  "lugares": {
+    "dormitorio": {
+      "rasgos": "cama baja, ventana lateral",
+      "paleta": "rosa y madera",
+      "descripcion_fija": "Dormitorio cálido, cama baja, ventana lateral, tonos rosa y madera.",
+      "referencia": "referencias/dormitorio.png"
+    }
+  }
+}

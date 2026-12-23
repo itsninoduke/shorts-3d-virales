@@ -1,0 +1,157 @@
+{
+  "id": "roblox",
+  "schema_version": 1,
+  "extends": "low-poly",
+  "engine": "EEVEE",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "upscale": 1,
+  "blend": "scene_roblox_base.blend",
+  "kit": "kit_roblox",
+  "lint": {
+    "mode": "roblox",
+    "words": {
+      "min": 70,
+      "max": 140
+    },
+    "duration_s": {
+      "min": 45,
+      "max": 60
+    },
+    "display_duration": 50
+  },
+  "plan": {
+    "count": {
+      "min": 30,
+      "max": 60
+    },
+    "shot_duration": {
+      "min": 0.35,
+      "max": 3.0
+    },
+    "median_s": {
+      "min": 0.8,
+      "max": 1.6
+    },
+    "duration_s": {
+      "min": 45,
+      "max": 60
+    },
+    "align_words": false,
+    "start_zero": true
+  },
+  "qa": {
+    "duration_s": {
+      "min": 45,
+      "max": 60,
+      "target": 50
+    }
+  },
+  "subs": {
+    "profile": "roblox",
+    "renderer": "finish_roblox",
+    "font": "Exo 2",
+    "size": 64,
+    "max_words": 3,
+    "anchor_y": 0.7,
+    "outline": 2,
+    "shadow_offset": [
+      3,
+      5
+    ]
+  },
+  "variety": {
+    "lugares_min": 5,
+    "lugar_max_pct": 40,
+    "fija_max_pct": 70,
+    "lugares_ignorar": [
+      "cara"
+    ],
+    "zona_ancla": false
+  },
+  "styles": {},
+  "gates": {
+    "qa": [
+      {
+        "id": "qa",
+        "script": "qa_short.py",
+        "args": [
+          "{video}",
+          "--json",
+          "--formato",
+          "{formato}"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--subs",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_roblox",
+        "script": "qa_roblox.py",
+        "args": [
+          "{video}",
+          "--json"
+        ],
+        "optional_files": {
+          "shots.json": [
+            "--shots",
+            "{short}/shots.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_variedad",
+        "script": "qa_variedad.py",
+        "args": [
+          "{short}",
+          "--formato",
+          "{formato}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_cuadros",
+        "script": "qa_cuadros.py",
+        "args": [
+          "{video}",
+          "--json"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--srt",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_rondas",
+        "script": "qa_rondas.py",
+        "args": [
+          "{short}",
+          "--etapa",
+          "review",
+          "--json"
+        ]
+      }
+    ]
+  },
+  "samples": 24,
+  "audio": {
+    "target_lufs": -14,
+    "tp_max_db": -1.0,
+    "musica_db": -12
+  }
+}

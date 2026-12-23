@@ -1,0 +1,123 @@
+{
+  "formato": "micro-drama-cine",
+  "estilo_global": "35mm film, 1990s romantic drama, Kodak Portra grain, shallow depth of field",
+  "estilo_prompt": "35mm film, 1990s romantic drama, Kodak Portra grain, shallow depth of field; a quiet city drama about a goodbye that turns into a homecoming, restrained and humane, never sentimental; rainy blue exteriors against warm lived-in interiors; photographed in the manner of an early-1990s studio drama shot on 35mm, with gentle halation on practicals and honest, slightly underexposed faces. 60:30:10 — dominant / secondary / accent.",
+  "operador": {
+    "nombre": "Early-1990s studio drama cinematographer on 35 mm (Panaflex, vintage spherical primes, Kodak 5293-era stock)",
+    "lentes": "28, 35, 50 and 85 mm",
+    "soporte": "dolly, slider and tripod; soft handheld only on the street"
+  },
+  "luz_60_30_10": "Dominante ~60 % azul lluvia y gris; secundario ~30 % ámbar de las lámparas y el café; acento ~10 % rojo de la bufanda de Ana y del timbre de la caja.",
+  "negativos": "no text, no logos, no subtitles, no watermark, no modern technology, NOT CGI; exact head count per shot",
+  "personajes": {
+    "ana": {
+      "edad": "30 años",
+      "rasgos": "pelo negro corto, ojos oscuros, gesto contenido",
+      "ropa": "abrigo beige largo, bufanda roja, botas negras",
+      "paleta": "beige, negro y rojo",
+      "descripcion_fija": "Ana, 30 años, pelo negro corto, ojos oscuros, abrigo beige largo, bufanda roja, botas negras.",
+      "referencia": "referencias/ana.png"
+    },
+    "leo": {
+      "edad": "32 años",
+      "rasgos": "pelo castaño, barba corta, ojos cansados",
+      "ropa": "chaqueta azul de pana, camisa blanca, vaqueros",
+      "paleta": "azul y gris",
+      "descripcion_fija": "Leo, 32 años, pelo castaño, barba corta, ojos cansados, chaqueta azul de pana, camisa blanca, vaqueros.",
+      "referencia": "referencias/leo.png"
+    }
+  },
+  "lugares": {
+    "anden": {
+      "rasgos": "andén de estación con banco de madera, reloj grande y cristal mojado",
+      "paleta": "azul y ámbar",
+      "luz": "Luz fría de lluvia por la marquesina (60 %), lámparas ámbar del reloj (30 %), acento rojo de la bufanda (10 %).",
+      "descripcion_fija": "Andén de estación casi vacío, banco de madera, reloj grande y cristal mojado, tonos azul y ámbar.",
+      "referencia": "referencias/anden.png",
+      "angulos": [
+        {
+          "id": "anden_a1",
+          "desc": "Frontal al banco, el reloj grande detrás (planos 1-2).",
+          "referencia": "referencias/anden_a1.png"
+        },
+        {
+          "id": "anden_a2",
+          "desc": "Desde el otro lado del banco, vías mojadas al fondo (plano 2).",
+          "referencia": "referencias/anden_a2.png"
+        }
+      ]
+    },
+    "cafeteria": {
+      "rasgos": "cafetería de estación con barra de formica, mesas de madera y ventanal empañado",
+      "paleta": "ámbar y marrón",
+      "luz": "Lámparas colgantes ámbar (60 %), luz gris del ventanal (30 %), acento rojo de una taza (10 %).",
+      "descripcion_fija": "Cafetería de estación con barra de formica, mesas de madera y ventanal empañado.",
+      "referencia": "referencias/cafeteria.png",
+      "angulos": [
+        {
+          "id": "cafeteria_a1",
+          "desc": "Desde la barra hacia la mesa del fondo, silla vacía en primer término (plano 3).",
+          "referencia": "referencias/cafeteria_a1.png"
+        },
+        {
+          "id": "cafeteria_a2",
+          "desc": "Cenital sobre la mesa, tazas y servilletas (plano 4).",
+          "referencia": "referencias/cafeteria_a2.png"
+        }
+      ]
+    },
+    "calle": {
+      "rasgos": "calle mojada de noche con farolas, escaparates cerrados y charcos que reflejan luces",
+      "paleta": "azul noche y naranja",
+      "luz": "Farolas de sodio naranja (60 %), azul de la lluvia (30 %), acento rojo del semáforo lejano (10 %).",
+      "descripcion_fija": "Calle mojada de noche con farolas, escaparates cerrados y charcos que reflejan las luces.",
+      "referencia": "referencias/calle.png",
+      "angulos": [
+        {
+          "id": "calle_a1",
+          "desc": "A la altura de los ojos, acera larga con farolas (planos 5-6).",
+          "referencia": "referencias/calle_a1.png"
+        },
+        {
+          "id": "calle_a2",
+          "desc": "Contrapicado desde el charco hacia las caras (plano 7).",
+          "referencia": "referencias/calle_a2.png"
+        }
+      ]
+    },
+    "casa": {
+      "rasgos": "recibidor de casa con puerta de madera, percha, espejo pequeño y mesa con lámpara",
+      "paleta": "madera y ámbar",
+      "luz": "Lámpara de la mesa ámbar (60 %), azul de la calle por el cristal de la puerta (30 %), acento rojo de la bufanda (10 %).",
+      "descripcion_fija": "Recibidor de casa con puerta de madera, percha, espejo pequeño y mesa con lámpara encendida.",
+      "referencia": "referencias/casa.png",
+      "angulos": [
+        {
+          "id": "casa_a1",
+          "desc": "Desde la calle por el cristal de la puerta (plano 8).",
+          "referencia": "referencias/casa_a1.png"
+        },
+        {
+          "id": "casa_a2",
+          "desc": "Sobre la mesa de entrada, caja y llaves (plano 9).",
+          "referencia": "referencias/casa_a2.png"
+        },
+        {
+          "id": "casa_a3",
+          "desc": "Desde el espejo hacia la puerta, los dos de frente (plano 10).",
+          "referencia": "referencias/casa_a3.png"
+        }
+      ]
+    }
+  },
+  "props": {
+    "anillo": {
+      "desc": "Anillo de plata fino con una piedra pequeña azul.",
+      "referencia": "referencias/prop_anillo.png"
+    },
+    "caja": {
+      "desc": "Caja pequeña de terciopelo azul oscuro con cierre dorado.",
+      "referencia": "referencias/prop_caja.png"
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "id": "informacional-corte",
+  "schema_version": 1,
+  "extends": "low-poly",
+  "status": "ready",
+  "fps": 30,
+  "engine": "CYCLES",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "resolution_2k": [
+    1440,
+    2560
+  ],
+  "samples": 96,
+  "upscale": 1,
+  "denoise": "OPTIX",
+  "blend": "scene_lowpoly_base.blend",
+  "kit": "kit_corte",
+  "styles": {},
+  "clay": {
+    "resolution": [
+      540,
+      960
+    ],
+    "samples": 16
+  },
+  "lint": {
+    "mode": "corte",
+    "words": {
+      "min": 60,
+      "max": 110,
+      "target": 85
+    },
+    "wps": {
+      "min": 2.6,
+      "max": 3.3,
+      "target": 2.8
+    },
+    "sentences": {
+      "min": 8,
+      "max": 14
+    },
+    "questions_max": 1
+  },
+  "plan": {
+    "count": {
+      "min": 10,
+      "max": 20
+    },
+    "shot_duration": {
+      "min": 1.0,
+      "max": 5.0
+    },
+    "duration_s": {
+      "min": 30,
+      "max": 61
+    },
+    "first_shot_max": 2.0
+  },
+  "qa": {
+    "duration_s": {
+      "min": 30,
+      "max": 61,
+      "target": 40
+    }
+  },
+  "subs": {
+    "profile": "corte",
+    "renderer": null,
+    "font": "DM Sans",
+    "size": 58,
+    "max_words": 3,
+    "margin_v": 422,
+    "outline": 4,
+    "shadow": 2,
+    "bold": -1,
+    "anchor_y": 0.78,
+    "outline_pct": 0.08,
+    "karaoke": false
+  },
+  "steps": [
+    "new",
+    "guion",
+    "lint",
+    "voz",
+    "cortar",
+    "planos",
+    "stills",
+    "revisar",
+    "clay",
+    "render",
+    "audio",
+    "armar",
+    "miniatura",
+    "qa",
+    "final",
+    "publicar"
+  ],
+  "gates": {
+    "render": [
+      {
+        "id": "plan_check",
+        "inputs": [
+          "say.txt",
+          "facts.md",
+          "words.json",
+          "shots.json",
+          "meta.json"
+        ]
+      },
+      {
+        "id": "stills_check",
+        "inputs": [
+          "stills/*.png"
+        ]
+      },
+      {
+        "id": "critic",
+        "inputs": [
+          "stills/*.png"
+        ],
+        "modo": "auto"
+      },
+      {
+        "id": "clay"
+      }
+    ],
+    "qa": [
+      {
+        "id": "qa_variedad",
+        "script": "qa_variedad.py",
+        "args": [
+          "{short}",
+          "--formato",
+          "{formato}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_camara",
+        "script": "qa_camara.py",
+        "args": [
+          "{short}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_look",
+        "script": "qa_look.py",
+        "args": [
+          "{video}",
+          "--perfil",
+          "corte",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_rondas",
+        "script": "qa_rondas.py",
+        "args": [
+          "{short}",
+          "--etapa",
+          "review",
+          "--json"
+        ]
+      }
+    ]
+  },
+  "variety": {
+    "lugares_min": 3,
+    "lugar_max_pct": 70,
+    "fija_max_pct": null
+  },
+  "step_files": {
+    "clay": [
+      ".clay_pass"
+    ]
+  },
+  "audio": {
+    "target_lufs": -14,
+    "tp_max_db": -1.0,
+    "mono": true,
+    "sin_musica": true,
+    "ambiente_db": -17
+  }
+}

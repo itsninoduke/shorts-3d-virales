@@ -1,0 +1,1576 @@
+{
+ "version": 1,
+ "fecha": "2026-12-19",
+ "total_assets": 123,
+ "total_bytes": 1026056969,
+ "packs": {
+  "low-poly": {
+   "assets": 48,
+   "bytes": 593814463,
+   "archivos": 6340
+  },
+  "roblox": {
+   "assets": 24,
+   "bytes": 82484695,
+   "archivos": 2024
+  },
+  "cartoon": {
+   "assets": 20,
+   "bytes": 157772061,
+   "archivos": 832
+  },
+  "3d-documental": {
+   "assets": 52,
+   "bytes": 183524754,
+   "archivos": 365
+  },
+  "miniatura": {
+   "assets": 4,
+   "bytes": 17197061,
+   "archivos": 25
+  },
+  "3d-animado": {
+   "assets": 15,
+   "bytes": 605191618,
+   "archivos": 2143
+  },
+  "informacional-corte": {
+   "assets": 15,
+   "bytes": 351790669,
+   "archivos": 1495
+  }
+ },
+ "assets": {
+  "ph-ArmChair_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 769398,
+   "entrada": "ArmChair_01_1k.gltf",
+   "sha256_recibo": "3bd2f356e3f0c0f59329b9ddbcb7b991d273ba06190f07039468da0ab3e4aee1",
+   "packs": [
+    "low-poly",
+    "roblox"
+   ]
+  },
+  "ph-BarberShopChair_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 879462,
+   "entrada": "BarberShopChair_01_1k.gltf",
+   "sha256_recibo": "765897960e4471960bf97e97440627c615f026f30e04d2b40afe3ec02069f59e",
+   "packs": [
+    "roblox"
+   ]
+  },
+  "ph-Barrel_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 693189,
+   "entrada": "Barrel_01_1k.gltf",
+   "sha256_recibo": "49486fb16f02affc098ed34c6c210bee28830390cf880f1178ce513c89cb7ed8",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-book_encyclopedia_set_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 3261347,
+   "entrada": "book_encyclopedia_set_01_1k.gltf",
+   "sha256_recibo": "3fc99c5485de98b080d054e4591a80cd6b89ee885f02da47389372919efb9245",
+   "packs": [
+    "roblox",
+    "3d-documental"
+   ]
+  },
+  "ph-boulder_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 5772232,
+   "entrada": "boulder_01_1k.gltf",
+   "sha256_recibo": "059a2878b7303386fde8ff2d4da9a914d41966615ebdfc8900705e71c788150d",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-brass_pan_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1616186,
+   "entrada": "brass_pan_01_1k.gltf",
+   "sha256_recibo": "d33e6a9522bc8ca646ed88617a826afda097cf95ce5343a68e8ad355346901cd",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "ph-brass_vase_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 842484,
+   "entrada": "brass_vase_01_1k.gltf",
+   "sha256_recibo": "51d66ac3a559ad870278416f88bf7e98979de2bdd76c3f1cbb8d653957b2bae3",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-bunsen_burner": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2133758,
+   "entrada": "bunsen_burner_1k.gltf",
+   "sha256_recibo": "c58753c6f471f15a3c8ae4653b2580792619036bc748115697216e670bd85837",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "ph-caged_hanging_light": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 7,
+   "bytes": 3066787,
+   "entrada": "caged_hanging_light_1k.gltf",
+   "sha256_recibo": "00f73ae27a61c883ce6610b680430c99947ae4449c27d7e28317ec6250417940",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-calathea_orbifolia_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1876511,
+   "entrada": "calathea_orbifolia_01_1k.gltf",
+   "sha256_recibo": "058cf16dbdee9e365863dfd2e51b3b7b89b16ee1c2d8d81042dabcb8e7cedf5f",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-cardboard_box_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2168709,
+   "entrada": "cardboard_box_01_1k.gltf",
+   "sha256_recibo": "9a681cb7d0ba82463867b34165f2e404a64d3ee1f54b8509927edd14a0fbd86c",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-carrot_cake": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 3363105,
+   "entrada": "carrot_cake_1k.gltf",
+   "sha256_recibo": "68c22a8a753da1c5a38b3631b4b43b564de6d1a0965e94b8793daf8ab702fb52",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-carved_wooden_elephant": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1864214,
+   "entrada": "carved_wooden_elephant_1k.gltf",
+   "sha256_recibo": "7783e59dd56dfba806e4a0f04f6210c91de0db3da0da21ce8a338212e1918bbe",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-ceiling_fan": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 1872749,
+   "entrada": "ceiling_fan_1k.gltf",
+   "sha256_recibo": "ef2a14b6cf2deda9bdf96d76d9ab3b3ee522897678715f4afe0221ef3a8132f2",
+   "packs": [
+    "roblox"
+   ]
+  },
+  "ph-dead_tree_trunk": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 4787802,
+   "entrada": "dead_tree_trunk_1k.gltf",
+   "sha256_recibo": "3aee28eb11f1b8b1e016622a39c89da343741fb52adf393f0b79182a6ae9fa7c",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-food_apple_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 474071,
+   "entrada": "food_apple_01_1k.gltf",
+   "sha256_recibo": "7776064dbde4b0660a6c860d66813e504c843c63f1b6e36c0d0793b49f076f05",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-gallinera_chair": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2359017,
+   "entrada": "gallinera_chair_1k.gltf",
+   "sha256_recibo": "4210c33080932faf8b0b7eecbb6e5823300a51790c07a8f6856d6b3958cc8c69",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-gallinera_table": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1838985,
+   "entrada": "gallinera_table_1k.gltf",
+   "sha256_recibo": "db574d027770800a2a15f1fbb8de52be1e6fc82c6a61a6caf99618af61a09747",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-garden_gnome": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2454793,
+   "entrada": "garden_gnome_1k.gltf",
+   "sha256_recibo": "088864540e341de82270ec08dae95c78f2f9212230efb44bddbed4dce7e994e8",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-gothic_coffee_table": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 3266998,
+   "entrada": "gothic_coffee_table_1k.gltf",
+   "sha256_recibo": "d2feadc0452701245e8f7ed8b710c3fec8b709c7efe515906ca8196a54f9d286",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-grass_medium_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 801740,
+   "entrada": "grass_medium_02_1k.gltf",
+   "sha256_recibo": "ad3c763289d8365eafe40c1040c2fa4bacfc0d34ac4caf505ca71a190d8fdfe0",
+   "packs": [
+    "cartoon",
+    "3d-animado"
+   ]
+  },
+  "ph-hamburger_buns": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2313112,
+   "entrada": "hamburger_buns_1k.gltf",
+   "sha256_recibo": "f06f153ca57725e6cd7ed72c48b9e75588d2bcf0f6c9bed773b3837ea3bf4dbf",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "ph-hanging_picture_frame_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 397769,
+   "entrada": "hanging_picture_frame_01_1k.gltf",
+   "sha256_recibo": "f0a3b0adbc07392fc52f3d3dad139e8e678e4e938121b38805e0d34281e01436",
+   "packs": [
+    "low-poly",
+    "roblox",
+    "3d-documental"
+   ]
+  },
+  "ph-hanging_picture_frame_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 696334,
+   "entrada": "hanging_picture_frame_02_1k.gltf",
+   "sha256_recibo": "3aa3632bece7e15a52b400f06a0a691aaaf77672efb9c37750cfcdb602834d17",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-hanging_picture_frame_03": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 10,
+   "bytes": 1262479,
+   "entrada": "hanging_picture_frame_03_1k.gltf",
+   "sha256_recibo": "015d2a2a8b660ec82c49eb99c7f85643c868bbc6b0a0fc0897485755462d33c4",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-marble_bust_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 898545,
+   "entrada": "marble_bust_01_1k.gltf",
+   "sha256_recibo": "7706eee99dbe4ba5923fb914a0a9573d8504669193d7e9965589834e51a33337",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "ph-metal_office_desk": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1606805,
+   "entrada": "metal_office_desk_1k.gltf",
+   "sha256_recibo": "c5947b65a8c58e42006de84c91d0cffefcb86da9713c187c9972bc2cdbfc8eaf",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-metal_tool_chest": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2359628,
+   "entrada": "metal_tool_chest_1k.gltf",
+   "sha256_recibo": "5e4ae01727c565e5b3752b112bb15c36e9ecad0b07117d374a5413d1ab2d9315",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-metal_trash_can": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 4995250,
+   "entrada": "metal_trash_can_1k.gltf",
+   "sha256_recibo": "1ee376fce62be45c6683aac743d54f0124a8191781e3bb95f8f10368f1471803",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-mid_century_lounge_chair": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2087323,
+   "entrada": "mid_century_lounge_chair_1k.gltf",
+   "sha256_recibo": "9be7f48a22ce3151d3e82b34d61a1c7ad4815dfaca939277a7de693473d2f25b",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-modern_arm_chair_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 2698315,
+   "entrada": "modern_arm_chair_01_1k.gltf",
+   "sha256_recibo": "6056cca3eb5615b4adfe2b9bb386f5eae97f484d5bbd98e6924b19612f7d5848",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-modern_ceiling_lamp_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 436360,
+   "entrada": "modern_ceiling_lamp_01_1k.gltf",
+   "sha256_recibo": "8cf424fe989a0810821189f2ba8fc49247b109888b94e5ec33c530493f748d41",
+   "packs": [
+    "low-poly",
+    "3d-documental"
+   ]
+  },
+  "ph-modern_coffee_table_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1331582,
+   "entrada": "modern_coffee_table_01_1k.gltf",
+   "sha256_recibo": "f8e73d58917e16a62120276a7a3f67518cfd67d2656510980c58d0d8c54cad67",
+   "packs": [
+    "low-poly",
+    "3d-documental"
+   ]
+  },
+  "ph-modern_coffee_table_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 2956010,
+   "entrada": "modern_coffee_table_02_1k.gltf",
+   "sha256_recibo": "256ea6995c924426f659eee453a789062440029a48fda3222f79c53c14aa6c0b",
+   "packs": [
+    "roblox"
+   ]
+  },
+  "ph-modular_airduct_circular_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1992158,
+   "entrada": "modular_airduct_circular_01_1k.gltf",
+   "sha256_recibo": "21d83c1c2238d6879d18c1da55674294ee5b39403c654bc2307c23441d0e635e",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "ph-nettle_plant": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2477831,
+   "entrada": "nettle_plant_1k.gltf",
+   "sha256_recibo": "ba96fd6508f9212629dabcb8cc3fb7a5379f35d0cefbfd8b3c35dd146f8046d1",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-pot_enamel_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1744987,
+   "entrada": "pot_enamel_01_1k.gltf",
+   "sha256_recibo": "ba3d8b2ccb56b1d773dde166c9a2296836d0b6cd121ec65b06b231bba713d2de",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-potted_plant_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 6325405,
+   "entrada": "potted_plant_01_1k.gltf",
+   "sha256_recibo": "f0e6b4ed7a157ef958de9e751093700e6f960676efb40adebb59bff397be4c60",
+   "packs": [
+    "roblox",
+    "3d-documental"
+   ]
+  },
+  "ph-round_wooden_table_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 550665,
+   "entrada": "round_wooden_table_01_1k.gltf",
+   "sha256_recibo": "342983334d055d318657989470b69dbf3fdb553a2b4c0655da5de2e2ba87f17c",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-round_wooden_table_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1921583,
+   "entrada": "round_wooden_table_02_1k.gltf",
+   "sha256_recibo": "1e78492892c58f7cbb403134c8a633530a5c41f0f4e870fdad7bd560eda4a52c",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-rubber_duck_toy": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 735318,
+   "entrada": "rubber_duck_toy_1k.gltf",
+   "sha256_recibo": "331a6c05c609c91add5d6e0339fdf11648957b39ca83ac137c3340764e77bc54",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-rusted_wheel_rim_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2597772,
+   "entrada": "rusted_wheel_rim_01_1k.gltf",
+   "sha256_recibo": "9d77494e8a4f426291b78d5e4544a66d196020e4fdb1741dca0b2162cad95049",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-street_lamp_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2166421,
+   "entrada": "street_lamp_01_1k.gltf",
+   "sha256_recibo": "219bc9808d7ba6baa6000fa7b959c229e0afbdbab37ff03b04a5528c87fe6c04",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-street_lamp_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1870504,
+   "entrada": "street_lamp_02_1k.gltf",
+   "sha256_recibo": "c4ad7a8fa8f72ce21189d5f8e8a846cc961e1a47019cf554c79bd45b49adb7e9",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-tea_set_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2282868,
+   "entrada": "tea_set_01_1k.gltf",
+   "sha256_recibo": "b9ecbb95dd3381847ed89fd88020f2174a98f5f526d9a9177a899de0a7e211fa",
+   "packs": [
+    "low-poly",
+    "3d-documental"
+   ]
+  },
+  "ph-television_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1240212,
+   "entrada": "television_02_1k.gltf",
+   "sha256_recibo": "000372c5a46fbe39443e348bff3f58afee775a60c931464de85e4357d34fda22",
+   "packs": [
+    "roblox",
+    "3d-documental"
+   ]
+  },
+  "ph-throw_pillows_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1194679,
+   "entrada": "throw_pillows_01_1k.gltf",
+   "sha256_recibo": "c8beb6e6c8e2c0556dd38d1fce63cd1f893484563bb390dee3350d5993d498c6",
+   "packs": [
+    "roblox"
+   ]
+  },
+  "ph-vintage_microscope": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2313099,
+   "entrada": "vintage_microscope_1k.gltf",
+   "sha256_recibo": "4e816d3cf225633ed2539f83cbc6219987bb9e3ded459d1e2c782aa40caacd9e",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "ph-vintage_wooden_drawer_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2087562,
+   "entrada": "vintage_wooden_drawer_01_1k.gltf",
+   "sha256_recibo": "44dd1e838d1f64e7eaa49e9cfe404b64de96278ad341269a4b099af0b1110407",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-wall_clock": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 7,
+   "bytes": 1565122,
+   "entrada": "wall_clock_1k.gltf",
+   "sha256_recibo": "18d310a6e512711bfcb71ce1923331e0d575e14ad3e9b32b21fce1130637f73b",
+   "packs": [
+    "low-poly",
+    "roblox",
+    "3d-documental"
+   ]
+  },
+  "ph-wild_rooibos_bush": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2464792,
+   "entrada": "wild_rooibos_bush_1k.gltf",
+   "sha256_recibo": "f3e799c22657824fcd8198c88e4d45095397fcf9efa66c6855ceff275c41597a",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-wooden_axe": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2030487,
+   "entrada": "wooden_axe_1k.gltf",
+   "sha256_recibo": "c99472eccf0df19e449d010996f85ef36f2b4d589cbf2a01fd2ce446383973dc",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-wooden_bookshelf_worn": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2777485,
+   "entrada": "wooden_bookshelf_worn_1k.gltf",
+   "sha256_recibo": "9b86550d5f320ff3cf78efc6bedadc0eaf38f39f63e97d2c6fc1c6320b8f0455",
+   "packs": [
+    "low-poly",
+    "roblox"
+   ]
+  },
+  "ph-wooden_bowl_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1823500,
+   "entrada": "wooden_bowl_01_1k.gltf",
+   "sha256_recibo": "90c64f8f728f75cba07427bcef5de378a56e17a4e347e78246eb5aa82db27a12",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "ph-wooden_crate_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2277354,
+   "entrada": "wooden_crate_01_1k.gltf",
+   "sha256_recibo": "9827497296ffda92f9364b98f44a8e49755ec9ed0093f4316a2f6edf0401459d",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-wooden_display_shelves_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 471436,
+   "entrada": "wooden_display_shelves_01_1k.gltf",
+   "sha256_recibo": "f1adfdfa8a15421ffd14406d018bf3ae77a9420e4ba85024e60ac621bb4323ff",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-wooden_hammer_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1886568,
+   "entrada": "wooden_hammer_01_1k.gltf",
+   "sha256_recibo": "877b1bdc080bcf10eb6817ec40705e0c06a334c938b595151f60bfef9ed18399",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-wooden_ladder": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2593509,
+   "entrada": "wooden_ladder_1k.gltf",
+   "sha256_recibo": "f519161743e33b389224c0a760af3d7115a123c900d299f754ddca2b60b502a2",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-sofa_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 427454,
+   "entrada": "sofa_02_1k.gltf",
+   "sha256_recibo": "370230949c6d92489ea79640c271c3d6ce85ebbebbd4e10c7e8ed3c8c2223786",
+   "packs": [
+    "low-poly",
+    "roblox"
+   ]
+  },
+  "ph-island_tree_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 12,
+   "bytes": 66337555,
+   "entrada": "island_tree_01_1k.gltf",
+   "sha256_recibo": "7ebd19b067d170635bc8e1620d468f1d4e59d1d33c40484a809cb258e1a8b5ca",
+   "packs": [
+    "low-poly",
+    "cartoon",
+    "3d-documental"
+   ]
+  },
+  "ph-kloofendal_48d_partly_cloudy_puresky": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 1435462,
+   "entrada": "kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+   "sha256_recibo": "c7a454b988806353281ac984d10ee8df59e3a7e3243cbd0ad42f3a6f25708c5a",
+   "packs": [
+    "low-poly",
+    "roblox",
+    "cartoon",
+    "3d-documental",
+    "3d-animado"
+   ]
+  },
+  "ph-studio_small_09": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 1615539,
+   "entrada": "studio_small_09_1k.hdr",
+   "sha256_recibo": "2ae96ce31f4e796f4852917700b249acd24b1702ca875dd969af391c787dbd92",
+   "packs": [
+    "roblox",
+    "3d-documental",
+    "informacional-corte"
+   ]
+  },
+  "ph-kloppenheim_01_puresky": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 862283,
+   "entrada": "kloppenheim_01_puresky_1k.hdr",
+   "sha256_recibo": "fcc24659944d911dc71ac492485d1e08941cfbe4ee23091b5ad6aa42248709dd",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-kloppenheim_07_puresky": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 1283116,
+   "entrada": "kloppenheim_07_puresky_1k.hdr",
+   "sha256_recibo": "7bb136b7adbd7c2eb00819c9da2496d589664f8a02e1035aa040e2fc8c5e331e",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "acg-Asphalt012": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 8499410,
+   "entrada": "Asphalt012.png",
+   "sha256_recibo": "9ba63fa2e36702ff3ff6bb70488524d30b41bf6f9038138dade94d63e52b40d0",
+   "packs": [
+    "low-poly",
+    "cartoon",
+    "miniatura"
+   ]
+  },
+  "acg-WoodFloor051": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 5095920,
+   "entrada": "WoodFloor051.png",
+   "sha256_recibo": "5f2332ae1f655f28a791207928e58a5682a34e8b1ecd1cb33815572af5532215",
+   "packs": [
+    "low-poly",
+    "3d-documental"
+   ]
+  },
+  "acg-Fabric001": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 6290075,
+   "entrada": "Fabric001.png",
+   "sha256_recibo": "06755fdef95ff7223e811aab734439b81cd8e6bf6c7cd35f90be6300625d398b",
+   "packs": [
+    "low-poly",
+    "3d-documental",
+    "3d-animado"
+   ]
+  },
+  "acg-Grass001": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 10702181,
+   "entrada": "Grass001.png",
+   "sha256_recibo": "a2f7450e5bfbcfbc1c1b763c6ca5bea75d67c759df886d25ffbf9b2a119af13a",
+   "packs": [
+    "low-poly",
+    "3d-documental",
+    "3d-animado"
+   ]
+  },
+  "acg-Concrete034": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 3649928,
+   "entrada": "Concrete034.png",
+   "sha256_recibo": "f61f02531c15224ce8cc5eff1169c4888e5bf841cb21937b23bac8a7a786a097",
+   "packs": [
+    "low-poly",
+    "cartoon",
+    "3d-documental",
+    "miniatura"
+   ]
+  },
+  "acg-Bricks001": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 5011939,
+   "entrada": "Bricks001.png",
+   "sha256_recibo": "d1a335fc3efa25527c4428e06411db7d93718616c8944cbf89301817a1d84858",
+   "packs": [
+    "cartoon",
+    "informacional-corte"
+   ]
+  },
+  "acg-Tiles001": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 7106802,
+   "entrada": "Tiles001.png",
+   "sha256_recibo": "0858565c27575b4c0c516e89f201937a1fa92070d6e199ead1ced33abab96e7b",
+   "packs": [
+    "low-poly",
+    "informacional-corte"
+   ]
+  },
+  "acg-Ground037": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 10566868,
+   "entrada": "Ground037.png",
+   "sha256_recibo": "79df64f1f1713adc8f873c7b1fac2e2bb84de8ac2dd7e63548ac124490d601cd",
+   "packs": [
+    "cartoon",
+    "3d-animado",
+    "informacional-corte"
+   ]
+  },
+  "kenney-furniture-kit": {
+   "fuente": "Kenney",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 1404,
+   "bytes": 12853298,
+   "entrada": "Models/GLTF format/bathroomCabinet.glb",
+   "sha256_recibo": "bc35137e7a8abedea7c354463f7a7bc6028246d44192e793d713ebffbde94f8d",
+   "packs": [
+    "low-poly",
+    "roblox"
+   ]
+  },
+  "kenney-car-kit": {
+   "fuente": "Kenney",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 256,
+   "bytes": 14473427,
+   "entrada": "Models/GLB format/ambulance.glb",
+   "sha256_recibo": "f13ed4f8e276b6a80bc179d3d39b4cd51207d264b4dd8ba8761398ec646ddaca",
+   "packs": [
+    "low-poly",
+    "cartoon"
+   ]
+  },
+  "kenney-city-kit-suburban": {
+   "fuente": "Kenney",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 213,
+   "bytes": 8059964,
+   "entrada": "Models/GLB format/building-type-a.glb",
+   "sha256_recibo": "a45bb2d812245aab5a0b686084ee5a26b9f892b12a28d770d74abfba61443197",
+   "packs": [
+    "low-poly",
+    "roblox",
+    "3d-animado"
+   ]
+  },
+  "kenney-city-kit-commercial": {
+   "fuente": "Kenney",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 216,
+   "bytes": 11180753,
+   "entrada": "Models/GLB format/building-a.glb",
+   "sha256_recibo": "95d9ec00c5889aa228af7346c9016d97f18601dcfdc6af8e9cae01bc357039ec",
+   "packs": [
+    "low-poly",
+    "cartoon",
+    "3d-animado"
+   ]
+  },
+  "kenney-nature-kit": {
+   "fuente": "Kenney",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 3287,
+   "bytes": 21668122,
+   "entrada": "Models/GLTF format/bed.glb",
+   "sha256_recibo": "e24efae51b091fa71107877f7a897f62e1ed7e47a2a95437d1260d215116702b",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "kenney-food-kit": {
+   "fuente": "Kenney",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 1006,
+   "bytes": 13611175,
+   "entrada": "Models/GLB format/advocado-half.glb",
+   "sha256_recibo": "134cc5d04f521936f43819ddee2c5c3886fdfd6ff9cba00391ce4ecf750d5a25",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "quaternius-ultimate-nature": {
+   "fuente": "Quaternius",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 152,
+   "bytes": 6087892,
+   "entrada": "FBX/BirchTree_1.fbx",
+   "sha256_recibo": "c7e560df11c0146705ec3ea29f495297a16515fc07927c18d44218b649eae364",
+   "packs": [
+    "low-poly",
+    "roblox",
+    "cartoon"
+   ]
+  },
+  "mh-base": {
+   "fuente": "MakeHuman/MPFB",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 1749767,
+   "entrada": "base.obj",
+   "sha256_recibo": "31cec267f346c6ef4fdb90ee7ea90d7708e018532119b155d7c9ddabd6e3ea3a",
+   "packs": [
+    "low-poly",
+    "3d-documental",
+    "miniatura",
+    "3d-animado",
+    "informacional-corte"
+   ]
+  },
+  "mpfb-system-assets": {
+   "fuente": "MakeHuman/MPFB",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 409,
+   "bytes": 295396134,
+   "entrada": "clothes/fedora01/fedora.obj",
+   "sha256_recibo": "28f41c1f79f3c6a111e58561be57addd9a8c9d6dd5aadb0cef77e9614f572e1f",
+   "packs": [
+    "low-poly",
+    "3d-animado",
+    "informacional-corte"
+   ]
+  },
+  "bp3d-partof-4": {
+   "fuente": "BodyParts3D",
+   "licencia": "CC-BY-4.0",
+   "resolucion": "1k",
+   "archivos": 1259,
+   "bytes": 217267245,
+   "entrada": "partof_BP3D_4.0_obj_99/FJ1252.obj",
+   "sha256_recibo": "99ee430875914d36ca15d31329d9a1b2b78219aacacc911be03da33ece467d18",
+   "packs": [
+    "3d-animado"
+   ]
+  },
+  "nasa-blue-marble": {
+   "fuente": "NASA",
+   "licencia": "LicenseRef-NASA-Public-Domain",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 1885104,
+   "entrada": "tierra_dia.jpg",
+   "sha256_recibo": "701b2d0e1d69c2a9daa2b8066a0094e34977929f17e09967caba7f3793468e78",
+   "packs": [
+    "3d-animado"
+   ]
+  },
+  "nasa-deep-star-map": {
+   "fuente": "NASA",
+   "licencia": "LicenseRef-NASA-Public-Domain",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 35997502,
+   "entrada": "estrellas_4k.exr",
+   "sha256_recibo": "0eb4b851ac158cad3c2cf9cce3414b254a8c17c380d8cb61462b00737b4085e5",
+   "packs": [
+    "3d-animado"
+   ]
+  },
+  "nasa-black-marble": {
+   "fuente": "NASA",
+   "licencia": "LicenseRef-NASA-Public-Domain",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 780023,
+   "entrada": "tierra_noche.jpg",
+   "sha256_recibo": "13ddedc301b6df33968ad20487fb8cc2c811ec10b4c96c142e27a3e5faf3c1a4",
+   "packs": [
+    "3d-animado"
+   ]
+  },
+  "ph-dining_table": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2284192,
+   "entrada": "dining_table_1k.gltf",
+   "sha256_recibo": "d353b626a32a27aa78d8abd6cc5ec204d92915bf3235106eef46d21edf5a1adb",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-vintage_cabinet_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 10,
+   "bytes": 2871250,
+   "entrada": "vintage_cabinet_01_1k.gltf",
+   "sha256_recibo": "dafd9f5d7bbe3e89f0e178cfdb50f02d767586e4ea0492f273f97b28492c4958",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-GothicCabinet_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1015734,
+   "entrada": "GothicCabinet_01_1k.gltf",
+   "sha256_recibo": "928f52a65ceb5432e16eab7d20313c3aeb58bb6e3985b90037c60f130aaadb48",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-dining_chair_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 921344,
+   "entrada": "dining_chair_02_1k.gltf",
+   "sha256_recibo": "6a832c9ca2bd392f2b8a352d58b0c285ef2c5a0efc2a0b41c1d6031f2db5b148",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-GreenChair_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 608306,
+   "entrada": "GreenChair_01_1k.gltf",
+   "sha256_recibo": "35323deb7f1e85e0ddf4a5bcef03e9f00227a445d1473d55194162702804fedd",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-ceramic_vase_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 418728,
+   "entrada": "ceramic_vase_01_1k.gltf",
+   "sha256_recibo": "6ab518499629f35bfccaf673a6f39097446c0571f2338e641e074e0ccdd2e1f4",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-Rockingchair_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 805017,
+   "entrada": "Rockingchair_01_1k.gltf",
+   "sha256_recibo": "43d11066c8d543e108ce529b1755ea3f0c89805ff22ed3b0120da15392ab8aba",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-SchoolDesk_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 421883,
+   "entrada": "SchoolDesk_01_1k.gltf",
+   "sha256_recibo": "9d092ff31476390ec45887cc5241f545ba28dd2415d14f8f84f181b8a9120851",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-SchoolChair_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 484981,
+   "entrada": "SchoolChair_01_1k.gltf",
+   "sha256_recibo": "049205c80990222c518c267c0a34ff9e89d2c316bc425d73f57d29a646a1aabe",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-standing_chalkboard_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 2617543,
+   "entrada": "standing_chalkboard_01_1k.gltf",
+   "sha256_recibo": "f32d94873cfe1bcfe0d8ea7331882fcfc655d65455939a3b75971800326fbc95",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-desk_lamp_arm_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2876288,
+   "entrada": "desk_lamp_arm_01_1k.gltf",
+   "sha256_recibo": "431769bf6bb5b01906ba667f7ce6108e3dfaff834de75e5f164a747f6f8c3da7",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-classic_laptop": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 2184333,
+   "entrada": "classic_laptop_1k.gltf",
+   "sha256_recibo": "6168c0b102dd667dd913a87f3748d62c5b6659a07f76f24fb242e5d41330620b",
+   "packs": [
+    "roblox",
+    "3d-documental"
+   ]
+  },
+  "ph-painted_wooden_bench": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1989933,
+   "entrada": "painted_wooden_bench_1k.gltf",
+   "sha256_recibo": "545aacfacfea7b952d1fa1590ee8f8e4ffc7567d48e898fa31a53783ae799a05",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-modular_chainlink_fence": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 7292328,
+   "entrada": "modular_chainlink_fence_1k.gltf",
+   "sha256_recibo": "5699186debb15af5c654ae7d4b2221589e9d8a382febb5873119e4bec39df352",
+   "packs": [
+    "cartoon"
+   ]
+  },
+  "ph-exterior_aircon_unit": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 15,
+   "bytes": 7668243,
+   "entrada": "exterior_aircon_unit_1k.gltf",
+   "sha256_recibo": "843198233fc078b8786cd1317b01fb5bc0f324def1806d79b1d9092a34980f5a",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-drawer_cabinet": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1143700,
+   "entrada": "drawer_cabinet_1k.gltf",
+   "sha256_recibo": "ffea70f4e648344a4cebf87402b1273d3cf1fe83bd2a3e8f5f489223808fc78c",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-ClassicConsole_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 741003,
+   "entrada": "ClassicConsole_01_1k.gltf",
+   "sha256_recibo": "a8aad41165c9909f98e3cd3f3e3e6cd049146d8ec9eb3cf591cfd393e5f9ed3c",
+   "packs": [
+    "roblox"
+   ]
+  },
+  "ph-service_pistol": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 3297956,
+   "entrada": "service_pistol_1k.gltf",
+   "sha256_recibo": "8e1ab6a304917db3a87afbb45c1bedcac5a6324e2844ede2c27619b686d76a5e",
+   "packs": [
+    "miniatura"
+   ]
+  },
+  "ph-GothicCommode_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 604431,
+   "entrada": "GothicCommode_01_1k.gltf",
+   "sha256_recibo": "26fa357f186fec95c98873fc2d93a30eea8c1806c68e076bb05c5b53c606f5a7",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-painted_wooden_cabinet_02": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 6,
+   "bytes": 1596538,
+   "entrada": "painted_wooden_cabinet_02_1k.gltf",
+   "sha256_recibo": "a09a2c2a8bd304b6f936af678c5d60c1406bc5eaf57389791e7469b53574ab2f",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "ph-herringbone_parquet": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 4800015,
+   "entrada": "herringbone_parquet_nor_gl_1k.png",
+   "sha256_recibo": "54c67deaf094aa269c846aaf6d368e39e9f252c65c008664154feae1da81c667",
+   "packs": [
+    "low-poly",
+    "roblox"
+   ]
+  },
+  "ph-checkered_pavement_tiles": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 4898852,
+   "entrada": "checkered_pavement_tiles_nor_gl_1k.png",
+   "sha256_recibo": "5316d24fa0a34c661f7b7e12fa45b1c75ff9794d11f1e167a65d22af034a9143",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "ph-stadium_01": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 1527643,
+   "entrada": "stadium_01_1k.hdr",
+   "sha256_recibo": "57469f45f8718e8b748f4d2c374c91c427c4824c92420cdbcbb2e453c8a11d30",
+   "packs": [
+    "3d-animado"
+   ]
+  },
+  "ph-orlando_stadium": {
+   "fuente": "Poly Haven",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 2,
+   "bytes": 1551157,
+   "entrada": "orlando_stadium_1k.hdr",
+   "sha256_recibo": "abae5782cd5f13c9ec530d2dbb1fa0acece15a78d4de50b38df6ce5200fff1d2",
+   "packs": [
+    "3d-animado"
+   ]
+  },
+  "acg-Wallpaper001A": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 6615187,
+   "entrada": "Wallpaper001A.png",
+   "sha256_recibo": "a13d1a46f7e7f5c12c6d12a56e822739dc233e373bcc698afa6f7d8cc51fbe08",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "acg-Wallpaper001B": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 6539986,
+   "entrada": "Wallpaper001B.png",
+   "sha256_recibo": "214f0eb22b3907a17155fbc36b205648ad2f186d86706a1da075556704d64135",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "acg-Wallpaper001C": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 6594245,
+   "entrada": "Wallpaper001C.png",
+   "sha256_recibo": "bf4e7b40acb50107dce6a09c7b880745d54261e74ecc9921e714c20a0865c234",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "acg-Wallpaper002A": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 6506972,
+   "entrada": "Wallpaper002A.png",
+   "sha256_recibo": "b301b78b24cf368e3377d08f7911c90c1230b547eaac95cfde4bd8659ec154bf",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "acg-WoodFloor034": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 6056163,
+   "entrada": "WoodFloor034.png",
+   "sha256_recibo": "7e637b25d216c92e9528b7d5df99a6960c6361bc9ac4f547f9b8c55c7d99ab95",
+   "packs": [
+    "low-poly",
+    "roblox"
+   ]
+  },
+  "acg-PavingStones114": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 8529184,
+   "entrada": "PavingStones114.png",
+   "sha256_recibo": "357dff2db677dc6df10a6356f5be6acc4cb9cce704dee30e204943cf1f07fa2e",
+   "packs": [
+    "low-poly",
+    "3d-documental"
+   ]
+  },
+  "acg-PaintedPlaster017": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 4713214,
+   "entrada": "PaintedPlaster017.png",
+   "sha256_recibo": "ed850b97f54b78c547f44eaef6d84076f8f64c85d88d3658ec9adc324e480941",
+   "packs": [
+    "roblox"
+   ]
+  },
+  "acg-Plaster001": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 8,
+   "bytes": 7406524,
+   "entrada": "Plaster001.png",
+   "sha256_recibo": "02c8c231208370867e99e9ebfe4c30d7f26656b4f10b47b7a8f35f52c542fe2d",
+   "packs": [
+    "roblox"
+   ]
+  },
+  "acg-Ground054": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 8666912,
+   "entrada": "Ground054.png",
+   "sha256_recibo": "8409e1a795d3930ef863fc7b707988ed4fb57cbdc811ce3989b57ae0c1e600b1",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "acg-Ground111": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 9753525,
+   "entrada": "Ground111.png",
+   "sha256_recibo": "623ca96d1ebccfa0e03ffa4fb05aa6b868eaab60ef7f9191a8c6b824eca3eed6",
+   "packs": [
+    "low-poly"
+   ]
+  },
+  "acg-Metal032": {
+   "fuente": "ambientCG",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 9,
+   "bytes": 3642087,
+   "entrada": "Metal032.png",
+   "sha256_recibo": "bb25ccc5dfb036645f7b193244ddd42efe012b8779774499c851f086cf003ae1",
+   "packs": [
+    "informacional-corte"
+   ]
+  },
+  "quaternius-ultimate-home-interior": {
+   "fuente": "Quaternius",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 125,
+   "bytes": 2864196,
+   "entrada": "FBX/Bathroom_Bathtub.fbx",
+   "sha256_recibo": "45d0463b3896204de8119ab55c1b00edd96ba8ef714d580e91b81eb62fdf3f21",
+   "packs": [
+    "low-poly",
+    "roblox"
+   ]
+  },
+  "quaternius-ultimate-furniture": {
+   "fuente": "Quaternius",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 22,
+   "bytes": 1204697,
+   "entrada": "FBX/BedDouble.fbx",
+   "sha256_recibo": "44c7a0783c68d27141748bbc037b3c734d2e27da6cffdc026ced17d53ec80e81",
+   "packs": [
+    "3d-documental"
+   ]
+  },
+  "quaternius-ultimate-crops": {
+   "fuente": "Quaternius",
+   "licencia": "CC0-1.0",
+   "resolucion": "1k",
+   "archivos": 104,
+   "bytes": 2853375,
+   "entrada": "FBX/Apple_1.fbx",
+   "sha256_recibo": "dcaa28aac8d0c8715bd346527ed65ac71b99567c9197b33dfb05cf69a4b46509",
+   "packs": [
+    "cartoon"
+   ]
+  }
+ }
+}

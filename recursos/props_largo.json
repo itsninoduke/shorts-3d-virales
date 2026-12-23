@@ -1,0 +1,536 @@
+{
+ "_nota": "Props y texturas REALES de Poly Haven (CC0). El alumno los baja con setup/descargar_psx.py --polyhaven <id> (no se redistribuyen). alto = altura real en metros para corregir escalas (algunos modelos vienen x10). fallback = caja de color si aún no se bajó.",
+ "props": {
+  "sofa": {
+   "id": "Sofa_01",
+   "alto": 0.85,
+   "fallback": [
+    2.2,
+    0.9,
+    0.85,
+    "#7A725C"
+   ]
+  },
+  "sofa_2": {
+   "id": "sofa_03",
+   "alto": 0.85,
+   "fallback": [
+    2.0,
+    0.9,
+    0.85,
+    "#6E5A4A"
+   ]
+  },
+  "sillon": {
+   "id": "ArmChair_01",
+   "alto": 0.9,
+   "fallback": [
+    0.9,
+    0.9,
+    0.9,
+    "#6B6B4E"
+   ]
+  },
+  "silla": {
+   "id": "WoodenChair_01",
+   "alto": 0.9,
+   "fallback": [
+    0.45,
+    0.45,
+    0.9,
+    "#8C7554"
+   ]
+  },
+  "silla_blanca": {
+   "id": "painted_wooden_chair_01",
+   "alto": 0.9,
+   "fallback": [
+    0.45,
+    0.45,
+    0.9,
+    "#E8E6DF"
+   ]
+  },
+  "mesa_centro": {
+   "id": "CoffeeTable_01",
+   "alto": 0.45,
+   "fallback": [
+    0.95,
+    0.65,
+    0.45,
+    "#6B5338"
+   ]
+  },
+  "mesa": {
+   "id": "WoodenTable_01",
+   "alto": 0.75,
+   "fallback": [
+    1.4,
+    0.8,
+    0.75,
+    "#7A5A3A"
+   ]
+  },
+  "lampara": {
+   "id": "Lantern_01",
+   "alto": 0.4,
+   "fallback": [
+    0.3,
+    0.3,
+    0.4,
+    "#CEC7B1"
+   ]
+  },
+  "lampara_techo": {
+   "id": "modern_ceiling_lamp_01",
+   "alto": 0.35,
+   "fallback": [
+    0.4,
+    0.4,
+    0.3,
+    "#E8E3D0"
+   ]
+  },
+  "cuadro": {
+   "id": "hanging_picture_frame_01",
+   "alto": 0.6,
+   "fallback": [
+    0.8,
+    0.05,
+    0.6,
+    "#826537"
+   ]
+  },
+  "estanteria": {
+   "id": "Shelf_01",
+   "alto": 1.8,
+   "fallback": [
+    1.0,
+    0.35,
+    1.8,
+    "#7A5A3A"
+   ]
+  },
+  "tele": {
+   "id": "Television_01",
+   "alto": 0.5,
+   "fallback": [
+    0.8,
+    0.4,
+    0.5,
+    "#222222"
+   ]
+  },
+  "reloj": {
+   "id": "wall_clock",
+   "alto": 0.35,
+   "fallback": [
+    0.35,
+    0.05,
+    0.35,
+    "#EEEEEE"
+   ]
+  },
+  "planta": {
+   "id": "potted_plant_01",
+   "alto": 0.9,
+   "fallback": [
+    0.4,
+    0.4,
+    0.9,
+    "#3F7A3A"
+   ]
+  },
+  "almohadones": {
+   "id": "throw_pillows_01",
+   "alto": 0.4,
+   "fallback": [
+    0.9,
+    0.4,
+    0.4,
+    "#B0A180"
+   ]
+  },
+  "archivador": {
+   "id": "drawer_cabinet",
+   "alto": 1.3,
+   "fallback": [
+    0.6,
+    0.5,
+    1.3,
+    "#8A8A80"
+   ]
+  },
+  "caja_carton": {
+   "id": "cardboard_box_01",
+   "alto": 0.5,
+   "fallback": [
+    0.5,
+    0.5,
+    0.5,
+    "#B58E5E"
+   ]
+  },
+  "barril": {
+   "id": "Barrel_01",
+   "alto": 0.9,
+   "fallback": [
+    0.6,
+    0.6,
+    0.9,
+    "#1F4FA8"
+   ]
+  },
+  "caja_madera": {
+   "id": "wooden_crate_01",
+   "alto": 0.6,
+   "fallback": [
+    0.6,
+    0.6,
+    0.6,
+    "#8B6A40"
+   ]
+  },
+  "escalera_mano": {
+   "id": "wooden_ladder",
+   "alto": 2.0,
+   "fallback": [
+    0.5,
+    0.1,
+    2.0,
+    "#8B6A40"
+   ]
+  },
+  "farola": {
+   "id": "street_lamp_01",
+   "alto": 4.5,
+   "fallback": [
+    0.3,
+    0.3,
+    4.5,
+    "#1A1A1A"
+   ]
+  },
+  "hidrante": {
+   "id": "fire_hydrant",
+   "alto": 0.75,
+   "fallback": [
+    0.3,
+    0.3,
+    0.75,
+    "#C0302A"
+   ]
+  },
+  "papelera": {
+   "id": "metal_trash_can",
+   "alto": 0.8,
+   "fallback": [
+    0.45,
+    0.45,
+    0.8,
+    "#3F7A4A"
+   ]
+  },
+  "banco": {
+   "id": "painted_wooden_bench",
+   "alto": 0.8,
+   "fallback": [
+    1.6,
+    0.5,
+    0.8,
+    "#6A5A3A"
+   ]
+  },
+  "arbol": {
+   "id": "pine_tree_01",
+   "alto": 6.0,
+   "fallback": [
+    2.0,
+    2.0,
+    6.0,
+    "#2F6A32"
+   ]
+  },
+  "arbol_2": {
+   "id": "island_tree_02",
+   "alto": 5.0,
+   "fallback": [
+    2.0,
+    2.0,
+    5.0,
+    "#2F6A32"
+   ]
+  },
+  "arbusto": {
+   "id": "shrub_01",
+   "alto": 0.9,
+   "fallback": [
+    1.0,
+    1.0,
+    0.9,
+    "#3F7A3A"
+   ]
+  },
+  "roca": {
+   "id": "boulder_01",
+   "alto": 1.0,
+   "fallback": [
+    1.2,
+    1.0,
+    1.0,
+    "#7F7F78"
+   ]
+  },
+  "valla": {
+   "id": "modular_chainlink_fence",
+   "alto": 1.8,
+   "fallback": [
+    2.0,
+    0.05,
+    1.8,
+    "#9A9A98"
+   ]
+  },
+  "gnomo": {
+   "id": "garden_gnome",
+   "alto": 0.5,
+   "fallback": [
+    0.25,
+    0.25,
+    0.5,
+    "#B5352A"
+   ]
+  },
+  "elefante": {
+   "id": "carved_wooden_elephant",
+   "alto": 2.6,
+   "fallback": [
+    3.0,
+    1.4,
+    2.6,
+    "#8D8D90"
+   ]
+  },
+  "mazo": {
+   "id": "sledgehammer_01",
+   "alto": 0.9,
+   "fallback": [
+    0.3,
+    0.1,
+    0.9,
+    "#6A4A2A"
+   ]
+  },
+  "extintor": {
+   "id": "korean_fire_extinguisher_01",
+   "alto": 0.5,
+   "fallback": [
+    0.15,
+    0.15,
+    0.5,
+    "#C0302A"
+   ]
+  },
+  "tarta": {
+   "id": "carrot_cake",
+   "alto": 0.2,
+   "fallback": [
+    0.35,
+    0.35,
+    0.2,
+    "#F0D9B0"
+   ]
+  },
+  "aire_acond": {
+   "id": "ceiling_fan",
+   "alto": 0.5,
+   "fallback": [
+    0.9,
+    0.9,
+    0.7,
+    "#BDBDB8"
+   ]
+  },
+  "escritorio": {
+   "id": "metal_office_desk",
+   "alto": 0.8,
+   "fallback": [
+    1.4,
+    0.7,
+    0.8,
+    "#6B6B6B"
+   ]
+  },
+  "gabinete": {
+   "id": "painted_wooden_cabinet",
+   "alto": 1.4,
+   "fallback": [
+    1.0,
+    0.5,
+    1.4,
+    "#8A7A5A"
+   ]
+  },
+  "banco_calle": {
+   "id": "modular_street_seating",
+   "alto": 0.8,
+   "fallback": [
+    1.6,
+    0.5,
+    0.8,
+    "#7A6A55"
+   ]
+  },
+  "jarron": {
+   "id": "ceramic_vase_01",
+   "alto": 0.5,
+   "fallback": [
+    0.3,
+    0.3,
+    0.5,
+    "#B08A6A"
+   ]
+  },
+  "jarron2": {
+   "id": "ceramic_vase_04",
+   "alto": 0.45,
+   "fallback": [
+    0.3,
+    0.3,
+    0.45,
+    "#7A8A9A"
+   ]
+  },
+  "espejo": {
+   "id": "ornate_mirror_01",
+   "alto": 1.0,
+   "fallback": [
+    0.7,
+    0.1,
+    1.0,
+    "#B09A6A"
+   ]
+  },
+  "mecedora": {
+   "id": "Rockingchair_01",
+   "alto": 1.0,
+   "fallback": [
+    0.6,
+    0.8,
+    1.0,
+    "#7A5A3A"
+   ]
+  },
+  "silla_comedor": {
+   "id": "dining_chair_02",
+   "alto": 0.9,
+   "fallback": [
+    0.5,
+    0.5,
+    0.9,
+    "#7A5A3A"
+   ]
+  },
+  "pupitre": {
+   "id": "SchoolDesk_01",
+   "alto": 0.8,
+   "fallback": [
+    0.7,
+    0.5,
+    0.8,
+    "#7A6A4A"
+   ]
+  },
+  "abeto": {
+   "id": "fir_tree_01",
+   "alto": 5.0,
+   "fallback": [
+    1.5,
+    1.5,
+    5.0,
+    "#2F5A2F"
+   ]
+  },
+  "maceta": {
+   "id": "planter_pot_clay",
+   "alto": 0.5,
+   "fallback": [
+    0.4,
+    0.4,
+    0.5,
+    "#B0643A"
+   ]
+  },
+  "planta2": {
+   "id": "potted_plant_02",
+   "alto": 0.9,
+   "fallback": [
+    0.5,
+    0.5,
+    0.9,
+    "#4A7A3A"
+   ]
+  },
+  "gotico": {
+   "id": "GothicCabinet_01",
+   "alto": 1.8,
+   "fallback": [
+    1.0,
+    0.5,
+    1.8,
+    "#4A3A2A"
+   ]
+  },
+  "lampara_mesa": {
+   "id": "desk_lamp_arm_01",
+   "alto": 0.45,
+   "fallback": [
+    0.3,
+    0.3,
+    0.45,
+    "#7A7A6A"
+   ]
+  },
+  "cama": {
+   "id": "old_bed_frame",
+   "alto": 0.9,
+   "fallback": [
+    1.0,
+    2.0,
+    0.9,
+    "#5A4A3A"
+   ]
+  },
+  "patito": {
+   "id": "rubber_duck_toy",
+   "alto": 0.15,
+   "fallback": [
+    0.15,
+    0.15,
+    0.15,
+    "#E8C83A"
+   ]
+  }
+ },
+ "texturas": {
+  "papel_pared": "decrepit_wallpaper",
+  "parquet": "herringbone_parquet",
+  "madera": "wood_floor",
+  "ajedrez": "checkered_pavement_tiles",
+  "adoquin": "cobblestone_01",
+  "asfalto": "asphalt_02",
+  "cesped": "leafy_grass",
+  "hormigon": "concrete",
+  "nieve": "snow_01",
+  "ladrillo": "brick_4",
+  "tela": "fabric_leather_01"
+ },
+ "cielos": {
+  "dia": "recursos/skies/cielo_despejado.jpg",
+  "noche": "recursos/skies/cielo_noche.jpg"
+ },
+ "organos": {
+  "fuente": "BodyParts3D (CC BY-SA 2.1 JP, crédito obligatorio)",
+  "script": "setup/descargar_psx.py --bodyparts3d"
+ }
+}

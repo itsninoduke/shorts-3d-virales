@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Metadatos de un proyecto de La Fábrica",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schema_version",
+    "slug",
+    "formato",
+    "aprobado"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formato": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aprobado": {
+      "type": "object",
+      "description": "Aprobaciones por gate. Vacío no concede permiso; W34 mantiene aprobado.json con su huella."
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,25 @@
+{
+ "archivos": [],
+ "literales": [],
+ "huellas": {
+  "9c290a162764": "blender/build_shots.py: argv tras \"--\" de Blender y argparse: receta de la documentación de Blender (revisado a mano 19-dic)",
+  "79ea425006f2": "blender/build_shots.py: argv tras \"--\" de Blender y argparse: receta de la documentación de Blender (revisado a mano 19-dic)",
+  "43461062d742": "blender/cast_psx.py: bpy.data.meshes.new + from_pydata + objects.new + link: receta de la API de Blender (revisado a mano 19-dic)",
+  "5d913e8b3b01": "blender/kit_3danim.py: curva/spline POLY de Blender o malla en anillos (índices de caras estándar) (revisado a mano 19-dic)",
+  "a921cff43eba": "blender/kit_lowpoly.py: spline POLY o cilindro primitivo entre dos puntos: receta de la API de Blender (revisado a mano 19-dic)",
+  "13076559208c": "blender/kit_lowpoly.py: spline POLY o cilindro primitivo entre dos puntos: receta de la API de Blender (revisado a mano 19-dic)",
+  "92be534fc7a0": "blender/kit_3danim.py: curva/spline POLY de Blender o malla en anillos (índices de caras estándar) (revisado a mano 19-dic)",
+  "20743353121f": "blender/kit_3danim.py: curva/spline POLY de Blender o malla en anillos (índices de caras estándar) (revisado a mano 19-dic)",
+  "8a8a23a962a8": "blender/kit_3danim.py: curva/spline POLY de Blender o malla en anillos (índices de caras estándar) (revisado a mano 19-dic)",
+  "9fdd8f1eb65a": "blender/kit_cartoon.py: bpy.data.meshes.new + from_pydata + objects.new: receta de la API de Blender (revisado a mano 19-dic)",
+  "60299bd2472d": "blender/kit_cartoon.py: bpy.data.meshes.new + from_pydata + objects.new: receta de la API de Blender (revisado a mano 19-dic)",
+  "6547d373969d": "blender/kit_lowpoly.py: spline POLY o cilindro primitivo entre dos puntos: receta de la API de Blender (revisado a mano 19-dic)",
+  "5aec32dad58d": "blender/kit_lowpoly.py: spline POLY o cilindro primitivo entre dos puntos: receta de la API de Blender (revisado a mano 19-dic)",
+  "9fba7b0aef64": "blender/kit_roblox.py: bpy.data.meshes.new + from_pydata + objects.new + link: receta de la API de Blender (revisado a mano 19-dic)",
+  "70100e4bc05b": "blender/kit_roblox.py: bpy.data.meshes.new + from_pydata + objects.new + link: receta de la API de Blender (revisado a mano 19-dic)",
+  "8b485c78eabc": "pipeline/qa_roblox.py: relleno por inundación con pila (algoritmo de manual) (revisado a mano 19-dic)",
+  "41c8da0046ef": "pipeline/qa_roblox.py: relleno por inundación con pila (algoritmo de manual) (revisado a mano 19-dic)",
+  "ef37d9d6beb4": "recursos/generate_textures.py: Image.new + ImageDraw.rectangle de Pillow: uso básico de la API (revisado a mano 19-dic)",
+  "e4330cbbe857": "blender/cast_psx.py: crear armature y edit_bones: receta de la API de Blender (revisado a mano 20-dic)"
+ }
+}

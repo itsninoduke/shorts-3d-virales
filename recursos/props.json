@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "description": "Props catalog for Roblox-style scenes. Each prop has mesh hints for Blender generation.",
+  "categories": {
+    "school": [
+      {"name": "desk_student", "mesh": "cube_stretched", "color": "#8B6914", "scale": [1.2, 0.6, 0.75]},
+      {"name": "chair_classroom", "mesh": "cube_stack", "color": "#4A4A4A", "scale": [0.5, 0.5, 0.9]},
+      {"name": "blackboard", "mesh": "plane", "color": "#2C3E2C", "scale": [3.0, 0.1, 1.8]},
+      {"name": "backpack", "mesh": "cube_rounded", "color": "#E74C3C", "scale": [0.3, 0.2, 0.4]},
+      {"name": "book_stack", "mesh": "cube_stack_3", "color": "#3498DB", "scale": [0.3, 0.2, 0.25]}
+    ],
+    "game_items": [
+      {"name": "coin_gold", "mesh": "cylinder_flat", "color": "#FFD700", "scale": [0.15, 0.15, 0.03]},
+      {"name": "gem_crystal", "mesh": "ico_sphere", "color": "#9B59B6", "scale": [0.12, 0.12, 0.2]},
+      {"name": "chest_treasure", "mesh": "cube_lid", "color": "#8B4513", "scale": [0.5, 0.35, 0.35]},
+      {"name": "sword_basic", "mesh": "plane_extruded", "color": "#BDC3C7", "scale": [0.08, 0.08, 1.0]},
+      {"name": "shield_round", "mesh": "circle_extruded", "color": "#2980B9", "scale": [0.4, 0.05, 0.4]}
+    ],
+    "food": [
+      {"name": "pizza_slice", "mesh": "cone_flat", "color": "#F39C12", "scale": [0.3, 0.3, 0.04]},
+      {"name": "apple", "mesh": "sphere", "color": "#E74C3C", "scale": [0.1, 0.1, 0.1]},
+      {"name": "cake_birthday", "mesh": "cylinder", "color": "#FDEBD0", "scale": [0.3, 0.3, 0.2]},
+      {"name": "soda_can", "mesh": "cylinder_tall", "color": "#E74C3C", "scale": [0.06, 0.06, 0.12]},
+      {"name": "donut", "mesh": "torus", "color": "#F5B7B1", "scale": [0.12, 0.12, 0.04]}
+    ],
+    "vehicles": [
+      {"name": "car_basic", "mesh": "cube_rounded_long", "color": "#3498DB", "scale": [1.8, 0.8, 0.6]},
+      {"name": "bus_school", "mesh": "cube_long", "color": "#F1C40F", "scale": [3.0, 1.0, 1.2]},
+      {"name": "skateboard", "mesh": "plane_thin", "color": "#1ABC9C", "scale": [0.7, 0.2, 0.05]},
+      {"name": "rocket", "mesh": "cone_cylinder", "color": "#ECF0F1", "scale": [0.3, 0.3, 1.5]}
+    ],
+    "outdoor": [
+      {"name": "tree_simple", "mesh": "cone_on_cylinder", "color_trunk": "#8B6914", "color_leaves": "#27AE60", "scale": [0.8, 0.8, 2.5]},
+      {"name": "bush_round", "mesh": "sphere", "color": "#2ECC71", "scale": [0.6, 0.6, 0.5]},
+      {"name": "rock_large", "mesh": "ico_sphere_displaced", "color": "#7F8C8D", "scale": [0.8, 0.6, 0.5]},
+      {"name": "fence_section", "mesh": "plane_array", "color": "#FDEBD0", "scale": [2.0, 0.05, 1.0]},
+      {"name": "streetlamp", "mesh": "cylinder_sphere_top", "color": "#2C3E50", "scale": [0.08, 0.08, 3.0]}
+    ],
+    "building_parts": [
+      {"name": "door_basic", "mesh": "plane_thick", "color": "#8B6914", "scale": [0.9, 0.1, 2.0]},
+      {"name": "window_frame", "mesh": "plane_cutout", "color": "#ECF0F1", "scale": [0.8, 0.05, 1.0]},
+      {"name": "stairs_set", "mesh": "cube_steps_5", "color": "#BDC3C7", "scale": [1.0, 1.5, 1.0]},
+      {"name": "roof_triangle", "mesh": "prism", "color": "#E74C3C", "scale": [3.0, 2.0, 1.5]},
+      {"name": "chimney", "mesh": "cube_tall", "color": "#E67E22", "scale": [0.4, 0.4, 1.2]}
+    ]
+  }
+}

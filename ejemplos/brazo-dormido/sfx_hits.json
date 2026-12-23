@@ -1,0 +1,15 @@
+[
+  {"file": "medico/heartbeat_01.wav", "time": 0.0, "gain": -11},
+  {"file": "transiciones/whoosh_01.wav", "time": 3.4, "gain": -6},
+  {"file": "transiciones/whoosh_02.wav", "time": 5.85, "gain": -6},
+  {"file": "musical/impact_01.wav", "time": 6.55, "gain": -3},
+  {"file": "transiciones/whoosh_01.wav", "time": 8.17, "gain": -7},
+  {"file": "transiciones/whoosh_02.wav", "time": 12.0, "gain": -7},
+  {"file": "transiciones/whoosh_01.wav", "time": 15.17, "gain": -7},
+  {"file": "musical/zap_01.wav", "time": 16.4, "gain": -22},
+  {"file": "medico/synapse_01.wav", "time": 18.2, "gain": -22},
+  {"file": "ui/pop_01.wav", "time": 21.48, "gain": -6},
+  {"file": "musical/sparkle_01.wav", "time": 21.6, "gain": -24},
+  {"file": "transiciones/whoosh_02.wav", "time": 23.5, "gain": -7},
+  {"file": "foley/tick_01.wav", "time": 24.2, "gain": -12}
+]

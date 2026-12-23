@@ -1,0 +1,65 @@
+[
+  {
+    "start_word": 0,
+    "end_word": 11,
+    "cam_type": "dolly",
+    "description": "Gancho: dormido sentado en el sofá con la cabeza apoyada en su propio brazo (codo en el reposabrazos); el brazo aplastado brilla en rojo; push-in lento",
+    "still_u": 0.15
+  },
+  {
+    "start_word": 12,
+    "end_word": 21,
+    "cam_type": "medium",
+    "description": "Rayos X del brazo: la arteria roja sigue llevando sangre (glóbulos que fluyen), no es la sangre",
+    "still_u": 0.6
+  },
+  {
+    "start_word": 22,
+    "end_word": 27,
+    "cam_type": "close",
+    "description": "Corte del brazo: el peso del cuerpo baja y aplasta el nervio amarillo",
+    "still_u": 0.7
+  },
+  {
+    "start_word": 28,
+    "end_word": 39,
+    "cam_type": "medium",
+    "description": "El mismo brazo del plano 3 con el peso encima: las señales salen de la mano, se frenan en el punto aplastado y no llegan al cerebro, que se apaga",
+    "still_u": 0.6
+  },
+  {
+    "start_word": 40,
+    "end_word": 49,
+    "cam_type": "medium",
+    "description": "Se despierta de pie junto a la cama: el brazo derecho cuelga muerto y pálido; el brazo sano lo sostiene por debajo hasta ponerlo horizontal (la mano muerta cuelga floja) y al soltarlo cae como un peso muerto",
+    "still_u": 0.4
+  },
+  {
+    "start_word": 50,
+    "end_word": 59,
+    "cam_type": "close",
+    "description": "Se mueve: el peso se levanta y sale volando, el nervio libera la presión y se enciende de golpe (destello + sacudida)",
+    "still_u": 0.34
+  },
+  {
+    "start_word": 60,
+    "end_word": 67,
+    "cam_type": "close",
+    "description": "Chispas que salen solas del nervio hacia el aire vacío, sin que nada lo toque; la cámara se desliza",
+    "still_u": 0.55
+  },
+  {
+    "start_word": 68,
+    "end_word": 72,
+    "cam_type": "medium",
+    "description": "Hormigueo: hormigas/chispas recorren el brazo; cara de susto",
+    "still_u": 0.6
+  },
+  {
+    "start_word": 73,
+    "end_word": 83,
+    "cam_type": "wide",
+    "description": "Remate: dormido con el brazo colgando del respaldo de una silla; calendario que pasa semanas",
+    "still_u": 0.66
+  }
+]

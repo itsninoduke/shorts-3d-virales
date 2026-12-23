@@ -1,0 +1,61 @@
+{
+  "version": "1.1",
+  "description": "Recetas de SFX por tipo de escena. Cada receta usa clips que vienen en sfx-cc0/.",
+  "recipes": {
+    "laboratorio_medico": {
+      "medico": [
+        "medico/heartbeat_01.wav",
+        "medico/synapse_01.wav"
+      ],
+      "ui": [
+        "ui/click_01.wav"
+      ],
+      "transiciones": [
+        "transiciones/whoosh_01.wav"
+      ]
+    },
+    "accion_impacto": {
+      "musical": [
+        "musical/impact_01.wav",
+        "musical/zap_01.wav"
+      ],
+      "transiciones": [
+        "../sfx-ccby/transiciones/swoosh_01.mp3"
+      ]
+    },
+    "revelacion_dato": {
+      "musical": [
+        "musical/sparkle_01.wav",
+        "musical/stinger_01.wav"
+      ],
+      "ui": [
+        "ui/pop_01.wav",
+        "../sfx-ccby/ui/success_01.mp3"
+      ]
+    },
+    "transicion_escena": {
+      "transiciones": [
+        "transiciones/whoosh_01.wav",
+        "transiciones/whoosh_02.wav",
+        "transiciones/slide_01.wav"
+      ]
+    },
+    "tiempo_que_pasa": {
+      "foley": [
+        "foley/tick_01.wav"
+      ],
+      "transiciones": [
+        "transiciones/whoosh_02.wav"
+      ]
+    },
+    "cierre_cta": {
+      "ui": [
+        "ui/notification_01.wav",
+        "../sfx-ccby/ui/notification_01.mp3"
+      ],
+      "musical": [
+        "musical/stinger_01.wav"
+      ]
+    }
+  }
+}

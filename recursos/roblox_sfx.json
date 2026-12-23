@@ -1,0 +1,82 @@
+{
+  "version": "1.1",
+  "description": "SFX sugeridos para el formato roblox. Todos vienen en sfx-cc0/.",
+  "categories": {
+    "game_ui": {
+      "description": "Interfaz estilo videojuego",
+      "clips": [
+        {
+          "ref": "ui/pop_01.wav",
+          "use": "recoger un objeto, moneda"
+        },
+        {
+          "ref": "ui/click_01.wav",
+          "use": "elegir en un menú"
+        },
+        {
+          "ref": "../sfx-ccby/ui/success_01.mp3",
+          "use": "nivel superado, logro"
+        },
+        {
+          "ref": "../sfx-ccby/ui/notification_01.mp3",
+          "use": "subir de nivel"
+        },
+        {
+          "ref": "ui/notification_01.wav",
+          "use": "mensaje, pista"
+        }
+      ]
+    },
+    "character_action": {
+      "description": "Acciones del personaje de bloques",
+      "clips": [
+        {
+          "ref": "musical/impact_01.wav",
+          "use": "caída, golpe, reaparecer"
+        },
+        {
+          "ref": "../sfx-ccby/transiciones/swoosh_01.mp3",
+          "use": "golpe con impacto"
+        },
+        {
+          "ref": "musical/zap_01.wav",
+          "use": "descarga, truco del que hace trampa"
+        }
+      ]
+    },
+    "comedy": {
+      "description": "Efectos de humor",
+      "clips": [
+        {
+          "ref": "musical/stinger_01.wav",
+          "use": "remate"
+        },
+        {
+          "ref": "musical/sparkle_01.wav",
+          "use": "idea brillante, aparición"
+        },
+        {
+          "ref": "transiciones/whoosh_02.wav",
+          "use": "zoom rápido al personaje"
+        }
+      ]
+    },
+    "transitions": {
+      "description": "Transiciones entre escenas",
+      "clips": [
+        {
+          "ref": "transiciones/whoosh_01.wav",
+          "use": "cambio de escena"
+        },
+        {
+          "ref": "transiciones/slide_01.wav",
+          "use": "paneo de cámara"
+        },
+        {
+          "ref": "foley/tick_01.wav",
+          "use": "cuenta atrás, tiempo que pasa"
+        }
+      ]
+    }
+  }
+}

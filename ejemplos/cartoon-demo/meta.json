@@ -1,0 +1,11 @@
+{
+  "slug": "cartoon-demo",
+  "formato": "cartoon",
+  "estilo": "cartoon",
+  "resolution": "1080",
+  "ficcion": true,
+  "titulo": "La seguridad del taller",
+  "descripcion": "Prueba técnica original de ocho planos. No es un short completo.",
+  "tags": ["cartoon", "prueba"],
+  "cta": ""
+}

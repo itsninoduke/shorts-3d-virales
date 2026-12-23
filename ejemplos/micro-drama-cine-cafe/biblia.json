@@ -1,0 +1,30 @@
+{
+  "formato": "micro-drama-cine",
+  "estilo_global": "35mm film, 1990s romantic drama, Kodak Portra grain, shallow depth of field",
+  "personajes": {
+    "ana": {
+      "edad": "30 años",
+      "rasgos": "pelo negro corto, ojos oscuros",
+      "ropa": "abrigo beige",
+      "paleta": "beige y negro",
+      "descripcion_fija": "Ana, 30 años, pelo negro corto, ojos oscuros, abrigo beige, paleta beige y negro.",
+      "referencia": "referencias/ana.png"
+    },
+    "leo": {
+      "edad": "32 años",
+      "rasgos": "pelo castaño, barba corta",
+      "ropa": "chaqueta azul",
+      "paleta": "azul y gris",
+      "descripcion_fija": "Leo, 32 años, pelo castaño, barba corta, chaqueta azul, paleta azul y gris.",
+      "referencia": "referencias/leo.png"
+    }
+  },
+  "lugares": {
+    "cafe": {
+      "rasgos": "barra de madera, ventana de lluvia",
+      "paleta": "verde y ámbar",
+      "descripcion_fija": "Café vacío, barra de madera, ventana de lluvia, tonos verde y ámbar.",
+      "referencia": "referencias/cafe.png"
+    }
+  }
+}

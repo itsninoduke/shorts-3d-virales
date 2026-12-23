@@ -1,45 +1,38 @@
-# Catálogo de música CC0 para canal-faceless
+# Catálogo de música para canal-faceless
 
-Banco de camas instrumentales cortas (20-40s, loopeables) organizadas por mood.
-Equivalente a la música que Mr Omi incluye, pero CC0 = redistribuir libre.
+4 pistas de fondo propias, una por ánimo, hechas con ffmpeg (tonos puros). Se pueden usar y
+compartir. Son camas sencillas que van muy bajas bajo la voz; si quieres más variedad, suma pistas
+con licencia que permita tu uso (ver «Sumar más»).
 
-## Fuentes verificadas (CC0 / sin atribución)
+`studio.py audio` elige la pista por el `mood_musica` del `meta.json` del short (por defecto,
+`curioso`): toma la primera pista de `musica-cc0/<mood>/`. Si esa carpeta no existe, toma la
+primera de `musica-cc0/`. Con `"musica": "<mood>/<archivo>"` en `meta.json` eliges una pista exacta.
 
-1. **Pixabay Music** — pixabay.com/music (Content License, free for all uses)
-2. **Free Music Archive** — freemusicarchive.org (filtrar por CC0)
-3. **Musopen** — musopen.org (clásica, CC0)
+## Pistas incluidas
 
-## Tracks por mood (descargar y poner en musica-cc0/<mood>/)
-
-### curioso (el más usado — videos de curiosidad)
-- Buscar: "curious", "wonder", "mystery", "discovery" en Pixabay
-- Estilo: piano suave + pads, tempo medio (100-120 bpm), sin letra
-- Necesitas: 5 tracks mínimo
-
-### tenso (ganchos de miedo/peligro)
-- Buscar: "tension", "suspense", "dark ambient" en Pixabay
-- Estilo: drones, strings bajos, risers sutiles
-- Necesitas: 3 tracks mínimo
-
-### épico (reveals, datos impactantes)
-- Buscar: "epic", "cinematic", "reveal" en Pixabay
-- Estilo: orquesta/synth crescendo, impacto al final
-- Necesitas: 3 tracks mínimo
-
-### neutro (fondo general, datos)
-- Buscar: "ambient", "background", "corporate" en Pixabay
-- Estilo: minimal, sin emoción fuerte, loop limpio
-- Necesitas: 4 tracks mínimo
+| Ánimo (carpeta) | Archivo | Para qué |
+|---|---|---|
+| `curioso/` | `pad_cmajor_30s.wav` (acorde de Do mayor, 30 s) | ciencia, cuerpo, preguntas: el ánimo principal |
+| `tenso/` | `drone_low_30s.wav` (dron grave de dos tonos, 30 s) | ganchos de miedo o peligro |
+| `epico/` | `fifths_30s.wav` (quintas en capas, 30 s) | revelaciones, datos de escala |
+| `neutro/` | `ambient_soft_30s.wav` (tono suave, 30 s) | datos, documental |
 
 ## Formato de archivo
 
-- WAV o MP3 320kbps
-- Nombrar: `<mood>_<numero>.wav` (ej: `curioso_01.wav`)
-- Duración ideal: 20-40s (el pipeline los loopea si hace falta)
-- Target LUFS del mix final: -10.4 (la música va a -18/-20 bajo la voz)
+- WAV o MP3 de 320 kbps.
+- Unos 30 s: `mix_audio.py` la repite en bucle si el short es más largo.
+- La música va a -18/-20 LUFS bajo la voz; el master final, a -10.4 LUFS.
+
+## Sumar más
+
+1. **Free Music Archive** o **Freesound**, filtrando por CC0.
+2. **Pixabay Music**: úsala en tus videos, pero no la redistribuyas suelta.
+3. Música generada con tu propia cuenta de un servicio de IA: revisa sus términos de uso.
+
+Crea la carpeta del ánimo (por ejemplo `musica-cc0/misterioso/`), guarda la pista y anota su
+origen y licencia en `LICENCIAS.md`.
 
 ## Regla
 
-NO usar música con copyright o "royalty-free" que requiera licencia por video.
-Solo CC0 o Content License tipo Pixabay. Si usas CC-BY (Incompetech/Kevin MacLeod),
-el crédito va en la descripción del video.
+Nada de música con copyright ni «royalty-free» que pida licencia por video. Solo música que
+puedas usar en videos monetizados.

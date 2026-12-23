@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "size": [
+    2560,
+    1440
+  ],
+  "variant": "escena",
+  "background": {
+    "type": "radial",
+    "center": "#B8BCC6",
+    "edge": "#2F3644"
+  },
+  "camera": {
+    "location": [
+      6,
+      -9,
+      8
+    ],
+    "target": [
+      0,
+      0,
+      1
+    ],
+    "ortho_scale": 9
+  },
+  "figures": [
+    {
+      "id": "figura_1",
+      "model": "lowpoly",
+      "color": "#ED2028",
+      "pose": "mirando",
+      "rotation": 35,
+      "bbox": [
+        0.31,
+        0.26,
+        0.2,
+        0.64
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "cajero",
+      "kind": "atm",
+      "bbox": [
+        0.56,
+        0.22,
+        0.22,
+        0.53
+      ]
+    },
+    {
+      "id": "dinero",
+      "kind": "billetes",
+      "bbox": [
+        0.32,
+        0.72,
+        0.34,
+        0.18
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "text": "HACKER",
+      "bbox": [
+        0.065,
+        0.14,
+        0.29,
+        0.13
+      ],
+      "background": "#DF101A",
+      "color": "#FFFFFF",
+      "target": [
+        0.4,
+        0.4
+      ]
+    },
+    {
+      "text": "ATM",
+      "bbox": [
+        0.73,
+        0.28,
+        0.18,
+        0.13
+      ],
+      "background": "#FFFFFF",
+      "color": "#101010",
+      "target": [
+        0.68,
+        0.38
+      ]
+    }
+  ],
+  "panels": [],
+  "font": "recursos/fonts/Anton-400.ttf",
+  "notes": [
+    "Geometría propia; sustituye los props por assets CC0 si lo necesitas."
+  ]
+}

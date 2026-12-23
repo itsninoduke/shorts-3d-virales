@@ -1,0 +1,562 @@
+[
+  {
+    "word": "Esta",
+    "start": 0.0,
+    "end": 0.4286
+  },
+  {
+    "word": "multitud",
+    "start": 0.4286,
+    "end": 0.8571
+  },
+  {
+    "word": "representa",
+    "start": 0.8571,
+    "end": 1.2857
+  },
+  {
+    "word": "una",
+    "start": 1.2857,
+    "end": 1.7143
+  },
+  {
+    "word": "población",
+    "start": 1.7143,
+    "end": 2.1429
+  },
+  {
+    "word": "inventada",
+    "start": 2.1429,
+    "end": 2.5714
+  },
+  {
+    "word": "y",
+    "start": 2.5714,
+    "end": 3.0
+  },
+  {
+    "word": "sirve",
+    "start": 3.0,
+    "end": 3.4286
+  },
+  {
+    "word": "para",
+    "start": 3.4286,
+    "end": 3.8571
+  },
+  {
+    "word": "revisar",
+    "start": 3.8571,
+    "end": 4.2857
+  },
+  {
+    "word": "la",
+    "start": 4.2857,
+    "end": 4.7143
+  },
+  {
+    "word": "iluminación",
+    "start": 4.7143,
+    "end": 5.1429
+  },
+  {
+    "word": "del",
+    "start": 5.1429,
+    "end": 5.5714
+  },
+  {
+    "word": "estudio.",
+    "start": 5.5714,
+    "end": 6.0
+  },
+  {
+    "word": "Las",
+    "start": 6.0,
+    "end": 6.4615
+  },
+  {
+    "word": "regiones",
+    "start": 6.4615,
+    "end": 6.9231
+  },
+  {
+    "word": "forman",
+    "start": 6.9231,
+    "end": 7.3846
+  },
+  {
+    "word": "áreas",
+    "start": 7.3846,
+    "end": 7.8462
+  },
+  {
+    "word": "que",
+    "start": 7.8462,
+    "end": 8.3077
+  },
+  {
+    "word": "muestran",
+    "start": 8.3077,
+    "end": 8.7692
+  },
+  {
+    "word": "cantidades",
+    "start": 8.7692,
+    "end": 9.2308
+  },
+  {
+    "word": "ficticias",
+    "start": 9.2308,
+    "end": 9.6923
+  },
+  {
+    "word": "sin",
+    "start": 9.6923,
+    "end": 10.1538
+  },
+  {
+    "word": "describir",
+    "start": 10.1538,
+    "end": 10.6154
+  },
+  {
+    "word": "ningún",
+    "start": 10.6154,
+    "end": 11.0769
+  },
+  {
+    "word": "territorio",
+    "start": 11.0769,
+    "end": 11.5385
+  },
+  {
+    "word": "real.",
+    "start": 11.5385,
+    "end": 12.0
+  },
+  {
+    "word": "Cada",
+    "start": 12.0,
+    "end": 12.4286
+  },
+  {
+    "word": "burbuja",
+    "start": 12.4286,
+    "end": 12.8571
+  },
+  {
+    "word": "cambia",
+    "start": 12.8571,
+    "end": 13.2857
+  },
+  {
+    "word": "de",
+    "start": 13.2857,
+    "end": 13.7143
+  },
+  {
+    "word": "posición",
+    "start": 13.7143,
+    "end": 14.1429
+  },
+  {
+    "word": "entre",
+    "start": 14.1429,
+    "end": 14.5714
+  },
+  {
+    "word": "dos",
+    "start": 14.5714,
+    "end": 15.0
+  },
+  {
+    "word": "años",
+    "start": 15.0,
+    "end": 15.4286
+  },
+  {
+    "word": "y",
+    "start": 15.4286,
+    "end": 15.8571
+  },
+  {
+    "word": "mantiene",
+    "start": 15.8571,
+    "end": 16.2857
+  },
+  {
+    "word": "visible",
+    "start": 16.2857,
+    "end": 16.7143
+  },
+  {
+    "word": "la",
+    "start": 16.7143,
+    "end": 17.1429
+  },
+  {
+    "word": "escala",
+    "start": 17.1429,
+    "end": 17.5714
+  },
+  {
+    "word": "logarítmica.",
+    "start": 17.5714,
+    "end": 18.0
+  },
+  {
+    "word": "Las",
+    "start": 18.0,
+    "end": 18.4286
+  },
+  {
+    "word": "franjas",
+    "start": 18.4286,
+    "end": 18.8571
+  },
+  {
+    "word": "ordenan",
+    "start": 18.8571,
+    "end": 19.2857
+  },
+  {
+    "word": "países",
+    "start": 19.2857,
+    "end": 19.7143
+  },
+  {
+    "word": "inventados",
+    "start": 19.7143,
+    "end": 20.1429
+  },
+  {
+    "word": "y",
+    "start": 20.1429,
+    "end": 20.5714
+  },
+  {
+    "word": "una",
+    "start": 20.5714,
+    "end": 21.0
+  },
+  {
+    "word": "línea",
+    "start": 21.0,
+    "end": 21.4286
+  },
+  {
+    "word": "separa",
+    "start": 21.4286,
+    "end": 21.8571
+  },
+  {
+    "word": "los",
+    "start": 21.8571,
+    "end": 22.2857
+  },
+  {
+    "word": "valores",
+    "start": 22.2857,
+    "end": 22.7143
+  },
+  {
+    "word": "alrededor",
+    "start": 22.7143,
+    "end": 23.1429
+  },
+  {
+    "word": "del",
+    "start": 23.1429,
+    "end": 23.5714
+  },
+  {
+    "word": "corte.",
+    "start": 23.5714,
+    "end": 24.0
+  },
+  {
+    "word": "La",
+    "start": 24.0,
+    "end": 24.4286
+  },
+  {
+    "word": "flecha",
+    "start": 24.4286,
+    "end": 24.8571
+  },
+  {
+    "word": "recorre",
+    "start": 24.8571,
+    "end": 25.2857
+  },
+  {
+    "word": "una",
+    "start": 25.2857,
+    "end": 25.7143
+  },
+  {
+    "word": "lista",
+    "start": 25.7143,
+    "end": 26.1429
+  },
+  {
+    "word": "para",
+    "start": 26.1429,
+    "end": 26.5714
+  },
+  {
+    "word": "guiar",
+    "start": 26.5714,
+    "end": 27.0
+  },
+  {
+    "word": "la",
+    "start": 27.0,
+    "end": 27.4286
+  },
+  {
+    "word": "atención",
+    "start": 27.4286,
+    "end": 27.8571
+  },
+  {
+    "word": "hacia",
+    "start": 27.8571,
+    "end": 28.2857
+  },
+  {
+    "word": "un",
+    "start": 28.2857,
+    "end": 28.7143
+  },
+  {
+    "word": "valor",
+    "start": 28.7143,
+    "end": 29.1429
+  },
+  {
+    "word": "cada",
+    "start": 29.1429,
+    "end": 29.5714
+  },
+  {
+    "word": "vez.",
+    "start": 29.5714,
+    "end": 30.0
+  },
+  {
+    "word": "Cada",
+    "start": 30.0,
+    "end": 30.4
+  },
+  {
+    "word": "punto",
+    "start": 30.4,
+    "end": 30.8
+  },
+  {
+    "word": "representa",
+    "start": 30.8,
+    "end": 31.2
+  },
+  {
+    "word": "una",
+    "start": 31.2,
+    "end": 31.6
+  },
+  {
+    "word": "persona",
+    "start": 31.6,
+    "end": 32.0
+  },
+  {
+    "word": "de",
+    "start": 32.0,
+    "end": 32.4
+  },
+  {
+    "word": "cada",
+    "start": 32.4,
+    "end": 32.8
+  },
+  {
+    "word": "cien",
+    "start": 32.8,
+    "end": 33.2
+  },
+  {
+    "word": "y",
+    "start": 33.2,
+    "end": 33.6
+  },
+  {
+    "word": "el",
+    "start": 33.6,
+    "end": 34.0
+  },
+  {
+    "word": "número",
+    "start": 34.0,
+    "end": 34.4
+  },
+  {
+    "word": "conserva",
+    "start": 34.4,
+    "end": 34.8
+  },
+  {
+    "word": "el",
+    "start": 34.8,
+    "end": 35.2
+  },
+  {
+    "word": "porcentaje",
+    "start": 35.2,
+    "end": 35.6
+  },
+  {
+    "word": "original.",
+    "start": 35.6,
+    "end": 36.0
+  },
+  {
+    "word": "Las",
+    "start": 36.0,
+    "end": 36.4286
+  },
+  {
+    "word": "coordenadas",
+    "start": 36.4286,
+    "end": 36.8571
+  },
+  {
+    "word": "inventadas",
+    "start": 36.8571,
+    "end": 37.2857
+  },
+  {
+    "word": "sitúan",
+    "start": 37.2857,
+    "end": 37.7143
+  },
+  {
+    "word": "burbujas",
+    "start": 37.7143,
+    "end": 38.1429
+  },
+  {
+    "word": "sobre",
+    "start": 38.1429,
+    "end": 38.5714
+  },
+  {
+    "word": "una",
+    "start": 38.5714,
+    "end": 39.0
+  },
+  {
+    "word": "retícula",
+    "start": 39.0,
+    "end": 39.4286
+  },
+  {
+    "word": "para",
+    "start": 39.4286,
+    "end": 39.8571
+  },
+  {
+    "word": "revisar",
+    "start": 39.8571,
+    "end": 40.2857
+  },
+  {
+    "word": "el",
+    "start": 40.2857,
+    "end": 40.7143
+  },
+  {
+    "word": "movimiento",
+    "start": 40.7143,
+    "end": 41.1429
+  },
+  {
+    "word": "del",
+    "start": 41.1429,
+    "end": 41.5714
+  },
+  {
+    "word": "mapa.",
+    "start": 41.5714,
+    "end": 42.0
+  },
+  {
+    "word": "Estos",
+    "start": 42.0,
+    "end": 42.4286
+  },
+  {
+    "word": "objetos",
+    "start": 42.4286,
+    "end": 42.8571
+  },
+  {
+    "word": "ilustran",
+    "start": 42.8571,
+    "end": 43.2857
+  },
+  {
+    "word": "etapas",
+    "start": 43.2857,
+    "end": 43.7143
+  },
+  {
+    "word": "de",
+    "start": 43.7143,
+    "end": 44.1429
+  },
+  {
+    "word": "la",
+    "start": 44.1429,
+    "end": 44.5714
+  },
+  {
+    "word": "vida",
+    "start": 44.5714,
+    "end": 45.0
+  },
+  {
+    "word": "y",
+    "start": 45.0,
+    "end": 45.4286
+  },
+  {
+    "word": "cierran",
+    "start": 45.4286,
+    "end": 45.8571
+  },
+  {
+    "word": "la",
+    "start": 45.8571,
+    "end": 46.2857
+  },
+  {
+    "word": "prueba",
+    "start": 46.2857,
+    "end": 46.7143
+  },
+  {
+    "word": "visual",
+    "start": 46.7143,
+    "end": 47.1429
+  },
+  {
+    "word": "del",
+    "start": 47.1429,
+    "end": 47.5714
+  },
+  {
+    "word": "documental.",
+    "start": 47.5714,
+    "end": 48.0
+  }
+]

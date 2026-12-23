@@ -1,0 +1,78 @@
+{
+  "version": "1.0",
+  "image_size": [256, 256],
+  "format": "png",
+  "naming": "{character}_{visema}.png",
+  "visemas": [
+    {"id": "sil", "label": "Silence", "phonemes": ["sil", "pause"]},
+    {"id": "PP",  "label": "Bilabial",  "phonemes": ["p", "b", "m"]},
+    {"id": "FF",  "label": "Labiodental","phonemes": ["f", "v"]},
+    {"id": "TH",  "label": "Dental",    "phonemes": ["th", "z_es"]},
+    {"id": "DD",  "label": "Alveolar",  "phonemes": ["d", "t", "n", "l"]},
+    {"id": "kk",  "label": "Velar",     "phonemes": ["k", "g", "x"]},
+    {"id": "CH",  "label": "Postalv",   "phonemes": ["ch", "sh", "j_es", "y"]},
+    {"id": "SS",  "label": "Sibilant",  "phonemes": ["s", "z"]},
+    {"id": "nn",  "label": "Neutral",   "phonemes": ["schwa", "neutral"]},
+    {"id": "RR",  "label": "Rhotic",    "phonemes": ["r", "rr"]},
+    {"id": "aa",  "label": "Open",      "phonemes": ["a"]},
+    {"id": "OO",  "label": "Rounded",   "phonemes": ["o", "u"]},
+    {"id": "EE",  "label": "Spread",    "phonemes": ["e", "i"]}
+  ],
+  "characters": {
+    "hero": {
+      "label": "Narrador",
+      "skin": "#8B6914",
+      "head": "#4A90D9",
+      "eyes": "#2C2C2C",
+      "files": [
+        "hero_sil.png","hero_PP.png","hero_FF.png","hero_TH.png",
+        "hero_DD.png","hero_kk.png","hero_CH.png","hero_SS.png",
+        "hero_nn.png","hero_RR.png","hero_aa.png","hero_OO.png","hero_EE.png"
+      ]
+    },
+    "doctor": {
+      "label": "Doctora",
+      "skin": "#D4A574",
+      "head": "#FFFFFF",
+      "eyes": "#2C2C2C",
+      "files": [
+        "doctor_sil.png","doctor_PP.png","doctor_FF.png","doctor_TH.png",
+        "doctor_DD.png","doctor_kk.png","doctor_CH.png","doctor_SS.png",
+        "doctor_nn.png","doctor_RR.png","doctor_aa.png","doctor_OO.png","doctor_EE.png"
+      ]
+    },
+    "scientist": {
+      "label": "Científico",
+      "skin": "#F5D6B8",
+      "head": "#90EE90",
+      "eyes": "#2C2C2C",
+      "files": [
+        "scientist_sil.png","scientist_PP.png","scientist_FF.png","scientist_TH.png",
+        "scientist_DD.png","scientist_kk.png","scientist_CH.png","scientist_SS.png",
+        "scientist_nn.png","scientist_RR.png","scientist_aa.png","scientist_OO.png","scientist_EE.png"
+      ]
+    },
+    "worker": {
+      "label": "Obrero",
+      "skin": "#C49A6C",
+      "head": "#FFA500",
+      "eyes": "#2C2C2C",
+      "files": [
+        "worker_sil.png","worker_PP.png","worker_FF.png","worker_TH.png",
+        "worker_DD.png","worker_kk.png","worker_CH.png","worker_SS.png",
+        "worker_nn.png","worker_RR.png","worker_aa.png","worker_OO.png","worker_EE.png"
+      ]
+    },
+    "kid": {
+      "label": "Niño",
+      "skin": "#E8C49A",
+      "head": "#FFD700",
+      "eyes": "#2C2C2C",
+      "files": [
+        "kid_sil.png","kid_PP.png","kid_FF.png","kid_TH.png",
+        "kid_DD.png","kid_kk.png","kid_CH.png","kid_SS.png",
+        "kid_nn.png","kid_RR.png","kid_aa.png","kid_OO.png","kid_EE.png"
+      ]
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "formato": "micro-drama-cine",
+  "titulo_pie": "La maleta estaba lista. La despedida tenía otro nombre.",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "musica_emocion": "alegria",
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana arranca de la mano de Leo el asa de una maleta.",
+      "camara": "La cámara se acerca en plano medio",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Leo extiende la mano hacia ella y Ana retrocede.",
+      "camara": "La cámara permanece fija en primer plano",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "ana",
+          "texto": "\"Pensé que te ibas solo.\"",
+          "inicio": 0.5,
+          "fin": 3.5
+        }
+      ]
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana cierra la cremallera que se abre y aprieta el asa.",
+      "camara": "La cámara sigue las manos lateralmente",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Leo saca una foto de ambos y la deja sobre el banco.",
+      "camara": "La cámara se acerca lentamente",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana mira la foto y baja la maleta hasta el suelo.",
+      "camara": "La cámara baja al nivel de las manos",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Leo abre la maleta y aparta una chaqueta doblada.",
+      "camara": "La cámara acompaña el gesto en plano medio",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana saca dos billetes juntos del bolsillo de la chaqueta.",
+      "camara": "La cámara se abre y revela el objeto",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "leo",
+          "texto": "\"Me faltaba preguntarte.\"",
+          "inicio": 0.5,
+          "fin": 3.5
+        }
+      ]
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "estacion",
+      "accion": "Ana toma la mano de Leo y ambos caminan con la maleta entre los dos.",
+      "camara": "La cámara se aleja en plano conjunto",
+      "duracion": 4,
+      "emocion": "alegria",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": []
+    }
+  ]
+}

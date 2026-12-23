@@ -1,0 +1,23 @@
+{
+  "gate": "qa_variedad",
+  "formato": "roblox",
+  "passed": false,
+  "errors": [
+    "Solo 4 lugares distintos; mínimo 5 para esta duración",
+    "El lugar «sala» ocupa el 62.5 % de la duración (máximo 40 %)",
+    "Cámara fija en el 100.0 % de los planos (máximo 70 %)",
+    "Planos 6 y 7 seguidos con mismo lugar, tipo, cámara y ángulo: cambia el encuadre o marca `continuidad: true`",
+    "Planos 7 y 8 seguidos con mismo lugar, tipo, cámara y ángulo: cambia el encuadre o marca `continuidad: true`"
+  ],
+  "measures": {
+    "planos": 8,
+    "lugares": 4,
+    "lugar_mas_usado": "sala",
+    "pct_lugar_mas_usado": 62.5,
+    "tipos": 3,
+    "tipo_mas_usado": "general",
+    "pct_tipo_mas_usado": 37.5,
+    "pct_fija": 100.0,
+    "imagenes": 0
+  }
+}

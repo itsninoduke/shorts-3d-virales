@@ -1,0 +1,560 @@
+[
+  {
+    "start_s": 0.0,
+    "end_s": 1.2,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "presumido",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "El noob presume de su escondite",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 1.2,
+    "end_s": 2.4,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "sonrisa",
+    "accion": "brazos_arriba",
+    "cam_type": "medium",
+    "description": "Señala el sofá",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 2.4,
+    "end_s": 3.6,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "neutra",
+    "accion": "correr",
+    "cam_type": "wide",
+    "description": "Se acerca al escondite",
+    "still_u": 0.6,
+    "posicion": [
+      -5,
+      4,
+      0
+    ],
+    "camara": [
+      -2,
+      -3,
+      3
+    ],
+    "mira": [
+      -5,
+      3,
+      3
+    ],
+    "segundo": "mama"
+  },
+  {
+    "start_s": 3.6,
+    "end_s": 4.8,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "presumido",
+    "accion": "agacharse",
+    "cam_type": "medium",
+    "description": "Baja la cabeza detrás del sofá",
+    "still_u": 0.6,
+    "posicion": [
+      -5,
+      4,
+      0
+    ],
+    "camara": [
+      -2,
+      -3,
+      3
+    ],
+    "mira": [
+      -5,
+      3,
+      3
+    ]
+  },
+  {
+    "start_s": 4.8,
+    "end_s": 6.0,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "sonrisa",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Cree que nadie lo encontrará",
+    "still_u": 0.6,
+    "posicion": [
+      -5,
+      4,
+      0
+    ],
+    "camara": [
+      -2,
+      -3,
+      3
+    ],
+    "mira": [
+      -5,
+      3,
+      3
+    ]
+  },
+  {
+    "start_s": 6.0,
+    "end_s": 7.2,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "sonrisa",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "El pro se ríe del escondite",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 7.2,
+    "end_s": 8.4,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "enfado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Noob reacciona a la burla",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 8.4,
+    "end_s": 9.6,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "presumido",
+    "accion": "brazos_arriba",
+    "cam_type": "medium",
+    "description": "Pro prepara el salto",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 9.6,
+    "end_s": 10.8,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "sorpresa",
+    "accion": "saltar",
+    "cam_type": "wide",
+    "description": "Salta hacia la librería",
+    "still_u": 0.6,
+    "segundo": "mama"
+  },
+  {
+    "start_s": 10.8,
+    "end_s": 12.0,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "asustado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Noob sigue el salto con la mirada",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 12.0,
+    "end_s": 13.2,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "presumido",
+    "accion": "tumbarse",
+    "cam_type": "wide",
+    "description": "Pro aparece tumbado sobre el estante",
+    "still_u": 0.6,
+    "mueble": "libreria",
+    "camara": [
+      3,
+      -1,
+      5.5
+    ],
+    "mira": [
+      6,
+      5,
+      5.2
+    ]
+  },
+  {
+    "start_s": 13.2,
+    "end_s": 14.4,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "neutra",
+    "accion": "tumbarse",
+    "cam_type": "close",
+    "description": "Intenta no moverse",
+    "still_u": 0.6,
+    "mueble": "libreria",
+    "camara": [
+      3,
+      -1,
+      5.5
+    ],
+    "mira": [
+      6,
+      5,
+      5.2
+    ]
+  },
+  {
+    "start_s": 14.4,
+    "end_s": 15.6,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "sorpresa",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Noob busca al pro",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 15.6,
+    "end_s": 16.8,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "ojos_blancos",
+    "accion": "tumbarse",
+    "cam_type": "close",
+    "description": "Pro aguanta la respiración",
+    "still_u": 0.6,
+    "mueble": "libreria",
+    "camara": [
+      3,
+      -1,
+      5.5
+    ],
+    "mira": [
+      6,
+      5,
+      5.2
+    ]
+  },
+  {
+    "start_s": 16.8,
+    "end_s": 18.0,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "dormido",
+    "accion": "tumbarse",
+    "cam_type": "wide",
+    "description": "Parece otro libro del estante",
+    "still_u": 0.6,
+    "mueble": "libreria",
+    "camara": [
+      3,
+      -1,
+      5.5
+    ],
+    "mira": [
+      6,
+      5,
+      5.2
+    ]
+  },
+  {
+    "start_s": 18.0,
+    "end_s": 19.2,
+    "set": "sala",
+    "personaje": "hacker",
+    "cara": "malvada",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "El hacker anuncia su truco",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 19.2,
+    "end_s": 20.4,
+    "set": "sala",
+    "personaje": "hacker",
+    "cara": "presumido",
+    "accion": "senalar",
+    "cam_type": "medium",
+    "description": "Señala las pantallas",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 20.4,
+    "end_s": 21.6,
+    "set": "sala",
+    "personaje": "hacker",
+    "cara": "malvada",
+    "accion": "brazos_arriba",
+    "cam_type": "medium",
+    "description": "Presume de controlar la casa",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 21.6,
+    "end_s": 22.8,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "asustado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Noob mira la pantalla apagada",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 22.8,
+    "end_s": 24.0,
+    "set": "sala",
+    "personaje": "hacker",
+    "cara": "malvada",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Risa con ojos cian",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 24.0,
+    "end_s": 25.2,
+    "set": "sala",
+    "personaje": "mama",
+    "cara": "neutra",
+    "accion": "correr",
+    "cam_type": "wide",
+    "description": "Mamá entra en la sala",
+    "still_u": 0.6,
+    "segundo": "noob"
+  },
+  {
+    "start_s": 25.2,
+    "end_s": 26.4,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "asustado",
+    "accion": "agacharse",
+    "cam_type": "medium",
+    "description": "Noob intenta esconderse otra vez",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 26.4,
+    "end_s": 27.6,
+    "set": "sala",
+    "personaje": "mama",
+    "cara": "enfado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Mamá pide una explicación",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 27.6,
+    "end_s": 28.8,
+    "set": "sala",
+    "personaje": "mama",
+    "cara": "enfado",
+    "accion": "senalar",
+    "cam_type": "medium",
+    "description": "Señala hacia la cocina",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 28.8,
+    "end_s": 30.0,
+    "set": "sala",
+    "personaje": "hacker",
+    "cara": "asustado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Hacker deja de sonreír",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 30.0,
+    "end_s": 31.2,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "asustado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Nadie responde",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 31.2,
+    "end_s": 32.4,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "asustado",
+    "accion": "tumbarse",
+    "cam_type": "close",
+    "description": "Pro sigue inmóvil en el estante",
+    "still_u": 0.6,
+    "mueble": "libreria",
+    "camara": [
+      3,
+      -1,
+      5.5
+    ],
+    "mira": [
+      6,
+      5,
+      5.2
+    ]
+  },
+  {
+    "start_s": 32.4,
+    "end_s": 33.6,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "estornudo",
+    "accion": "tumbarse",
+    "cam_type": "close",
+    "description": "Se escapa un estornudo",
+    "still_u": 0.6,
+    "mueble": "libreria",
+    "camara": [
+      3,
+      -1,
+      5.5
+    ],
+    "mira": [
+      6,
+      5,
+      5.2
+    ]
+  },
+  {
+    "start_s": 33.6,
+    "end_s": 34.8,
+    "set": "sala",
+    "personaje": "mama",
+    "cara": "sonrisa",
+    "accion": "senalar",
+    "cam_type": "medium",
+    "description": "Mamá localiza al pro",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 34.8,
+    "end_s": 36.0,
+    "set": "sala",
+    "personaje": "mama",
+    "cara": "grito",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "TE ENCONTRÉ",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 36.0,
+    "end_s": 37.2,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "asustado",
+    "accion": "saltar",
+    "cam_type": "wide",
+    "description": "Pro cae sobre la alfombra",
+    "still_u": 0.6,
+    "segundo": "mama"
+  },
+  {
+    "start_s": 37.2,
+    "end_s": 38.4,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "llanto",
+    "accion": "agacharse",
+    "cam_type": "medium",
+    "description": "Aterriza agachado",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 38.4,
+    "end_s": 39.6,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "sorpresa",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Noob ve caer al pro",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 39.6,
+    "end_s": 40.8,
+    "set": "sala",
+    "personaje": "pro",
+    "cara": "enfado",
+    "accion": "senalar",
+    "cam_type": "medium",
+    "description": "Pro acusa al hacker",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 40.8,
+    "end_s": 42.0,
+    "set": "sala",
+    "personaje": "hacker",
+    "cara": "asustado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Hacker niega la culpa",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 42.0,
+    "end_s": 43.2,
+    "set": "sala",
+    "personaje": "mama",
+    "cara": "presumido",
+    "accion": "sostener",
+    "cam_type": "medium",
+    "description": "Mamá levanta el router",
+    "still_u": 0.6,
+    "objeto": "router"
+  },
+  {
+    "start_s": 43.2,
+    "end_s": 44.4,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "asustado",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Noob comprende el castigo",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 44.4,
+    "end_s": 45.6,
+    "set": "sala",
+    "personaje": "mama",
+    "cara": "sonrisa",
+    "accion": "sostener",
+    "cam_type": "close",
+    "description": "Ahora voy a esconder yo internet",
+    "still_u": 0.6,
+    "objeto": "router"
+  },
+  {
+    "start_s": 45.6,
+    "end_s": 46.8,
+    "set": "sala",
+    "personaje": "hacker",
+    "cara": "grito",
+    "accion": "neutra",
+    "cam_type": "close",
+    "description": "Hacker protesta",
+    "still_u": 0.6
+  },
+  {
+    "start_s": 46.8,
+    "end_s": 48.0,
+    "set": "sala",
+    "personaje": "noob",
+    "cara": "asustado",
+    "accion": "correr",
+    "cam_type": "wide",
+    "description": "Salen corriendo a limpiar",
+    "still_u": 0.6,
+    "segundo": "mama"
+  }
+]

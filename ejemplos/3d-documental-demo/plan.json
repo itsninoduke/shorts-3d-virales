@@ -1,0 +1,101 @@
+[
+  {
+    "id": 1,
+    "start_s": 0,
+    "end_s": 6,
+    "tipo": "escena",
+    "capitulo": "Capítulo 1",
+    "description": "escena: multitud",
+    "nota": "Datos sintéticos · no representan países reales",
+    "escena": "multitud",
+    "titulo": "Población · ejemplo sintético",
+    "multitud": {
+      "total": 1000,
+      "rojo": 58.9,
+      "azul": 20
+    }
+  },
+  {
+    "id": 2,
+    "start_s": 6,
+    "end_s": 12,
+    "tipo": "grafico",
+    "capitulo": "Capítulo 1",
+    "description": "grafico: area_apilada",
+    "nota": "Datos sintéticos · no representan países reales",
+    "grafico": "area_apilada",
+    "titulo": "Población por región"
+  },
+  {
+    "id": 3,
+    "start_s": 12,
+    "end_s": 18,
+    "tipo": "grafico",
+    "capitulo": "Capítulo 1",
+    "description": "grafico: burbujas_log",
+    "nota": "Datos sintéticos · no representan países reales",
+    "grafico": "burbujas_log",
+    "titulo": "Países a lo largo del tiempo"
+  },
+  {
+    "id": 4,
+    "start_s": 18,
+    "end_s": 24,
+    "tipo": "grafico",
+    "capitulo": "Capítulo 1",
+    "description": "grafico: barras_paises",
+    "nota": "Datos sintéticos · no representan países reales",
+    "grafico": "barras_paises",
+    "titulo": "Países ordenados",
+    "parametros": {
+      "cutoff": 50
+    }
+  },
+  {
+    "id": 5,
+    "start_s": 24,
+    "end_s": 30,
+    "tipo": "grafico",
+    "capitulo": "Capítulo 1",
+    "description": "grafico: ranking",
+    "nota": "Datos sintéticos · no representan países reales",
+    "grafico": "ranking",
+    "titulo": "Una lista en movimiento"
+  },
+  {
+    "id": 6,
+    "start_s": 30,
+    "end_s": 36,
+    "tipo": "grafico",
+    "capitulo": "Capítulo 1",
+    "description": "grafico: puntos_100",
+    "nota": "Datos sintéticos · no representan países reales",
+    "grafico": "puntos_100",
+    "titulo": "De cada cien personas",
+    "parametros": {
+      "percentage": 58.9
+    }
+  },
+  {
+    "id": 7,
+    "start_s": 36,
+    "end_s": 42,
+    "tipo": "grafico",
+    "capitulo": "Capítulo 2",
+    "description": "grafico: mapa_burbujas",
+    "nota": "Datos sintéticos · no representan países reales",
+    "grafico": "mapa_burbujas",
+    "titulo": "Población en el mapa"
+  },
+  {
+    "id": 8,
+    "start_s": 42,
+    "end_s": 48,
+    "tipo": "escena",
+    "capitulo": "Capítulo 2",
+    "description": "escena: ciclo_vida",
+    "nota": "Datos sintéticos · no representan países reales",
+    "escena": "ciclo_vida",
+    "titulo": "Etapas de una vida · ilustración"
+  }
+]

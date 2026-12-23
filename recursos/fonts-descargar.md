@@ -8,7 +8,7 @@ Verificado: soporte completo de acentos ES (á é í ó ú ñ ü ¿ ¡).
 ```bash
 mkdir -p fonts && cd fonts
 
-# Anton — títulos gruesos, miniaturas (equiv. al Impact de Mr Omi)
+# Anton — títulos gruesos, miniaturas y subtítulos
 curl -L -o Anton.zip "https://fonts.google.com/download?family=Anton"
 unzip -o Anton.zip -d . && rm Anton.zip
 
@@ -51,4 +51,5 @@ unzip -o Rubik.zip -d . && rm Rubik.zip
 ## Licencia
 
 Todas bajo SIL Open Font License 1.1 — se pueden redistribuir, modificar y usar
-en proyectos comerciales. El archivo OFL.txt viene dentro de cada zip.
+en proyectos comerciales, siempre que el texto de la licencia (OFL.txt, dentro de cada zip de
+Google Fonts) acompañe a las fuentes. Hoy `fonts/` trae solo los .ttf: ver `LICENCIAS.md`.

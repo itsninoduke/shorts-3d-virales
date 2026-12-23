@@ -1,0 +1,263 @@
+{
+  "formato": "micro-historia-3d",
+  "titulo_pie": "Mamá le hizo dos coletas. Ella las vetó las dos. 😂",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "resolucion_video": "720p",
+  "musica_emocion": "humor",
+  "escena_prueba": {
+    "generacion": "G2"
+  },
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "tipo": "general",
+      "camara": "dolly",
+      "angulo": "normal",
+      "angulo_lugar": "dormitorio_a1",
+      "encuadre": "empuje lento hasta la cama",
+      "accion": "Mamá ata una coleta y Luna tira del lazo hasta soltarlo.",
+      "duracion": 3.5,
+      "emocion": "humor",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G1",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 6,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "tipo": "primer_plano",
+      "camara": "fija",
+      "angulo": "picado",
+      "angulo_lugar": "dormitorio_a1",
+      "encuadre": "cara de Luna desde arriba",
+      "accion": "Luna esconde el lazo suelto detrás de la espalda y sonríe.",
+      "duracion": 2.5,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G1",
+      "recorte_inicio": 3.5,
+      "duracion_generacion": 6,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "bano",
+      "tipo": "medio",
+      "camara": "travelling",
+      "angulo": "normal",
+      "angulo_lugar": "bano_a1",
+      "encuadre": "seguimiento lateral frente al espejo",
+      "accion": "Mamá peina a Luna ante el espejo mientras ella sacude la cabeza.",
+      "duracion": 3.0,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G2",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 8,
+      "continuidad": false
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "luna"
+      ],
+      "lugar": "bano",
+      "tipo": "inserto",
+      "camara": "fija",
+      "angulo": "normal",
+      "angulo_lugar": "bano_a2",
+      "encuadre": "la coleta sobre el lavabo",
+      "accion": "Luna deja caer la segunda coleta sobre el lavabo.",
+      "duracion": 2.0,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G2",
+      "recorte_inicio": 3.0,
+      "duracion_generacion": 8,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "bano",
+      "tipo": "contraplano",
+      "camara": "dolly",
+      "angulo": "contrapicado",
+      "angulo_lugar": "bano_a3",
+      "encuadre": "desde el taburete hacia la madre",
+      "accion": "Mamá levanta dos lazos y Luna cruza los brazos y niega con la cabeza.",
+      "duracion": 3.0,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G2",
+      "recorte_inicio": 5.0,
+      "duracion_generacion": 8,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "mama"
+      ],
+      "lugar": "cocina",
+      "tipo": "general",
+      "camara": "orbita",
+      "angulo": "normal",
+      "angulo_lugar": "cocina_a1",
+      "encuadre": "órbita lenta alrededor de la mesa",
+      "accion": "Mamá deja los lazos sobre la mesa de la cocina y baja los hombros.",
+      "duracion": 3.5,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G3",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 6,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "luna"
+      ],
+      "lugar": "cocina",
+      "tipo": "inserto",
+      "camara": "fija",
+      "angulo": "cenital",
+      "angulo_lugar": "cocina_a2",
+      "encuadre": "cenital sobre el plato de galletas",
+      "accion": "Luna recoge los dos lazos del mantel junto al plato de galletas.",
+      "duracion": 2.0,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G3",
+      "recorte_inicio": 3.5,
+      "duracion_generacion": 6,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "jardin",
+      "tipo": "general",
+      "camara": "paneo",
+      "angulo": "normal",
+      "angulo_lugar": "jardin_a1",
+      "encuadre": "paneo desde la puerta hacia el manzano",
+      "accion": "Luna camina por el jardín con los lazos hacia su madre.",
+      "duracion": 3.5,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G4",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 7,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 9,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "jardin",
+      "tipo": "primer_plano",
+      "camara": "dolly",
+      "angulo": "contrapicado",
+      "angulo_lugar": "jardin_a2",
+      "encuadre": "empuje a las dos caras bajo el manzano",
+      "accion": "Luna coloca los dos lazos en el pelo de mamá y aplaude.",
+      "duracion": 3.0,
+      "emocion": "humor",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G4",
+      "recorte_inicio": 3.5,
+      "duracion_generacion": 7,
+      "continuidad": false,
+      "props": [
+        "lazos"
+      ]
+    },
+    {
+      "plano": 10,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "tipo": "medio",
+      "camara": "mano",
+      "angulo": "normal",
+      "angulo_lugar": "dormitorio_a2",
+      "encuadre": "cámara en mano suave, abrazo final",
+      "accion": "Mamá gira hacia el espejo y abraza a Luna con sus coletas torcidas.",
+      "duracion": 3.0,
+      "emocion": "humor",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G5",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 4,
+      "continuidad": false
+    }
+  ]
+}

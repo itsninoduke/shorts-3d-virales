@@ -1,0 +1,58 @@
+[
+  {
+    "start_s": 0.0,
+    "end_s": 1.5,
+    "cam_type": "dolly",
+    "description": "Nico puso un cartel.",
+    "props": []
+  },
+  {
+    "start_s": 1.5,
+    "end_s": 3.0,
+    "cam_type": "cara",
+    "description": "Nadie miró la carretera.",
+    "props": []
+  },
+  {
+    "start_s": 3.0,
+    "end_s": 4.5,
+    "cam_type": "seguimiento",
+    "description": "Lola frenó demasiado tarde.",
+    "props": []
+  },
+  {
+    "start_s": 4.5,
+    "end_s": 6.0,
+    "cam_type": "orbita",
+    "description": "Bruno vino a investigar.",
+    "props": []
+  },
+  {
+    "start_s": 6.0,
+    "end_s": 7.5,
+    "cam_type": "cenital",
+    "description": "La grúa cobró primero.",
+    "props": []
+  },
+  {
+    "start_s": 7.5,
+    "end_s": 9.0,
+    "cam_type": "dolly",
+    "description": "El taller siguió creciendo.",
+    "props": []
+  },
+  {
+    "start_s": 9.0,
+    "end_s": 10.5,
+    "cam_type": "dolly",
+    "description": "Vera descubrió el negocio.",
+    "props": []
+  },
+  {
+    "start_s": 10.5,
+    "end_s": 12.0,
+    "cam_type": "pov",
+    "description": "Ahora todos miran delante.",
+    "props": []
+  }
+]

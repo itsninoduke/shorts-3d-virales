@@ -1,0 +1,139 @@
+{
+  "id": "micro-historia-3d",
+  "schema_version": 1,
+  "extends": "low-poly",
+  "fps": 30,
+  "engine": "IA_VIDEO",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "upscale": 1,
+  "adapter": "pipeline.ia_video.cli:dispatch",
+  "styles": {},
+  "lint": {
+    "mode": "micro-historia",
+    "validator": "ia_video.guion"
+  },
+  "plan": {
+    "validator": "ia_video.common",
+    "count": {
+      "min": 8,
+      "max": 16
+    },
+    "shot_duration": {
+      "min": 1.3,
+      "max": 5.0
+    },
+    "duration_s": {
+      "min": 25,
+      "max": 60
+    }
+  },
+  "qa": {
+    "duration_s": {
+      "min": 25,
+      "max": 60,
+      "target": 30
+    },
+    "lufs": {
+      "tol": 1.0
+    }
+  },
+  "subs": {
+    "profile": "historia",
+    "renderer": "ia_video.montar",
+    "font": "Lato",
+    "size": 62,
+    "outline": 4,
+    "shadow": 3,
+    "bold": -1
+  },
+  "steps": [
+    "new",
+    "guion",
+    "lint",
+    "prompts",
+    "estimar",
+    "storyboard",
+    "prueba",
+    "aprobar",
+    "lote",
+    "montar",
+    "qa",
+    "final"
+  ],
+  "gates": {
+    "render": [],
+    "final": [],
+    "qa": [
+      {
+        "id": "qa_historia",
+        "script": "ia_video/qa_historia.py",
+        "args": [
+          "{video}",
+          "--reporte",
+          "{short}/.gates/qa_historia.json"
+        ]
+      },
+      {
+        "id": "qa_lipsync",
+        "script": "ia_video/qa_lipsync.py",
+        "args": [
+          "{short}",
+          "--reporte",
+          "{short}/.gates/qa_lipsync.json"
+        ]
+      }
+    ]
+  },
+  "variety": {
+    "nota": "Umbrales de variedad para video IA. Calibrados con los calcos medidos (PLAN-MAESTRO 5.3). No los aflojes: la regla existe por el micro-drama del 16-dic.",
+    "biblia": {
+      "lugares_min": 4,
+      "angulos_min": 2,
+      "angulos_max": 3
+    },
+    "formato": {
+      "defecto": {
+        "lugares_min": 4,
+        "lugar_max_pct": 40,
+        "tipo_max_pct": 50,
+        "tipos_min": 3,
+        "fija_max_pct": 70
+      },
+      "micro-historia-3d": {
+        "lugares_min": 4,
+        "lugar_max_pct": 40,
+        "tipo_max_pct": 50,
+        "tipos_min": 3,
+        "fija_max_pct": 70
+      },
+      "micro-drama-cine": {
+        "lugares_min": 4,
+        "lugar_max_pct": 40,
+        "tipo_max_pct": 50,
+        "tipos_min": 3,
+        "fija_max_pct": 70
+      }
+    },
+    "imagenes": {
+      "dhash_gemelo": 10,
+      "gemelos_max_pct": 15
+    },
+    "lint": {
+      "plano_min_s": 1.3,
+      "plano_max_s": 5,
+      "total_min_s": 25,
+      "total_max_s": 60,
+      "hablantes_max": 3
+    },
+    "prueba": {
+      "planos": 3
+    }
+  },
+  "audio": {
+    "target_lufs": -14,
+    "tp_max_db": -1.0
+  }
+}

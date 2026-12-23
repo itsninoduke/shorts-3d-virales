@@ -1,0 +1,57 @@
+{
+  "version": "1.1",
+  "total_tracks": 4,
+  "license": "Propias (generadas con ffmpeg). Ver recursos/LICENCIAS.md",
+  "tracks": [
+    {
+      "file": "curioso/pad_cmajor_30s.wav",
+      "mood": "curious",
+      "dur_s": 30,
+      "license": "propia",
+      "use": "ciencia, exploración, pregunta"
+    },
+    {
+      "file": "epico/fifths_30s.wav",
+      "mood": "epic",
+      "dur_s": 30,
+      "license": "propia",
+      "use": "héroe, revelación, escala"
+    },
+    {
+      "file": "neutro/ambient_soft_30s.wav",
+      "mood": "neutral",
+      "dur_s": 30,
+      "license": "propia",
+      "use": "documental, narración, datos"
+    },
+    {
+      "file": "tenso/drone_low_30s.wav",
+      "mood": "tense",
+      "dur_s": 30,
+      "license": "propia",
+      "use": "peligro, aviso, suspenso"
+    }
+  ],
+  "selection_guide": {
+    "default": "curioso",
+    "medical_science": [
+      "curioso",
+      "tenso"
+    ],
+    "action_sports": [
+      "epico"
+    ],
+    "documentary_data": [
+      "neutro",
+      "curioso"
+    ],
+    "emotional_story": [
+      "tenso",
+      "epico"
+    ],
+    "nature_earth": [
+      "neutro",
+      "epico"
+    ]
+  }
+}

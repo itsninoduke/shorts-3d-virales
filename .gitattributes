@@ -1,0 +1,15 @@
+# El zip del módulo se arma con `git archive HEAD`: esto deja fuera referencias y evidencia interna.
+_calco_ref/ export-ignore
+_psx_validation/ export-ignore
+_psx_f2_validation/ export-ignore
+_thumb_validation/ export-ignore
+_3danim_validation/ export-ignore
+_cartoon_validation/ export-ignore
+.doc-validation/ export-ignore
+.roblox-validation/ export-ignore
+.cartoon-check/ export-ignore
+wt/ export-ignore
+PSX_REPORT.md export-ignore
+*_REPORT.md export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore

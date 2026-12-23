@@ -1,21 +1,69 @@
-# Python
-__pycache__/
-*.pyc
+# Privado del alumno: nunca se comparte ni va en el zip
+pipeline/config.local.json
 .env
+__pycache__/
+_psx_validation/
+_psx_f2_validation/
+recursos/psx/personajes/
+recursos/psx/makehuman/
+recursos/psx/texturas/
+recursos/psx/kenney/
+recursos/psx/descargas.json
+recursos/motions/*.fbx
+recursos/motions/*.FBX
 
-# Blender
-*.blend1
+# Evidencia local de tests, no distribuir referencias ni renders de prueba
+.roblox-validation/
+_psx_validation/
+.roblox-test-*/
+ejemplos/roblox-demo/assets/
+ejemplos/roblox-demo/frames/
+ejemplos/roblox-demo/stills/
+ejemplos/roblox-demo/shots.json
+ejemplos/roblox-demo/mix.wav
+ejemplos/roblox-demo/subs.srt
+ejemplos/roblox-demo/*_final.mp4
+.cartoon-check/
+_cartoon_validation/
+_psx_validation/
+recursos/cartoon-cc0/
+ejemplos/cartoon-demo/frames*/
+ejemplos/cartoon-demo/stills/
+ejemplos/cartoon-demo/*.mp4
+ejemplos/cartoon-demo/*.wav
+ejemplos/cartoon-demo/subs.srt
+.doc-validation/
 
-# Output
-shorts-3d/
-*.mp4
-*.wav
-*.mp3
+_thumb_validation/
+recursos/assets-3d/thumb/
+_3danim_validation/
+recursos/assets-3d/3d-animado/
+shorts/
+*_nube.tar
+_ia_video_validation/
+_psx_validation/
+recursos/musica-cc0/ia-video/*.wav
+ejemplos/calco-fijacion/voz.wav
+qa_similitud.json
 
-# OS
-.DS_Store
-Thumbs.db
+_w24_cache/
+recursos/assets-3d/cache/makehuman/
+pruebas-nube/W20-v1/pk
+pruebas-nube/W20-v1/*.tar
+pruebas-nube/W20-v1/air_out*
+recursos/psx/_retratos
+ejemplos/calco-vasos/hombre.glb
+ejemplos/calco-fijacion/autos-ia/
+recursos/cartoon-cc0/
+recursos/cartoon-cc0/autos-ia/
+*.glb
 
-# IDE
-.vscode/
-.idea/
+# Figuras humanas generadas (GLB propios del alumno)
+ejemplos/miniatura-calco/glb/*.glb
+*.glb.local
+pruebas_w23/entrega_v2/*.mp4
+pruebas_w23/voz_v2/*.mp3
+pruebas_w23/voz_v2/*.wav
+
+# Humanos GLB del alumno (se generan con la receta de formatos/3d-documental.md; no van en git)
+recursos/humanos-w23/*.glb

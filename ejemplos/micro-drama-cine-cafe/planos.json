@@ -1,0 +1,143 @@
+{
+  "formato": "micro-drama-cine",
+  "titulo_pie": "Él contó las monedas dos veces. Ella ya había entendido.",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "musica_emocion": "ternura",
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Leo coloca unas monedas sobre la barra y cuenta con el dedo.",
+      "camara": "La cámara se acerca en plano medio",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Ana desliza una taza hacia él y espera.",
+      "camara": "La cámara permanece fija en primer plano",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Leo guarda una moneda y aparta la taza sin beber.",
+      "camara": "La cámara sigue las manos lateralmente",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "leo",
+          "texto": "\"Hoy no me alcanza.\"",
+          "inicio": 0.5,
+          "fin": 3.5
+        }
+      ]
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Ana mira sus manos vacías y recoge la taza.",
+      "camara": "La cámara se acerca lentamente",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Leo baja la mirada y camina hacia la puerta.",
+      "camara": "La cámara baja al nivel de las manos",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Ana golpea suavemente la barra y levanta una pequeña bolsa.",
+      "camara": "La cámara acompaña el gesto en plano medio",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Ana abre la bolsa y coloca dentro un pan y la moneda que falta.",
+      "camara": "La cámara se abre y revela el objeto",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "ana",
+          "texto": "\"Ayer tú pagaste el mío.\"",
+          "inicio": 0.5,
+          "fin": 3.5
+        }
+      ]
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "cafe",
+      "accion": "Leo toma la bolsa y deja una flor de papel junto a la taza.",
+      "camara": "La cámara se aleja en plano conjunto",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": []
+    }
+  ]
+}

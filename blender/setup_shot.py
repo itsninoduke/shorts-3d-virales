@@ -22,6 +22,7 @@ import bpy
 import math
 import sys
 import os
+import tempfile
 
 def get_args():
     argv = sys.argv
@@ -112,7 +113,8 @@ def main():
     cam_type = args.get("cam_type", "medium")
     start_frame = args.get("start_frame", 1)
     end_frame = args.get("end_frame", 90)
-    output = args.get("output", "/tmp/frames/")
+    # Sin --output: carpeta temporal del sistema (vale en Mac, Linux y Windows).
+    output = args.get("output") or os.path.join(tempfile.gettempdir(), "frames")
 
     scene = bpy.context.scene
     scene.frame_start = start_frame

@@ -1,0 +1,87 @@
+[
+  {
+    "shot": 2,
+    "text": "SANGRE",
+    "style": "rotulo",
+    "como": "kit.rotulo(): texto plano de cara a cámara sobre placa oscura",
+    "font": "Anton",
+    "tam_m": 0.17,
+    "color": "#3CFF7A",
+    "fondo": "#06301A",
+    "anim": "fijo; la palomita verde aparece al lado"
+  },
+  {
+    "shot": 3,
+    "text": "NERVIO",
+    "style": "rotulo",
+    "como": "kit.rotulo() con flecha al punto aplastado del nervio",
+    "font": "Anton",
+    "tam_m": 0.2,
+    "color": "#FFD23F",
+    "fondo": "#1B1F3B",
+    "anim": "fijo"
+  },
+  {
+    "shot": 3,
+    "text": "TU PESO",
+    "style": "etiqueta",
+    "como": "kit.texto() sobre la cara del bloque que cae",
+    "font": "Anton",
+    "tam_m": 0.19,
+    "color": "#FFFFFF",
+    "anim": "baja con el bloque"
+  },
+  {
+    "shot": 4,
+    "text": "CEREBRO",
+    "style": "rotulo",
+    "como": "kit.rotulo() junto al cerebro de perfil, lejos del borde",
+    "font": "Anton",
+    "tam_m": 0.17,
+    "color": "#FFFFFF",
+    "fondo": "#1B1F3B",
+    "anim": "fijo; el cerebro pasa de rosa a gris"
+  },
+  {
+    "shot": 4,
+    "text": "O2",
+    "style": "dato",
+    "como": "kit.texto() dentro de una burbuja azul de 0.25 m, tachado en rojo",
+    "font": "Anton",
+    "tam_m": 0.24,
+    "color": "#FFFFFF",
+    "anim": "aparece y se tacha"
+  },
+  {
+    "shot": 4,
+    "text": "X",
+    "style": "marca",
+    "como": "kit.texto() rojo con brillo sobre el camino cortado al cerebro",
+    "font": "Anton",
+    "tam_m": 0.4,
+    "color": "#FF3B3B",
+    "anim": "aparece cuando las señales chocan con el peso"
+  },
+  {
+    "shot": 9,
+    "text": "1 / 2 / 3 / 4 + SEMANAS",
+    "style": "calendario",
+    "como": "kit.texto() negro sobre el calendario blanco, de frente a cámara",
+    "font": "Anton",
+    "tam_m": 0.36,
+    "color": "#1A1A1A",
+    "anim": "el número sube de 1 a 4 y cada hoja arrancada sale volando arriba a la izquierda"
+  },
+  {
+    "shot": "todos",
+    "text": "subtítulos (subs.ass)",
+    "style": "subtitulos",
+    "como": "subs_es.py desde words.json; los quema assemble.py",
+    "font": "Anton",
+    "size_px": 88,
+    "color": "#FFFFFF",
+    "borde": "negro",
+    "posicion": "franja del 66 al 82 % de la altura (MarginV 430)",
+    "anim": "1-4 palabras por bloque, máx. 24 caracteres"
+  }
+]

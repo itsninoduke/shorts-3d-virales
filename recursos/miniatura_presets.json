@@ -1,0 +1,9 @@
+{
+  "documental": {
+    "descripcion": "Miniatura para 3d-documental: sala fría oscura, foco cenital, etiquetas blancas sobrias.",
+    "background": {"type": "radial", "center": "#6C7C8C", "edge": "#10151B", "lift": false},
+    "luz": {"tipo": "estudio", "principal": [-3, -4, 9], "energia": 1200, "contorno": 700},
+    "font": "recursos/fonts/Archivo-Black-400.ttf",
+    "etiqueta": {"background": "#F2F2F2", "color": "#111111"}
+  }
+}

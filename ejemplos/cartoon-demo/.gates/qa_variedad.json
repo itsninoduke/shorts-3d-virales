@@ -1,0 +1,12 @@
+{
+  "gate": "qa_variedad",
+  "formato": "cartoon",
+  "passed": false,
+  "errors": [
+    "Planos sin `lugar` o `tipo` válido: [1, 2, 3, 4, 5, 6, 7, 8]. Rellena lugar, tipo y camara en el plan"
+  ],
+  "measures": {
+    "planos": 8,
+    "imagenes": 0
+  }
+}

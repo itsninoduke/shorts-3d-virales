@@ -1,0 +1,103 @@
+{
+  "version": "1.0.0",
+  "size": 128,
+  "characters": [
+    "hero",
+    "doctor",
+    "scientist",
+    "worker",
+    "kid"
+  ],
+  "expressions": {
+    "neutral": {
+      "files": {
+        "hero": "hero/neutral.png",
+        "doctor": "doctor/neutral.png",
+        "scientist": "scientist/neutral.png",
+        "worker": "worker/neutral.png",
+        "kid": "kid/neutral.png"
+      },
+      "use_case": "Default state, narration, transitions"
+    },
+    "angry": {
+      "files": {
+        "hero": "hero/angry.png",
+        "doctor": "doctor/angry.png",
+        "scientist": "scientist/angry.png",
+        "worker": "worker/angry.png",
+        "kid": "kid/angry.png"
+      },
+      "use_case": "Conflict, frustration, negative reactions"
+    },
+    "confused": {
+      "files": {
+        "hero": "hero/confused.png",
+        "doctor": "doctor/confused.png",
+        "scientist": "scientist/confused.png",
+        "worker": "worker/confused.png",
+        "kid": "kid/confused.png"
+      },
+      "use_case": "Questions, uncertainty, learning moments"
+    },
+    "crying": {
+      "files": {
+        "hero": "hero/crying.png",
+        "doctor": "doctor/crying.png",
+        "scientist": "scientist/crying.png",
+        "worker": "worker/crying.png",
+        "kid": "kid/crying.png"
+      },
+      "use_case": "Sadness, loss, emotional impact"
+    },
+    "laugh": {
+      "files": {
+        "hero": "hero/laugh.png",
+        "doctor": "doctor/laugh.png",
+        "scientist": "scientist/laugh.png",
+        "worker": "worker/laugh.png",
+        "kid": "kid/laugh.png"
+      },
+      "use_case": "Humor, joy, positive outcomes"
+    },
+    "shocked": {
+      "files": {
+        "hero": "hero/shocked.png",
+        "doctor": "doctor/shocked.png",
+        "scientist": "scientist/shocked.png",
+        "worker": "worker/shocked.png",
+        "kid": "kid/shocked.png"
+      },
+      "use_case": "Surprises, revelations, dramatic moments"
+    },
+    "smile": {
+      "files": {
+        "hero": "hero/smile.png",
+        "doctor": "doctor/smile.png",
+        "scientist": "scientist/smile.png",
+        "worker": "worker/smile.png",
+        "kid": "kid/smile.png"
+      },
+      "use_case": "Approval, success, friendly interactions"
+    },
+    "scared": {
+      "files": {
+        "hero": "hero/scared.png",
+        "doctor": "doctor/scared.png",
+        "scientist": "scientist/scared.png",
+        "worker": "worker/scared.png",
+        "kid": "kid/scared.png"
+      },
+      "use_case": "Fear, danger, tension"
+    },
+    "sly": {
+      "files": {
+        "hero": "hero/sly.png",
+        "doctor": "doctor/sly.png",
+        "scientist": "scientist/sly.png",
+        "worker": "worker/sly.png",
+        "kid": "kid/sly.png"
+      },
+      "use_case": "Scheming, knowing, clever moments"
+    }
+  }
+}

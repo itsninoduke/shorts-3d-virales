@@ -1,0 +1,50 @@
+[
+  {
+    "start_word": 0,
+    "end_word": 6,
+    "description": "Así funciona esta prueba de piel animada.",
+    "cam_type": "close"
+  },
+  {
+    "start_word": 7,
+    "end_word": 13,
+    "description": "El hilo recorre una curva entre bordes.",
+    "cam_type": "close"
+  },
+  {
+    "start_word": 14,
+    "end_word": 20,
+    "description": "Estas ramas ilustran una red de vasos.",
+    "cam_type": "close"
+  },
+  {
+    "start_word": 21,
+    "end_word": 27,
+    "description": "Los colores distinguen dos recorridos del flujo.",
+    "cam_type": "close"
+  },
+  {
+    "start_word": 28,
+    "end_word": 34,
+    "description": "Esta boca sigue las palabras del ejemplo.",
+    "cam_type": "close"
+  },
+  {
+    "start_word": 35,
+    "end_word": 41,
+    "description": "Ahora observas la Tierra desde otra escala.",
+    "cam_type": "wide"
+  },
+  {
+    "start_word": 42,
+    "end_word": 48,
+    "description": "El estadio ofrece una referencia de tamaño.",
+    "cam_type": "wide"
+  },
+  {
+    "start_word": 49,
+    "end_word": 55,
+    "description": "La cámara conecta las escalas sin cortes.",
+    "cam_type": "wide"
+  }
+]

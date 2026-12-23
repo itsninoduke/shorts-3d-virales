@@ -1,0 +1,144 @@
+{
+  "id": "3d-documental",
+  "schema_version": 1,
+  "extends": "low-poly",
+  "fps": 30,
+  "engine": "EEVEE",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "upscale": 1,
+  "blend": "scene_3d_doc_base.blend",
+  "kit": "kit_doc",
+  "lint": {
+    "mode": "documental",
+    "duration_s": {
+      "min": 180,
+      "max": 480
+    },
+    "wps": {
+      "min": 1.4,
+      "max": 3.4,
+      "target": 2.5
+    }
+  },
+  "plan": {
+    "validator": "plan_doc",
+    "duration_s": {
+      "min": 180,
+      "max": 480
+    },
+    "demo_duration_s": {
+      "min": 24,
+      "max": 64
+    },
+    "median_s": {
+      "min": 3,
+      "max": 8
+    }
+  },
+  "qa": {
+    "duration_s": {
+      "min": 180,
+      "max": 480,
+      "target": 300
+    },
+    "resolution": [
+      [
+        1920,
+        1080
+      ],
+      [
+        2560,
+        1440
+      ]
+    ],
+    "resolution_from_meta": true
+  },
+  "subs": {
+    "profile": "documental-srt",
+    "renderer": "finish_doc",
+    "max_words": 10,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "font": null
+  },
+  "gates": {
+    "qa": [
+      {
+        "id": "qa_doc",
+        "script": "qa_doc.py",
+        "args": [
+          "{video}",
+          "--plan",
+          "{short}/shots.json",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_variedad",
+        "script": "qa_variedad.py",
+        "args": [
+          "{short}",
+          "--formato",
+          "{formato}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_rondas",
+        "script": "qa_rondas.py",
+        "args": [
+          "{short}",
+          "--etapa",
+          "review",
+          "--json"
+        ]
+      }
+    ]
+  },
+  "styles": {},
+  "variety": {
+    "chart_types_min": 6,
+    "chapters_min": 2,
+    "lugares_por_min": 6,
+    "lugares_min": 6,
+    "lugar_max_pct": 40,
+    "fija_max_pct": 50,
+    "inserto_sin_camara": true
+  },
+  "audio": {
+    "target_lufs": -15,
+    "tp_max_db": -1.0,
+    "musica_db": -18.3
+  },
+  "perfiles": {
+    "muestra": {
+      "lint": {
+        "duration_s": {
+          "min": 120,
+          "max": 180
+        }
+      },
+      "plan": {
+        "duration_s": {
+          "min": 120,
+          "max": 180
+        }
+      },
+      "qa": {
+        "duration_s": {
+          "min": 120,
+          "max": 180,
+          "target": 165
+        }
+      }
+    }
+  },
+  "qa_doc": {
+    "graficos_reales": true
+  }
+}

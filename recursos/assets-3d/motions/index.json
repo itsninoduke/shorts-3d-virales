@@ -1,0 +1,212 @@
+{
+  "action_idle_to_standing_idle": {
+    "file": "fbx/Action Idle To Standing Idle.fbx",
+    "name": "Action Idle To Standing Idle",
+    "size": 1841616,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "angry_gesture": {
+    "file": "fbx/Angry Gesture.fbx",
+    "name": "Angry Gesture",
+    "size": 1985264,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "carrying": {
+    "file": "fbx/Carrying.fbx",
+    "name": "Carrying",
+    "size": 2484432,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "clapping": {
+    "file": "fbx/Clapping.fbx",
+    "name": "Clapping",
+    "size": 1827760,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "falling_down": {
+    "file": "fbx/Falling Down.fbx",
+    "name": "Falling Down",
+    "size": 1969824,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "getting_up": {
+    "file": "fbx/Getting Up.fbx",
+    "name": "Getting Up",
+    "size": 2472256,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "head_nod_yes": {
+    "file": "fbx/Head Nod Yes.fbx",
+    "name": "Head Nod Yes",
+    "size": 2030624,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "hip_hop_dancing": {
+    "file": "fbx/Hip Hop Dancing.fbx",
+    "name": "Hip Hop Dancing",
+    "size": 2194016,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "idle_crouching": {
+    "file": "fbx/Idle Crouching.fbx",
+    "name": "Idle Crouching",
+    "size": 1901344,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "jumping": {
+    "file": "fbx/Jumping.fbx",
+    "name": "Jumping",
+    "size": 1930720,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "left_turn": {
+    "file": "fbx/Left Turn.fbx",
+    "name": "Left Turn",
+    "size": 1839600,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "looking_around": {
+    "file": "fbx/Looking Around.fbx",
+    "name": "Looking Around",
+    "size": 2148432,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "picking_up": {
+    "file": "fbx/Picking Up.fbx",
+    "name": "Picking Up",
+    "size": 2509712,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "pointing_gesture": {
+    "file": "fbx/Pointing Gesture.fbx",
+    "name": "Pointing Gesture",
+    "size": 1958800,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "pull_heavy_object": {
+    "file": "fbx/Pull Heavy Object.fbx",
+    "name": "Pull Heavy Object",
+    "size": 1848640,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "pushing": {
+    "file": "fbx/Pushing.fbx",
+    "name": "Pushing",
+    "size": 2142768,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "right_turn": {
+    "file": "fbx/Right Turn.fbx",
+    "name": "Right Turn",
+    "size": 1840656,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "running": {
+    "file": "fbx/Running.fbx",
+    "name": "Running",
+    "size": 1807600,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "sad_idle": {
+    "file": "fbx/Sad Idle.fbx",
+    "name": "Sad Idle",
+    "size": 2001888,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "shaking_head_no": {
+    "file": "fbx/Shaking Head No.fbx",
+    "name": "Shaking Head No",
+    "size": 1939904,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "sitting": {
+    "file": "fbx/Sitting.fbx",
+    "name": "Sitting",
+    "size": 2132640,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "standing_up": {
+    "file": "fbx/Standing Up.fbx",
+    "name": "Standing Up",
+    "size": 2705872,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "surprised": {
+    "file": "fbx/Surprised.fbx",
+    "name": "Surprised",
+    "size": 2189376,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "talking": {
+    "file": "fbx/Talking.fbx",
+    "name": "Talking",
+    "size": 2050480,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "thinking": {
+    "file": "fbx/Thinking.fbx",
+    "name": "Thinking",
+    "size": 2108800,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "throw": {
+    "file": "fbx/Throw.fbx",
+    "name": "Throw",
+    "size": 1985264,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "victory": {
+    "file": "fbx/Victory.fbx",
+    "name": "Victory",
+    "size": 2456960,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "walking_backwards": {
+    "file": "fbx/Walking Backwards.fbx",
+    "name": "Walking Backwards",
+    "size": 1893024,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "walking_left_turn": {
+    "file": "fbx/Walking Left Turn.fbx",
+    "name": "Walking Left Turn",
+    "size": 1869264,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  },
+  "waving": {
+    "file": "fbx/Waving.fbx",
+    "name": "Waving",
+    "size": 1778400,
+    "source": "mixamo",
+    "license": "Adobe Mixamo TOS (free, non-redistributable as raw FBX)"
+  }
+}

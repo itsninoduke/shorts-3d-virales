@@ -1,0 +1,22 @@
+{
+  "slug": "tunel-ciudad",
+  "formato": "informacional-corte",
+  "titulo": "",
+  "descripcion": "",
+  "tags": [
+    "shorts",
+    "curiosidades"
+  ],
+  "hashtags": "#shorts #curiosidades",
+  "cta": "El sistema completo está en el link de mi canal",
+  "link": "https://tu-sitio.com",
+  "keyword_manychat": "PALABRA",
+  "mood_musica": "curioso",
+  "created": "2026-12-21T06:58:16.798754+00:00",
+  "estilo": "corte",
+  "calidad": "1080",
+  "etapa": "stills",
+  "$schema": "canal-faceless/pipeline/formatos/meta.schema.json",
+  "schema_version": 1,
+  "aprobado": {}
+}

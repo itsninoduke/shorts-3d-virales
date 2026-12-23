@@ -1,0 +1,44 @@
+[
+  {
+    "start_word": 0,
+    "end_word": 3,
+    "cam_type": "wide",
+    "description": "Una figura observa dinero",
+    "still_u": 0.5
+  },
+  {
+    "start_word": 4,
+    "end_word": 7,
+    "cam_type": "wide",
+    "description": "Otra figura señala aquí",
+    "still_u": 0.5
+  },
+  {
+    "start_word": 8,
+    "end_word": 11,
+    "cam_type": "wide",
+    "description": "El testigo cruza brazos",
+    "still_u": 0.5
+  },
+  {
+    "start_word": 12,
+    "end_word": 15,
+    "cam_type": "wide",
+    "description": "Tres figuras rodean objetos",
+    "still_u": 0.5
+  },
+  {
+    "start_word": 16,
+    "end_word": 19,
+    "cam_type": "wide",
+    "description": "Dos columnas comparan escenas",
+    "still_u": 0.5
+  },
+  {
+    "start_word": 20,
+    "end_word": 23,
+    "cam_type": "wide",
+    "description": "Tres columnas completan prueba",
+    "still_u": 0.5
+  }
+]

@@ -3,20 +3,10 @@
 Datos extraídos del análisis de 50 shorts de curiosidad/ciencia en 3D,
 los más virales del formato. Nuestras bandas de producción salen de aquí.
 
-## Top 10 (por vistas)
+## Vistas
 
-| # | Título | Vistas |
-|---|---|---|
-| 1 | How Stitches Work 😯 | 255M |
-| 2 | Why Veins Look Blue 🤔 | 180M+ |
-| 3 | How Splinters Get Out 😱 | 150M+ |
-| 4 | What Happens Inside a Cyst 😬 | 130M+ |
-| 5 | How the McFlurry Spoon Works 🍦 | 120M+ |
-| 6 | Why Q-Tips Say Not to Put in Ears 👂 | 110M+ |
-| 7 | How Gas Pumps Know When to Stop ⛽ | 100M+ |
-| 8 | How Armor vs Bullets Really Works 🛡️ | 95M+ |
-| 9 | What Happens if You Swallow Gum 🤔 | 90M+ |
-| 10 | How 3D Glasses Work 🎬 | 85M+ |
+Los 50 shorts medidos tienen entre 86 y 255 millones de vistas cada uno; 23 de los 50 pasan de
+100 millones. Los temas que dominan están en «Nichos que funcionan», más abajo.
 
 ## Métricas agregadas (medianas)
 

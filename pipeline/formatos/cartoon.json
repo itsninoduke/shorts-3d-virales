@@ -1,0 +1,195 @@
+{
+  "id": "cartoon",
+  "schema_version": 1,
+  "extends": "low-poly",
+  "engine": "CYCLES",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "resolution_2k": [
+    1440,
+    2560
+  ],
+  "upscale": 1,
+  "blend": "kit_toon.py",
+  "kit": "kit_toon",
+  "lint": {
+    "mode": "cartoon",
+    "words": {
+      "min": 95,
+      "max": 190
+    },
+    "wps": {
+      "target": 3.2,
+      "max": 3.2
+    },
+    "duration_s": {
+      "min": 30,
+      "max": 70
+    }
+  },
+  "plan": {
+    "count": {
+      "min": 20,
+      "max": 45
+    },
+    "shot_duration": {
+      "min": 0.3,
+      "max": 5.0
+    },
+    "median_s": {
+      "min": 1.2,
+      "max": 3.0
+    },
+    "duration_s": {
+      "min": 30,
+      "max": 70
+    },
+    "align_words": false,
+    "golpes_encuadre_s_min": 0.5,
+    "camara_en_movimiento_pct_min": 70
+  },
+  "qa": {
+    "duration_s": {
+      "min": 30,
+      "max": 70,
+      "target": 58
+    },
+    "resolution": [
+      [
+        1080,
+        1920
+      ],
+      [
+        1440,
+        2560
+      ]
+    ]
+  },
+  "subs": {
+    "profile": "cartoon",
+    "renderer": "finish_cartoon",
+    "font": "Archivo Black",
+    "font_file": "Archivo-Black-400.ttf",
+    "size_px_1080": 73,
+    "letter_spacing_px_1080": 2.5,
+    "outline_px_1080": 7,
+    "shadow_px_1080": [
+      2,
+      3
+    ],
+    "anchor_y": 0.7166666666666667,
+    "max_words": 2,
+    "max_letters": 15,
+    "size_fraction": 0.03802083333333333,
+    "outline_pct": 0.0958904109589041,
+    "karaoke": false
+  },
+  "styles": {},
+  "gates": {
+    "qa": [
+      {
+        "id": "qa",
+        "script": "qa_short.py",
+        "args": [
+          "{video}",
+          "--json",
+          "--formato",
+          "{formato}"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--subs",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_cartoon",
+        "script": "qa_cartoon.py",
+        "args": [
+          "{video}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_variedad",
+        "script": "qa_variedad.py",
+        "args": [
+          "{short}",
+          "--formato",
+          "{formato}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_cuadros",
+        "script": "qa_cuadros.py",
+        "args": [
+          "{video}",
+          "--json"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--srt",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_rondas",
+        "script": "qa_rondas.py",
+        "args": [
+          "{short}",
+          "--etapa",
+          "review",
+          "--json"
+        ]
+      }
+    ]
+  },
+  "samples": 48,
+  "variety": {
+    "lugares_min": 2,
+    "lugar_max_pct": 50,
+    "fija_max_pct": 30
+  },
+  "fps": 30,
+  "render": {
+    "motor": "cycles",
+    "tiers": [
+      "best",
+      "balanced",
+      "fast",
+      "draft",
+      "stills"
+    ],
+    "obturador": 0.22,
+    "gpu_min_gb": 8
+  },
+  "ritmo": {
+    "barra": "pipeline/toon/ritmo.py",
+    "imagenes_min": [
+      26,
+      38
+    ],
+    "encuadre_max_s": 4.0
+  },
+  "audio": {
+    "target_lufs": -15,
+    "tp_max_db": -1.0,
+    "musica_db": -18,
+    "voz_lufs": -16,
+    "voz_toma_unica": true,
+    "ducking": false
+  }
+}

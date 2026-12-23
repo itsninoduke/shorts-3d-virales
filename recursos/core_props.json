@@ -1,0 +1,59 @@
+{
+  "version": "1.0",
+  "note": "Common props for scene building. mesh_type: primitive (Blender built-in), kenney (GLB from assets-3d/kenney/), or custom (build in script).",
+  "props": {
+    "furniture": [
+      {"name": "desk",        "mesh_type": "primitive", "build": "cube scaled 2x1x0.8, wood material"},
+      {"name": "chair",       "mesh_type": "primitive", "build": "cube 0.5x0.5x0.5 seat + 4 cylinder legs + back panel"},
+      {"name": "table_round", "mesh_type": "primitive", "build": "cylinder r=0.6 h=0.05 top + cylinder r=0.05 h=0.75 leg"},
+      {"name": "bed",         "mesh_type": "primitive", "build": "cube 2x1x0.3 mattress + cube 2x1x0.15 frame + headboard"},
+      {"name": "shelf",       "mesh_type": "primitive", "build": "3 cube shelves 1.5x0.3x0.02 + 2 side panels"},
+      {"name": "sofa",        "mesh_type": "primitive", "build": "cube 1.8x0.8x0.4 seat + back + armrests"}
+    ],
+    "tech": [
+      {"name": "computer",    "mesh_type": "primitive", "build": "cube 0.4x0.3x0.02 screen + cube 0.3x0.2x0.01 base, emission screen"},
+      {"name": "laptop",      "mesh_type": "primitive", "build": "cube 0.35x0.25x0.01 base + hinged cube 0.35x0.25x0.005 screen"},
+      {"name": "phone",       "mesh_type": "primitive", "build": "cube 0.07x0.15x0.008 rounded corners, emission screen"},
+      {"name": "tablet",      "mesh_type": "primitive", "build": "cube 0.18x0.25x0.007, emission screen"},
+      {"name": "server_rack", "mesh_type": "primitive", "build": "cube 0.6x0.6x2.0 + LED dots emission green"},
+      {"name": "microscope",  "mesh_type": "primitive", "build": "cylinder base + tube + eyepiece, metallic"}
+    ],
+    "medical": [
+      {"name": "syringe",     "mesh_type": "primitive", "build": "cylinder 0.01x0.15 barrel + plunger + needle cone"},
+      {"name": "pill",        "mesh_type": "primitive", "build": "uv_sphere 0.02 scaled 1x1x1.5, glossy red/white"},
+      {"name": "stethoscope", "mesh_type": "primitive", "build": "torus tube + 2 cylinders earpieces + disc"},
+      {"name": "dna_helix",   "mesh_type": "custom",    "build": "2 spiral curves + sphere rungs, emission glow"},
+      {"name": "heart_organ", "mesh_type": "primitive", "build": "ico_sphere deformed, subsurface red material"},
+      {"name": "brain",       "mesh_type": "primitive", "build": "ico_sphere with displacement texture, pink subsurface"}
+    ],
+    "nature": [
+      {"name": "tree",        "mesh_type": "kenney",    "build": "assets-3d/kenney/nature-kit/ tree_*.glb"},
+      {"name": "bush",        "mesh_type": "kenney",    "build": "assets-3d/kenney/nature-kit/ plant_bush*.glb"},
+      {"name": "rock",        "mesh_type": "primitive", "build": "ico_sphere with random displacement, grey rough"},
+      {"name": "water",       "mesh_type": "primitive", "build": "plane with glass BSDF, animated noise normal"},
+      {"name": "cloud",       "mesh_type": "primitive", "build": "3-4 overlapping uv_spheres, volume scatter white"}
+    ],
+    "urban": [
+      {"name": "building",    "mesh_type": "kenney",    "build": "assets-3d/kenney/city-kit-suburban/ building-type-*.glb"},
+      {"name": "car",         "mesh_type": "primitive", "build": "cube body + 4 cylinder wheels, low-poly style"},
+      {"name": "streetlight", "mesh_type": "primitive", "build": "cylinder pole + sphere bulb emission"},
+      {"name": "bench",       "mesh_type": "primitive", "build": "3 planks + 2 side supports, wood material"},
+      {"name": "trash_can",   "mesh_type": "primitive", "build": "cylinder open top, grey metallic"}
+    ],
+    "office": [
+      {"name": "whiteboard",  "mesh_type": "primitive", "build": "cube 2x1.5x0.03, white emission + frame"},
+      {"name": "book",        "mesh_type": "primitive", "build": "cube 0.15x0.22x0.03, colored diffuse"},
+      {"name": "book_stack",  "mesh_type": "primitive", "build": "5 cubes stacked, different colors"},
+      {"name": "pen",         "mesh_type": "primitive", "build": "cylinder 0.005x0.15, dark metallic"},
+      {"name": "coffee_mug",  "mesh_type": "primitive", "build": "cylinder r=0.04 h=0.1 + torus handle"},
+      {"name": "plant_pot",   "mesh_type": "primitive", "build": "cylinder pot + sphere/cone foliage, green diffuse"}
+    ],
+    "science": [
+      {"name": "beaker",      "mesh_type": "primitive", "build": "cylinder glass BSDF, liquid plane inside"},
+      {"name": "test_tube",   "mesh_type": "primitive", "build": "thin cylinder glass + colored liquid"},
+      {"name": "atom_model",  "mesh_type": "custom",    "build": "sphere nucleus + torus orbits + small sphere electrons, emission"},
+      {"name": "telescope",   "mesh_type": "primitive", "build": "cylinder tube + tripod legs"},
+      {"name": "satellite",   "mesh_type": "primitive", "build": "cube body + 2 plane solar panels, metallic + emission"}
+    ]
+  }
+}

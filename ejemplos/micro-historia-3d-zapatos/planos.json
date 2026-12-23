@@ -1,0 +1,129 @@
+{
+  "formato": "micro-historia-3d",
+  "titulo_pie": "Sus zapatos no cabían en la caja. El regalo era otro. 🎁",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "musica_emocion": "humor",
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Luna empuja los zapatos de mamá dentro de una caja diminuta.",
+      "camara": "La cámara se acerca en plano medio",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá recoge un zapato que cae de la cama y mira a Luna.",
+      "camara": "La cámara permanece fija en primer plano",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Luna tira suavemente del zapato y señala la caja.",
+      "camara": "La cámara sigue las manos lateralmente",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá intenta doblar la tapa mientras Luna aprieta ambos lados.",
+      "camara": "La cámara se acerca lentamente",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Luna aparta la caja y baja la cabeza.",
+      "camara": "La cámara baja al nivel de las manos",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá deja los zapatos en el suelo y se arrodilla.",
+      "camara": "La cámara acompaña el gesto en plano medio",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Luna saca de la caja dos flores pequeñas y las coloca en los zapatos.",
+      "camara": "La cámara se abre y revela el objeto",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "dormitorio",
+      "accion": "Mamá camina con flores en los pies y Luna salta detrás de ella.",
+      "camara": "La cámara se aleja en plano conjunto",
+      "duracion": 4,
+      "emocion": "humor",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": []
+    }
+  ]
+}

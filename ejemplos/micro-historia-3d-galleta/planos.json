@@ -1,0 +1,129 @@
+{
+  "formato": "micro-historia-3d",
+  "titulo_pie": "La última galleta desapareció. La culpable dejó dos pistas. 🍪",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "musica_emocion": "ternura",
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Luna agarra la última galleta mientras mamá se gira hacia el fregadero.",
+      "camara": "La cámara se acerca en plano medio",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Mamá mira el plato vacío y levanta una ceja.",
+      "camara": "La cámara permanece fija en primer plano",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Luna esconde las manos detrás de la espalda y aprieta los labios.",
+      "camara": "La cámara sigue las manos lateralmente",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Mamá extiende la mano abierta y Luna retrocede un paso.",
+      "camara": "La cámara se acerca lentamente",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Luna baja la mirada y guarda las migas en su bolsillo.",
+      "camara": "La cámara baja al nivel de las manos",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Mamá se agacha y ofrece de nuevo la palma.",
+      "camara": "La cámara acompaña el gesto en plano medio",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Luna coloca media galleta en la mano de mamá y saca la otra mitad.",
+      "camara": "La cámara se abre y revela el objeto",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": []
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "mama",
+        "luna"
+      ],
+      "lugar": "cocina",
+      "accion": "Mamá toca la mitad de Luna con su galleta y ambas muerden a la vez.",
+      "camara": "La cámara se aleja en plano conjunto",
+      "duracion": 4,
+      "emocion": "ternura",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": []
+    }
+  ]
+}

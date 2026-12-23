@@ -1,0 +1,227 @@
+{
+  "version": "1.2",
+  "total_clips": 35,
+  "nota": "Solo lo que viene en el zip. Origen y licencia de cada familia en recursos/LICENCIAS.md.",
+  "categories": {
+    "transiciones": [
+      {
+        "file": "transiciones/whoosh_01.wav",
+        "tag": "whoosh",
+        "dur_s": 0.23,
+        "licencia": "propio"
+      },
+      {
+        "file": "transiciones/whoosh_02.wav",
+        "tag": "whoosh",
+        "dur_s": 0.24,
+        "licencia": "propio"
+      },
+      {
+        "file": "transiciones/slide_01.wav",
+        "tag": "slide",
+        "dur_s": 0.6,
+        "licencia": "propio"
+      },
+      {
+        "file": "../sfx-ccby/transiciones/swoosh_01.mp3",
+        "tag": "swoosh_impact",
+        "dur_s": 1.01,
+        "licencia": "CC BY 4.0, crédito en CREDITOS.txt"
+      },
+      {
+        "file": "transiciones/whoosh_03.wav",
+        "tag": "whoosh",
+        "dur_s": 0.35,
+        "licencia": "propio"
+      },
+      {
+        "file": "transiciones/swipe_01.wav",
+        "tag": "swipe",
+        "dur_s": 0.22,
+        "licencia": "propio"
+      },
+      {
+        "file": "transiciones/riser_01.wav",
+        "tag": "riser",
+        "dur_s": 2.5,
+        "licencia": "propio"
+      },
+      {
+        "file": "transiciones/drop_01.wav",
+        "tag": "drop",
+        "dur_s": 0.8,
+        "licencia": "propio"
+      }
+    ],
+    "ui": [
+      {
+        "file": "ui/click_01.wav",
+        "tag": "click",
+        "dur_s": 0.08,
+        "licencia": "propio"
+      },
+      {
+        "file": "ui/pop_01.wav",
+        "tag": "pop",
+        "dur_s": 0.1,
+        "licencia": "propio"
+      },
+      {
+        "file": "ui/notification_01.wav",
+        "tag": "notification",
+        "dur_s": 0.15,
+        "licencia": "propio"
+      },
+      {
+        "file": "../sfx-ccby/ui/notification_01.mp3",
+        "tag": "level_up",
+        "dur_s": 1.1,
+        "licencia": "CC BY 4.0, crédito en CREDITOS.txt"
+      },
+      {
+        "file": "../sfx-ccby/ui/success_01.mp3",
+        "tag": "success",
+        "dur_s": 3.56,
+        "licencia": "CC BY 4.0, crédito en CREDITOS.txt"
+      },
+      {
+        "file": "ui/boing_01.wav",
+        "tag": "boing",
+        "dur_s": 0.6,
+        "licencia": "propio"
+      },
+      {
+        "file": "ui/error_01.wav",
+        "tag": "error",
+        "dur_s": 0.45,
+        "licencia": "propio"
+      },
+      {
+        "file": "ui/coin_01.wav",
+        "tag": "coin",
+        "dur_s": 0.5,
+        "licencia": "propio"
+      },
+      {
+        "file": "ui/typing_01.wav",
+        "tag": "typing",
+        "dur_s": 0.9,
+        "licencia": "propio"
+      },
+      {
+        "file": "ui/shutter_01.wav",
+        "tag": "shutter",
+        "dur_s": 0.14,
+        "licencia": "propio"
+      }
+    ],
+    "musical": [
+      {
+        "file": "musical/stinger_01.wav",
+        "tag": "stinger",
+        "dur_s": 1.5,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/impact_01.wav",
+        "tag": "impact",
+        "dur_s": 2.0,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/zap_01.wav",
+        "tag": "zap",
+        "dur_s": 0.7,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/sparkle_01.wav",
+        "tag": "sparkle",
+        "dur_s": 1.69,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/laser_01.wav",
+        "tag": "laser",
+        "dur_s": 0.3,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/glitch_01.wav",
+        "tag": "glitch",
+        "dur_s": 0.4,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/alarm_01.wav",
+        "tag": "alarm",
+        "dur_s": 1.2,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/static_01.wav",
+        "tag": "static",
+        "dur_s": 1.0,
+        "licencia": "propio"
+      },
+      {
+        "file": "musical/bell_01.wav",
+        "tag": "bell",
+        "dur_s": 1.5,
+        "licencia": "propio"
+      }
+    ],
+    "medico": [
+      {
+        "file": "medico/heartbeat_01.wav",
+        "tag": "heartbeat",
+        "dur_s": 8.0,
+        "licencia": "propio"
+      },
+      {
+        "file": "medico/synapse_01.wav",
+        "tag": "synapse",
+        "dur_s": 0.94,
+        "licencia": "propio"
+      }
+    ],
+    "foley": [
+      {
+        "file": "foley/tick_01.wav",
+        "tag": "tick",
+        "dur_s": 5.0,
+        "licencia": "propio"
+      },
+      {
+        "file": "foley/bonk_01.wav",
+        "tag": "bonk",
+        "dur_s": 0.25,
+        "licencia": "propio"
+      },
+      {
+        "file": "foley/footstep_01.wav",
+        "tag": "footstep",
+        "dur_s": 0.15,
+        "licencia": "propio"
+      },
+      {
+        "file": "foley/door_creak_01.wav",
+        "tag": "creak",
+        "dur_s": 1.1,
+        "licencia": "propio"
+      },
+      {
+        "file": "foley/sneeze_01.wav",
+        "tag": "sneeze",
+        "dur_s": 0.5,
+        "licencia": "propio"
+      },
+      {
+        "file": "foley/click_wood_01.wav",
+        "tag": "knock",
+        "dur_s": 0.12,
+        "licencia": "propio"
+      }
+    ]
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "id": "3d-animado",
+  "schema_version": 1,
+  "extends": "low-poly",
+  "engine": "CYCLES",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "resolution_2k": [
+    1440,
+    2560
+  ],
+  "samples": 128,
+  "upscale": 1,
+  "kit": "kit_3danim",
+  "lint": {
+    "mode": "3d-animado",
+    "words": {
+      "min": 70,
+      "max": 192
+    },
+    "sentences": {
+      "min": 10,
+      "max": 40
+    },
+    "duration_s": {
+      "min": 30,
+      "max": 60
+    },
+    "line_duration_s": {
+      "min": 1.5,
+      "max": 7.5
+    }
+  },
+  "plan": {
+    "count": {
+      "min": 10,
+      "max": 40
+    },
+    "shot_duration": {
+      "min": 1.5,
+      "max": 7.5
+    }
+  },
+  "qa": {
+    "duration_s": {
+      "min": 30,
+      "max": 60,
+      "target": 45
+    },
+    "resolution": [
+      [
+        1080,
+        1920
+      ],
+      [
+        1440,
+        2560
+      ]
+    ],
+    "shot_max_camara_s": 7.5
+  },
+  "styles": {},
+  "gates": {
+    "qa": [
+      {
+        "id": "qa",
+        "script": "qa_short.py",
+        "args": [
+          "{video}",
+          "--json",
+          "--formato",
+          "{formato}"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--subs",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_3danim",
+        "script": "qa_3danim.py",
+        "args": [
+          "{video}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_camara",
+        "script": "qa_camara.py",
+        "args": [
+          "{short}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_variedad",
+        "script": "qa_variedad.py",
+        "args": [
+          "{short}",
+          "--formato",
+          "{formato}",
+          "--json"
+        ]
+      },
+      {
+        "id": "qa_cuadros",
+        "script": "qa_cuadros.py",
+        "args": [
+          "{video}",
+          "--json"
+        ],
+        "optional_files": {
+          "subs.srt": [
+            "--srt",
+            "{short}/subs.srt"
+          ],
+          "words.json": [
+            "--words",
+            "{short}/words.json"
+          ]
+        }
+      },
+      {
+        "id": "qa_rondas",
+        "script": "qa_rondas.py",
+        "args": [
+          "{short}",
+          "--etapa",
+          "review",
+          "--json"
+        ]
+      }
+    ]
+  },
+  "variety": {
+    "lugares_min": 4,
+    "tipos_min": 3,
+    "tipo_max_pct": 65,
+    "fija_max_pct": 75,
+    "lugar_max_pct": 40,
+    "por_tramo": true
+  },
+  "subs": {
+    "profile": "3d-animado",
+    "max_words": 4,
+    "anchor_y": 0.8,
+    "outline_pct": 0.1,
+    "karaoke": false
+  },
+  "audio": {
+    "target_lufs": -15,
+    "tp_max_db": -1.5,
+    "musica_db": -10
+  },
+  "finish": {
+    "script": "finish_3danim.py",
+    "fps": 30,
+    "grano": 0.04,
+    "vineta": 0.15,
+    "glow": 0.12
+  }
+}

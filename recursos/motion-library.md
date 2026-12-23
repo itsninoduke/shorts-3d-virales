@@ -1,7 +1,6 @@
 # Librería de motion (animación de personajes)
 
-Reemplaza la librería Kimodo de Mr Omi (que es solo NVIDIA).
-En Mac usamos clips prebuilt de Mixamo, retargeteados a nuestros rigs.
+Generar movimiento nuevo con IA pide GPU NVIDIA. En Mac usamos clips prebuilt de Mixamo.
 
 ## Fuente principal: Mixamo (Adobe)
 
@@ -14,7 +13,17 @@ En Mac usamos clips prebuilt de Mixamo, retargeteados a nuestros rigs.
 - Se pueden usar en proyectos (videos, juegos, películas)
 - NO redistribuir el pack crudo de FBX
 - SÍ se pueden incluir aplicados a TU personaje en TU proyecto
-- Para la skill: incluimos los clips YA retargeteados a nuestro rig, no los FBX originales
+- Para la skill: los FBX de Mixamo NO se comparten; cada alumno los baja con su cuenta Adobe
+  a mano desde mixamo.com (ver «Descarga manual» abajo y `LICENCIAS.md`)
+
+## Descarga manual (la única vía)
+No hay script de descarga: Mixamo no ofrece API pública y automatizarla obligaba a copiar el token de tu sesión de
+Adobe desde las herramientas del navegador, algo que no se debe hacer. Haz esto:
+1. Entra a mixamo.com con tu cuenta de Adobe (gratis).
+2. Busca cada clip de la tabla de abajo por su nombre en inglés y pulsa «Download».
+3. Formato «FBX Binary (.fbx)», «Without Skin» (sin malla), 30 fps, sin comprimir.
+4. Guárdalo en `recursos/assets-3d/motions/fbx/` con el nombre que dice `recursos/assets-3d/motions/INDEX.md`.
+`mixamo_catalog.json` y `index.json` listan los 30 clips mínimos; no se redistribuyen los FBX.
 
 ## Clips mínimos para arrancar (30 clips)
 
@@ -78,4 +87,4 @@ al rig del personaje low-poly. Usa la librería de Blender (bpy).
 - **CMU Mocap** (Carnegie Mellon): 2500 clips, dominio público
   URL: mocap.cs.cmu.edu — formato ASF/AMC, convertir con script
 - **AMASS** (MPI): compilación de varios datasets. Requiere licencia académica.
-- **Kimodo** (texto→motion): solo NVIDIA. Para cuando tengamos GPU cloud.
+- Texto a movimiento con IA: necesita GPU NVIDIA (o en la nube).

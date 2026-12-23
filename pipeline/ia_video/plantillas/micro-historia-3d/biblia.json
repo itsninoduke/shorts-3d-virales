@@ -1,0 +1,119 @@
+{
+  "formato": "micro-historia-3d",
+  "estilo_global": "3D animated feature film style, soft subsurface skin, big expressive eyes, warm cinematic lighting",
+  "estilo_prompt": "High-end 3D animated feature film style, soft subsurface skin, big expressive eyes, warm cinematic lighting; a tiny domestic comedy about a stubborn five-year-old and her patient mother; rounded stylised characters with believable weight, painterly fabric and wood; warm amber interiors against soft green garden light; composition before movement, restrained camera. 60:30:10 — dominant / secondary / accent.",
+  "operador": {
+    "nombre": "Virtual cinematographer for a 3D animated feature, motivated practical light",
+    "lentes": "28, 35, 50 and 85 mm equivalents",
+    "soporte": "virtual dolly, slider and tripod"
+  },
+  "luz_60_30_10": "Dominante ~60 % ámbar miel de la lámpara y la madera; secundario ~30 % verde jardín y azul de ventana; acento ~10 % rosa del pijama y de los lazos.",
+  "negativos": "no text, no logos, no subtitles, no watermark; never photoreal, never anime; no extra people; no morphing between shots",
+  "personajes": {
+    "mama": {
+      "edad": "34 años",
+      "rasgos": "pelo castaño ondulado, ojos marrones, sonrisa cansada y cariñosa",
+      "ropa": "jersey crema de punto, vaqueros claros",
+      "paleta": "crema y marrón",
+      "descripcion_fija": "Mamá, 34 años, pelo castaño ondulado, ojos marrones, jersey crema de punto, vaqueros claros.",
+      "referencia": "referencias/mama.png"
+    },
+    "luna": {
+      "edad": "5 años",
+      "rasgos": "pelo castaño corto, ojos enormes, mejillas redondas",
+      "ropa": "pijama rosa con estrellas",
+      "paleta": "rosa y crema",
+      "descripcion_fija": "Luna, 5 años, pelo castaño corto, ojos enormes, mejillas redondas, pijama rosa con estrellas.",
+      "referencia": "referencias/luna.png"
+    }
+  },
+  "lugares": {
+    "dormitorio": {
+      "rasgos": "cama baja con colcha de retales, ventana lateral, lámpara de mesita",
+      "paleta": "rosa y madera",
+      "luz": "Lámpara de mesita ámbar (60 %), luz azul de la ventana (30 %), acento rosa de la colcha (10 %).",
+      "descripcion_fija": "Dormitorio infantil cálido, cama baja con colcha de retales, ventana lateral y lámpara de mesita, tonos rosa y madera.",
+      "referencia": "referencias/dormitorio.png",
+      "angulos": [
+        {
+          "id": "dormitorio_a1",
+          "desc": "Desde los pies de la cama hacia la cabecera y la ventana (planos 1-2).",
+          "referencia": "referencias/dormitorio_a1.png"
+        },
+        {
+          "id": "dormitorio_a2",
+          "desc": "Desde la puerta, la cama de lado y el espejo pequeño al fondo (plano 10).",
+          "referencia": "referencias/dormitorio_a2.png"
+        }
+      ]
+    },
+    "bano": {
+      "rasgos": "baño de azulejo verde menta, espejo redondo sobre el lavabo, taburete de madera",
+      "paleta": "verde menta y blanco",
+      "luz": "Ventana esmerilada con luz suave de mañana (60 %), aplique cálido sobre el espejo (30 %), acento rosa de las toallitas (10 %).",
+      "descripcion_fija": "Baño antiguo de azulejo verde menta, espejo redondo sobre el lavabo, taburete de madera, toallas blancas.",
+      "referencia": "referencias/bano.png",
+      "angulos": [
+        {
+          "id": "bano_a1",
+          "desc": "Frente al espejo redondo, madre e hija reflejadas (plano 3).",
+          "referencia": "referencias/bano_a1.png"
+        },
+        {
+          "id": "bano_a2",
+          "desc": "Sobre el lavabo, a ras de la loza (plano 4).",
+          "referencia": "referencias/bano_a2.png"
+        },
+        {
+          "id": "bano_a3",
+          "desc": "Desde el taburete, mirando hacia arriba a la madre (plano 5).",
+          "referencia": "referencias/bano_a3.png"
+        }
+      ]
+    },
+    "cocina": {
+      "rasgos": "cocina de madera clara con azulejos blancos, mesa pequeña con mantel de cuadros, plato de galletas",
+      "paleta": "madera clara y rojo",
+      "luz": "Luz de tarde por la ventana sobre el fregadero (60 %), bombilla colgante cálida (30 %), acento rojo del mantel (10 %).",
+      "descripcion_fija": "Cocina de madera clara con azulejos blancos, mesa pequeña con mantel de cuadros y un plato de galletas.",
+      "referencia": "referencias/cocina.png",
+      "angulos": [
+        {
+          "id": "cocina_a1",
+          "desc": "Desde la puerta, la mesa y la ventana al fondo (plano 6).",
+          "referencia": "referencias/cocina_a1.png"
+        },
+        {
+          "id": "cocina_a2",
+          "desc": "Cenital sobre el plato de galletas y la mesa (plano 7).",
+          "referencia": "referencias/cocina_a2.png"
+        }
+      ]
+    },
+    "jardin": {
+      "rasgos": "jardín trasero con césped, columpio de madera, manzano pequeño y valla blanca",
+      "paleta": "verde y blanco",
+      "luz": "Sol bajo de la tarde entrando entre las hojas (60 %), cielo azul pálido (30 %), acento rosa de los lazos (10 %).",
+      "descripcion_fija": "Jardín trasero con césped suave, columpio de madera, manzano pequeño y valla blanca bajo luz de tarde.",
+      "referencia": "referencias/jardin.png",
+      "angulos": [
+        {
+          "id": "jardin_a1",
+          "desc": "Panorámica del jardín desde la puerta de la casa (plano 8).",
+          "referencia": "referencias/jardin_a1.png"
+        },
+        {
+          "id": "jardin_a2",
+          "desc": "Bajo el manzano, mirando hacia arriba (plano 9).",
+          "referencia": "referencias/jardin_a2.png"
+        }
+      ]
+    }
+  },
+  "props": {
+    "lazos": {
+      "desc": "Dos lazos rosas de raso con borde blanco, uno de ellos con una estrellita bordada.",
+      "referencia": "referencias/prop_lazos.png"
+    }
+  }
+}

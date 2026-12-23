@@ -1,0 +1,28 @@
+Créditos de los efectos de sonido con licencia CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/)
+
+Estos tres archivos son vistas previas de Freesound sin modificar. La licencia permite
+compartirlos y usarlos en videos monetizados si se da crédito al autor. Si los usas en un
+video, pon el crédito en la descripción, por ejemplo:
+«Efecto: Level Up 01 de rhodesmas (freesound.org/s/320655), CC BY 4.0».
+
+transiciones/swoosh_01.mp3
+  Título: Shield Bash Impact
+  Autor: Hybrid_V
+  Origen: https://freesound.org/s/319590/
+  Licencia: CC BY 4.0
+
+ui/notification_01.mp3
+  Título: Level Up 01
+  Autor: rhodesmas
+  Origen: https://freesound.org/s/320655/
+  Licencia: CC BY 4.0
+
+ui/success_01.mp3
+  Título: Jingle_Achievement_00
+  Autor: LittleRobotSoundFactory
+  Origen: https://freesound.org/s/270404/
+  Licencia: CC BY 4.0
+
+Todo lo demás de esta carpeta son efectos propios del skill, generados con ffmpeg: se pueden
+usar y compartir sin crédito. El detalle está en ../LICENCIAS.md.

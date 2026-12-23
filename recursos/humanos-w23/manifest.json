@@ -1,0 +1,11 @@
+{
+"pie_hombre": {"glb":"pie_hombre.glb","alto":1.76,"yaw":0,"sentado":false},
+"pie_mujer": {"glb":"pie_mujer.glb","alto":1.66,"yaw":0,"sentado":false},
+"pie_nino": {"glb":"pie_nino.glb","alto":1.25,"yaw":0,"sentado":false},
+"sen_hombre": {"glb":"sen_hombre.glb","alto":1.30,"yaw":0,"sentado":true},
+"sen_mujer": {"glb":"sen_mujer.glb","alto":1.28,"yaw":0,"sentado":true},
+"sen_nina": {"glb":"sen_nina.glb","alto":1.02,"yaw":0,"sentado":true},
+"sen_nino": {"glb":"sen_nino.glb","alto":1.12,"yaw":0,"sentado":true},
+"sen_abuelo": {"glb":"sen_abuelo.glb","alto":1.20,"yaw":0,"sentado":true},
+"sen_abuela": {"glb":"sen_abuela.glb","alto":1.20,"yaw":0,"sentado":true}
+}

@@ -1,0 +1,19 @@
+{
+  "gate": "qa_variedad",
+  "formato": "low-poly",
+  "passed": false,
+  "errors": [
+    "Cámara fija en el 100.0 % de los planos (máximo 75 %)"
+  ],
+  "measures": {
+    "planos": 8,
+    "lugares": 8,
+    "lugar_mas_usado": "sala",
+    "pct_lugar_mas_usado": 12.5,
+    "tipos": 4,
+    "tipo_mas_usado": "medio",
+    "pct_tipo_mas_usado": 37.5,
+    "pct_fija": 100.0,
+    "imagenes": 0
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "formato": "micro-drama-cine",
+  "titulo_pie": "Ella devolvió el anillo. Él llevaba otro futuro en el bolsillo.",
+  "modelo_imagen": "nano-banana",
+  "modelo_video": "seedance",
+  "resolucion_video": "720p",
+  "musica_emocion": "nostalgia",
+  "escena_prueba": {
+    "generacion": "G3"
+  },
+  "planos": [
+    {
+      "plano": 1,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "anden",
+      "tipo": "medio",
+      "camara": "dolly",
+      "angulo": "normal",
+      "angulo_lugar": "anden_a1",
+      "encuadre": "empuje lento a plano medio corto",
+      "accion": "Ana coloca un anillo en la palma de Leo y retira la mano.",
+      "duracion": 3.5,
+      "emocion": "nostalgia",
+      "arco": "gancho",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "ana",
+          "texto": "\"No puedo prometer una boda.\"",
+          "inicio": 0.5,
+          "fin": 3.2
+        }
+      ],
+      "generacion": "G1",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 6,
+      "continuidad": false,
+      "props": [
+        "anillo"
+      ]
+    },
+    {
+      "plano": 2,
+      "personajes": [
+        "leo"
+      ],
+      "lugar": "anden",
+      "tipo": "contraplano",
+      "camara": "fija",
+      "angulo": "normal",
+      "angulo_lugar": "anden_a2",
+      "encuadre": "primer plano de Leo desde el banco",
+      "accion": "Leo cierra el puño sobre el anillo y baja la mirada.",
+      "duracion": 2.5,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G1",
+      "recorte_inicio": 3.5,
+      "duracion_generacion": 6,
+      "continuidad": false,
+      "props": [
+        "anillo"
+      ]
+    },
+    {
+      "plano": 3,
+      "personajes": [
+        "leo"
+      ],
+      "lugar": "cafeteria",
+      "tipo": "general",
+      "camara": "travelling",
+      "angulo": "picado",
+      "angulo_lugar": "cafeteria_a1",
+      "encuadre": "travelling hacia la mesa del fondo",
+      "accion": "Leo deja la taza sobre la mesa y mira la silla vacía de Ana.",
+      "duracion": 3.5,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G2",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 6,
+      "continuidad": false
+    },
+    {
+      "plano": 4,
+      "personajes": [
+        "leo"
+      ],
+      "lugar": "cafeteria",
+      "tipo": "inserto",
+      "camara": "fija",
+      "angulo": "cenital",
+      "angulo_lugar": "cafeteria_a2",
+      "encuadre": "cenital sobre sus manos y la mesa",
+      "accion": "Leo saca una pequeña caja del bolsillo y la aprieta.",
+      "duracion": 2.0,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G2",
+      "recorte_inicio": 3.5,
+      "duracion_generacion": 6,
+      "continuidad": false,
+      "props": [
+        "caja"
+      ]
+    },
+    {
+      "plano": 5,
+      "personajes": [
+        "ana"
+      ],
+      "lugar": "calle",
+      "tipo": "pov",
+      "camara": "mano",
+      "angulo": "normal",
+      "angulo_lugar": "calle_a1",
+      "encuadre": "cámara en mano a su espalda",
+      "accion": "Ana camina bajo la lluvia y se detiene al escuchar pasos detrás.",
+      "duracion": 3.0,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G3",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 9,
+      "continuidad": false
+    },
+    {
+      "plano": 6,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "calle",
+      "tipo": "medio",
+      "camara": "travelling",
+      "angulo": "contrapicado",
+      "angulo_lugar": "calle_a2",
+      "encuadre": "travelling lateral con los dos",
+      "accion": "Leo corre hasta Ana y extiende la mano con la caja.",
+      "duracion": 3.0,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "leo",
+          "texto": "\"Espera, Ana.\"",
+          "inicio": 0.8,
+          "fin": 2.2
+        }
+      ],
+      "generacion": "G3",
+      "recorte_inicio": 3.0,
+      "duracion_generacion": 9,
+      "continuidad": false,
+      "props": [
+        "caja"
+      ]
+    },
+    {
+      "plano": 7,
+      "personajes": [
+        "ana"
+      ],
+      "lugar": "calle",
+      "tipo": "primer_plano",
+      "camara": "dolly",
+      "angulo": "normal",
+      "angulo_lugar": "calle_a1",
+      "encuadre": "empuje lento a su cara",
+      "accion": "Ana baja la mirada y toma la caja con las dos manos.",
+      "duracion": 2.5,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G3",
+      "recorte_inicio": 6.0,
+      "duracion_generacion": 9,
+      "continuidad": false,
+      "props": [
+        "caja"
+      ]
+    },
+    {
+      "plano": 8,
+      "personajes": [
+        "ana"
+      ],
+      "lugar": "casa",
+      "tipo": "general",
+      "camara": "paneo",
+      "angulo": "normal",
+      "angulo_lugar": "casa_a1",
+      "encuadre": "paneo desde la puerta hasta la percha",
+      "accion": "Ana abre la puerta de la casa vacía y deja el bolso en el suelo.",
+      "duracion": 3.5,
+      "emocion": "nostalgia",
+      "arco": "tension",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G4",
+      "recorte_inicio": 0.0,
+      "duracion_generacion": 9,
+      "continuidad": false
+    },
+    {
+      "plano": 9,
+      "personajes": [
+        "ana"
+      ],
+      "lugar": "casa",
+      "tipo": "inserto",
+      "camara": "dolly",
+      "angulo": "picado",
+      "angulo_lugar": "casa_a2",
+      "encuadre": "empuje sobre la mesa de entrada",
+      "accion": "Ana abre la caja y saca una llave de casa junto a una foto de ambos.",
+      "duracion": 2.5,
+      "emocion": "nostalgia",
+      "arco": "giro",
+      "transicion": "corte",
+      "dialogos": [],
+      "generacion": "G4",
+      "recorte_inicio": 3.5,
+      "duracion_generacion": 9,
+      "continuidad": false,
+      "props": [
+        "caja"
+      ]
+    },
+    {
+      "plano": 10,
+      "personajes": [
+        "ana",
+        "leo"
+      ],
+      "lugar": "casa",
+      "tipo": "contraplano",
+      "camara": "mano",
+      "angulo": "normal",
+      "angulo_lugar": "casa_a3",
+      "encuadre": "desde el espejo, abrazo en la puerta",
+      "accion": "Ana abraza a Leo en la puerta sin recuperar el anillo.",
+      "duracion": 3.0,
+      "emocion": "nostalgia",
+      "arco": "remate",
+      "transicion": "corte",
+      "dialogos": [
+        {
+          "personaje": "leo",
+          "texto": "\"Solo quería volver a casa contigo.\"",
+          "inicio": 0.2,
+          "fin": 1.9
+        },
+        {
+          "personaje": "ana",
+          "texto": "\"Yo también.\"",
+          "inicio": 2.0,
+          "fin": 2.9
+        }
+      ],
+      "generacion": "G4",
+      "recorte_inicio": 6.0,
+      "duracion_generacion": 9,
+      "continuidad": false
+    }
+  ]
+}
