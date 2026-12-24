@@ -18,8 +18,12 @@ from PIL import Image, ImageFilter
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ffmpeg_ruta
 import finish_psx
 import registro
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SKILL = Path(__file__).resolve().parent.parent
 PREMIUM = registro.get_format("low-poly", estilo="premium")
@@ -131,6 +135,8 @@ def armar(short, audio, out, frames_dir=None):
             grades.append((b, medir_grade(im)))
     total = max(len(frames), math.ceil(finish_psx.audio_duration(audio) * fps))
     subs = finish_psx.subtitle_groups(words) if words else []
+    if not ffmpeg_ruta.preparar():
+        raise ValueError(ffmpeg_ruta.SIN_SUBTITULOS)
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".premium-", dir=out.parent) as tmp:
         tmp = Path(tmp)
@@ -162,7 +168,7 @@ def armar(short, audio, out, frames_dir=None):
                 proc.wait()
                 raise
         if code:
-            raise ValueError("ffmpeg: " + (tmp / "ffmpeg.log").read_text(errors="replace")[-1500:])
+            raise ValueError("ffmpeg: " + (tmp / "ffmpeg.log").read_text(errors="replace", encoding="utf-8")[-1500:])
         os.replace(tmp / "salida.mp4", out)
     finish_psx.write_srt(subs, short / "subs.srt")
     return total

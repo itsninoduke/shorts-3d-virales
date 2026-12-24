@@ -8,17 +8,25 @@ Regla (con nuestras palabras):
     cierra en cualquier pausa de la voz mayor de 0,22 s.
   * Un plano con habla lleva la cámara casi quieta (< 1 px por cuadro a 480 px de ancho).
 Los rangos talk salen de `words.json` del plano si existe (tiempos por palabra) o, si no, de la envolvente de la voz.
-La boca se mide con landmarks de cara (mediapipe FaceLandmarker); el motor de análisis es opcional: sin él el gate
-FALLA con un mensaje claro en vez de aprobar a ciegas.
+La boca se mide con landmarks de cara (mediapipe FaceLandmarker). Sin mediapipe el gate FALLA con un mensaje claro en vez de
+aprobar a ciegas; el modelo de caras se baja solo la primera vez.
 """
 import argparse
+import hashlib
+import http.client
+import importlib.util
 import json
 import math
 import os
 import subprocess
 import sys
+import urllib.request
 import wave
 from pathlib import Path
+
+MODELO = Path.home() / ".cache/face_landmarker.task"
+MODELO_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+MODELO_SHA256 = "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
 
 MAX_LAG_S = 0.12           # desfase máximo entre los bordes (abrir/cerrar) de la boca y de la voz
 PAUSA_S = 0.22             # la boca debe cerrarse en pausas mayores
@@ -208,11 +216,14 @@ def medir_video(video, t0, dur, modelo, fps=24):
     import numpy as np
     import mediapipe as mp
     from mediapipe.tasks.python import BaseOptions, vision
-    opts = vision.FaceLandmarkerOptions(base_options=BaseOptions(model_asset_path=str(modelo)),
+    opts = vision.FaceLandmarkerOptions(base_options=BaseOptions(model_asset_buffer=Path(modelo).read_bytes()),  # no depende de la ruta
                                         running_mode=vision.RunningMode.IMAGE, num_faces=3,
                                         min_face_detection_confidence=0.3, min_face_presence_confidence=0.3)
     lm = vision.FaceLandmarker.create_from_options(opts)
     cap = cv2.VideoCapture(str(video))
+    if not cap.isOpened():  # sin esto parecería que «no se ve la cara» y se regeneraría el video
+        raise SystemExit(f"FALLA qa_lipsync: OpenCV no pudo abrir {video} (mira que exista; en Windows, que la ruta "
+                         "no lleve acentos ni ñ)")
     src = cap.get(cv2.CAP_PROP_FPS) or fps
     ini, n = int(round(t0 * src)), int(round(dur * src))
     cap.set(cv2.CAP_PROP_POS_FRAMES, ini)
@@ -240,6 +251,8 @@ def medir_video(video, t0, dur, modelo, fps=24):
                 best = (gap, h)
         boca.append(best[0] if best else None)
     cap.release()
+    if not boca:
+        raise SystemExit(f"FALLA qa_lipsync: no pude leer ningún cuadro de {video} desde el segundo {t0}")
     cam = sorted(shifts)[int(len(shifts) * 0.9)] if shifts else 0.0
     return boca, 1.0 / src, cam
 
@@ -275,7 +288,7 @@ def analizar_short(base, modelo, planos_sel=None):
                 e = envolvente_wav(w, 0.02)
                 words = base / "words" / f"plano_{shot['plano']:02d}.json"
                 if words.is_file():
-                    talk = [(x["start"], x["end"]) for x in json.loads(words.read_text())["words"]]
+                    talk = [(x["start"], x["end"]) for x in json.loads(words.read_text(encoding="utf-8"))["words"]]
                     talk = merge_words(talk)
                 else:
                     talk = rangos_talk(e, 0.02, pausa=0.6 if tipo == "risa" else PAUSA_S)
@@ -298,31 +311,65 @@ def merge_words(words, pausa=PAUSA_S):
     return out
 
 
+def falta_motor():
+    """Qué decirle al alumno si no hay con qué medir la boca; None si está todo."""
+    if importlib.util.find_spec("mediapipe") and importlib.util.find_spec("cv2"):
+        return None
+    py = os.environ.get("QA_LIPSYNC_PY")
+    if py and Path(py).is_file() and not subprocess.run([py, "-c", "import mediapipe, cv2"], capture_output=True).returncode:
+        return None
+    return ("falta mediapipe, que mide la boca de los personajes: la fila «mediapipe» de setup/check.py dice cómo instalarlo "
+            "(o apunta QA_LIPSYNC_PY a un Python que lo tenga)")
+
+
+def asegurar_modelo(ruta):
+    """El modelo de caras (3,8 MB, de Google): si falta, lo baja y comprueba su huella antes de guardarlo."""
+    ruta = Path(ruta)
+    if ruta.is_file():
+        return ruta
+    print(f"Bajando el modelo de caras de mediapipe (3,8 MB) a {ruta}", file=sys.stderr)
+    setup = str(Path(__file__).resolve().parents[2] / "setup")
+    if setup not in sys.path:
+        sys.path.append(setup)
+    from descargar_assets import contexto_tls
+    try:
+        with urllib.request.urlopen(MODELO_URL, timeout=120, context=contexto_tls()) as r:
+            datos = r.read()
+        if hashlib.sha256(datos).hexdigest() != MODELO_SHA256:
+            raise ValueError("llegó incompleto o es otro archivo")
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        parcial = ruta.with_name(ruta.name + ".parcial")
+        parcial.write_bytes(datos)
+        parcial.replace(ruta)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        raise SystemExit(f"FALLA qa_lipsync: no pude bajar el modelo de caras ({e}). Bájalo con el navegador de {MODELO_URL} "
+                         f"y guárdalo como {ruta}")
+    return ruta
+
+
 def reejecutar_con_motor():
-    """Si este intérprete no tiene mediapipe, relanza con QA_LIPSYNC_PY."""
+    """Si este intérprete no tiene mediapipe, relanza con QA_LIPSYNC_PY (una sola vez: el otro ya no recibe la variable)."""
     try:
         import mediapipe  # noqa: F401
         import cv2  # noqa: F401
         return
     except ImportError:
-        py = os.environ.get("QA_LIPSYNC_PY")
-        if py and Path(py).is_file() and Path(py).resolve() != Path(sys.executable).resolve():
+        py = os.environ.pop("QA_LIPSYNC_PY", "")
+        if py and Path(py).is_file():       # sin resolver enlaces: el Python de un entorno virtual apunta al mismo de siempre
             raise SystemExit(subprocess.call([py, *sys.argv]))
-        raise SystemExit("FALLA qa_lipsync: falta el motor de análisis (pip install mediapipe opencv-python numpy) "
-                         "o QA_LIPSYNC_PY apuntando a un Python que lo tenga")
+        raise SystemExit(f"FALLA qa_lipsync ({sys.executable}): {falta_motor()}")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("short", type=Path)
-    ap.add_argument("--modelo", default=os.environ.get("QA_LIPSYNC_MODEL", str(Path.home() / ".cache/face_landmarker.task")))
+    ap.add_argument("--modelo", default=os.environ.get("QA_LIPSYNC_MODEL", str(MODELO)))
     ap.add_argument("--planos", type=int, nargs="*")
     ap.add_argument("--reporte", type=Path)
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     reejecutar_con_motor()
-    if not Path(args.modelo).is_file():
-        raise SystemExit(f"FALLA qa_lipsync: falta el modelo de landmarks {args.modelo} (QA_LIPSYNC_MODEL)")
+    asegurar_modelo(args.modelo)
     res, fallos = analizar_short(args.short, args.modelo, set(args.planos) if args.planos else None)
     out = {"passed": not fallos, "fallos": fallos, "planos": res}
     if args.reporte:

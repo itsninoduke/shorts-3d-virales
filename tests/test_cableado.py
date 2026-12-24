@@ -44,8 +44,8 @@ class Cableado(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d) / "x"
             d.mkdir()
-            (d / "meta.json").write_text('{"formato": "cartoon"}')
-            (d / "subs.srt").write_text("x")
+            (d / "meta.json").write_text('{"formato": "cartoon"}', encoding="utf-8")
+            (d / "subs.srt").write_text("x", encoding="utf-8")
             spec = [g for g in registro.get_format("cartoon")["gates"]["qa"] if g["id"] == "qa_cuadros"][0]
             cmd = registro.gate_command(spec, d, d / "v.mp4")
             self.assertIn("qa_cuadros.py", cmd[2])

@@ -35,7 +35,7 @@ def main():
     parte = opcion(a, "--parte")
     os.makedirs(salida, exist_ok=True)
     hoja = {i: {"g0": round(p["ini"] * ro.FPS), "n": round(p["fin"] * ro.FPS) - round(p["ini"] * ro.FPS), "clima": p.get("clima", "dia"), "franja": p.get("franja")} for i, p in ro.PLANOS.items()}
-    tmp = os.path.join(salida, f".planos_{os.getpid()}.json"); json.dump(hoja, open(tmp, "w"), indent=1); os.replace(tmp, os.path.join(salida, "planos.json"))
+    tmp = os.path.join(salida, f".planos_{os.getpid()}.json"); json.dump(hoja, open(tmp, "w", encoding="utf-8"), indent=1); os.replace(tmp, os.path.join(salida, "planos.json"))
     fallos = 0
     for i in ids:
         p = ro.PLANOS[i]; t0 = time.time()

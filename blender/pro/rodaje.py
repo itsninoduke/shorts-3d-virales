@@ -49,7 +49,7 @@ class Toma:
         s.render.motion_blur_shutter = .30
         s.frame_start, s.frame_end = 1, self.n
         self.s, self.coches, self.cada, self.cam, self.cabezas = s, [], [], None, []
-        self.nivel = NIVEL.get(clima, 1.4)
+        self.nivel, self.az, self.rumbo = NIVEL.get(clima, 1.4), 225, 0.0
 
     def c(self, seg):
         return round((seg - self.ini) * FPS) + 1
@@ -57,15 +57,31 @@ class Toma:
     def seg(self, cuadro):
         return self.ini + (cuadro - 1) / FPS
 
+    def claves(self):
+        """Cuadros con clave: dos de margen a cada lado, los mismos para cámara, figuras y coches.
+
+        Si uno acaba antes que otro, su curva se frena en el último cuadro y lo que viajaba junto sale emborronado."""
+        return range(-1, self.n + 3)
+
     # ------------------------------------------------------------------ luz y cámara
     def expone(self, ev):
         """Sube o baja la exposición de este plano, en pasos de diafragma."""
         bpy.context.scene.view_settings.exposure += ev
 
-    def luz(self, az=225, al=40, giro=0, sol=None, cielo=None, otro=None):
-        """`az`: de dónde viene el sol, desde +Y hacia +X. `giro`: azimut hacia el que mira la cámara. `otro`: clima al que se puede pasar."""
-        escena.cielo(self.clima, giro=giro, fuerza=cielo, otro=otro)
+    def luz(self, az=225, al=40, giro=0, sol=None, cielo=None, otro=None, panorama=(150., 66., .012)):
+        """`az`: de dónde viene el sol, desde +Y hacia +X. `giro`: azimut hacia el que mira la cámara. `otro`: clima al que se puede pasar.
+
+        `panorama`: (grados de ancho, grados de alto, altura del horizonte en la imagen). Con lente larga el cuadro solo ve la
+        bruma de abajo y el cielo sale gris: comprímelo (90, 20, .02) para que entren el azul y las nubes.
+        """
+        escena.cielo(self.clima, giro=giro, fuerza=cielo, otro=otro, ancho=panorama[0], alto=panorama[1], base=panorama[2])
         self.sol = escena.sol(self.clima, az, al, sol)
+        self.az = az
+        if self.cam: self._lado()
+
+    def _lado(self):
+        """La sombra de las figuras cae como la del suelo, se llame antes a `luz` o a `camara`. En una órbita manda el rumbo medio: así no salta de lado a mitad de plano."""
+        x = math.sin(math.radians(self.az - self.rumbo)); fg.lado(.56 * math.copysign(max(abs(x), .55), x), self.clima)
 
     def pasa(self, clima, seg=None, dur=.12, sol=None, vuelve=False):
         """El clima cambia a la vista: cielo, sol y brillo de las figuras pasan a `clima` desde `seg` (None = todo el plano).
@@ -82,7 +98,7 @@ class Toma:
         hz = [m.node_tree.nodes["furia"] for m in bpy.data.materials if m.name.startswith("horizonte_")]
         for z in hz: z.inputs[mundo.TINTE].default_value = mundo.HORIZONTE_A[clima]
         o.rotation_mode = "QUATERNION"
-        for f in range(0, self.n + 2):
+        for f in self.claves():
             x = u(self.seg(f)); d.color, d.energy = c0 + (c1 - c0) * x, e0 + (e1 - e0) * x
             o.rotation_quaternion = g0.slerp(g1, x)
             for a, k in ((d, "color"), (d, "energy"), (o, "rotation_quaternion")): a.keyframe_insert(k, frame=f)
@@ -101,12 +117,13 @@ class Toma:
         """
         cl = [(*k, 0.0, "suave")[:6] if len(k) == 4 else (*k, "suave")[:6] for k in claves]
         self.cam = cam = escena.camara((0, 0, 1), (0, 1, 1), cl[0][3])
+        cam["lente_min"] = min(k[3] for k in cl)                # los efectos pegados al cuadro esperan fuera también con la lente más abierta
         d = cam.data
         d.dof.use_dof = apertura is not None
         d.dof.aperture_fstop = apertura or 8
         r = random.Random(self.g0 + 5); fase = [r.uniform(0, 9) for _ in range(6)]
         previa, rumbos = None, np.zeros(2)
-        for f in range(0, self.n + 2):
+        for f in self.claves():
             g = self.seg(f)
             i = max(k for k in range(len(cl)) if k == 0 or cl[k][0] <= g)
             a = cl[i]; b = cl[min(i + 1, len(cl) - 1)]
@@ -122,21 +139,20 @@ class Toma:
                 h = g - gs
                 if 0 <= h < .6:
                     e = fu * math.exp(-h * 8.5)
-                    v = np.array([math.sin(h * 95 + 1), math.sin(h * 83 + 2.2), math.sin(h * 104)]) * e
-                    P = P + v * .7; Q = Q - v * .6; la += math.degrees(e) * .16 * math.sin(h * 71)
+                    # unas diez oscilaciones por segundo: tres cuadros por vaivén. Más rápido, cada cuadro salta al lado contrario y parece un parpadeo
+                    v = np.array([math.sin(h * 62 + 1), math.sin(h * 54 + 2.2), math.sin(h * 68)]) * e
+                    P = P + v * .7; Q = Q - v * .6; la += math.degrees(e) * .16 * math.sin(h * 47)
             if sigue is not None:
                 M = sigue.M(g); P, Q = np.array(M @ Vector(P)), np.array(M @ Vector(Q))
             rumbos += (Q - P)[:2] / dist
             q = (Vector(Q) - Vector(P)).to_track_quat("-Z", "Y").to_matrix() @ Matrix.Rotation(math.radians(la), 3, "Z")
-            e = q.to_euler("XYZ")
-            if previa:
-                e.make_compatible(previa)
-            previa = e
+            # la terna de ángulos más cercana a la del cuadro anterior: la otra equivalente hace que el desenfoque barra media vuelta
+            previa = e = q.to_euler("XYZ", previa) if previa else q.to_euler("XYZ")
             cam.location, cam.rotation_euler, d.lens = P, e, le
             d.dof.focus_distance = float(np.linalg.norm((_v(foco, g) if foco is not None else Q) - P))
             for o, k in ((cam, "location"), (cam, "rotation_euler"), (d, "lens"), (d, "dof.focus_distance")):
                 o.keyframe_insert(k, frame=f)
-        escena.frente(math.degrees(math.atan2(rumbos[0], rumbos[1])))
+        self.rumbo = math.degrees(math.atan2(rumbos[0], rumbos[1])); escena.frente(self.rumbo); self._lado()
         return cam
 
     # ------------------------------------------------------------------ mundo
@@ -177,7 +193,7 @@ class Toma:
         self.caida = (seg + .45 * dur, seg + dur + .12)      # solo aquí se paga el desenfoque de las hojas
         a = math.radians(hacia); eje = Vector((math.cos(a), -math.sin(a), 0)) * -1
         p.rotation_mode = "QUATERNION"
-        for f in range(0, self.n + 2):
+        for f in self.claves():
             x = min(max((self.seg(f) - seg) / dur, 0), 1)
             g = grados * (x ** 2.6)
             h = self.seg(f) - seg - dur
@@ -194,7 +210,7 @@ class Toma:
 
     def anima(self, objeto, f, *canales):
         """Clave por cuadro: `f(seg)` devuelve dict con location, rotation_euler o scale."""
-        for k in range(0, self.n + 2):
+        for k in self.claves():
             for canal, v in f(self.seg(k)).items():
                 setattr(objeto, canal, v)
                 objeto.keyframe_insert(canal, frame=k)
@@ -258,7 +274,7 @@ class Toma:
                 objs[o] = None
                 if o.rotation_mode != "QUATERNION":
                     o.rotation_mode = "QUATERNION"
-        for k in range(0, self.n + 2):
+        for k in self.claves():
             self.s.frame_set(k)
             g = self.seg(k)
             self.mueve(g)
@@ -289,8 +305,8 @@ class Toma:
         if getattr(self, "caida", None):
             self.arbol["copa"].cycles.use_motion_blur = self.caida[0] <= g <= self.caida[1]
         self.mueve(g)
+        fg.tinta_por_camara(self.cam, g)       # antes de dibujar: si va después, el grosor sale con la cámara del cuadro anterior
         fg.actualizar_todas(g)
-        fg.tinta_por_camara(self.cam, g)
 
 
 # ---------------------------------------------------------------------- coches
@@ -305,7 +321,41 @@ class Coche:
         bpy.context.view_layer.update()                      # sin esto las matrices recién traídas son la identidad
         for k in ("faros", "pilotos", "sirena_roja", "sirena_azul", "ambar"):
             veh.encender(self.v, k, 0.0)
+        veh.pegar_gomas(self.v)
+        self.cenefa = self._cenefa(nombre)
+        if self.cenefa: self.v.objetos.append(self.cenefa); self.v.partes["cenefa"] = self.cenefa      # `ocultar` y `esconde` también la quitan
         t.coches.append(self)
+
+    def _cenefa(self, nombre):
+        """Banda negra del borde del parabrisas, como la de un coche de verdad: de cerca, el corte de la chapa se veía en picos.
+
+        Va pegada al cristal por rayos lanzados desde el frente; en las esquinas de arriba es más ancha. No se deforma: si el choque hunde la chapa, desaparece en el golpe."""
+        poli = veh.CONFIG.get(nombre, {}).get("parabrisas")
+        if not poli or "cristales" not in self.v or "carroceria" not in self.v: return None
+        P = np.array(poli, float); centro, medio = P.mean(0), (P[:, 1].min() + P[:, 1].max()) / 2; semi = np.abs(P[:, 0] - centro[0]).max()
+        A, D = [], []
+        for a, b in zip(P, np.roll(P, -1, 0)):
+            d = (b - a) / np.hypot(*(b - a)); m = np.array((-d[1], d[0])); m = m if m @ (centro - (a + b) / 2) > 0 else -m
+            pasos = max(2, int(np.hypot(*(b - a)) / .02))
+            for k in range(pasos):
+                q = a + (b - a) * k / pasos
+                A.append(q); D.append(m * (.004 + .050 * min(abs(q[0] - centro[0]) / semi, 1.) ** 3 if a[1] > medio and b[1] > medio else .030))
+        A, D = np.array(A), np.array(D)
+        for _ in range(10):                                  # la misma curva redondeada que sigue la goma
+            A, D = ((np.roll(M, 1, 0) + 2 * M + np.roll(M, -1, 0)) / 4 for M in (A, D))
+        dg = bpy.context.evaluated_depsgraph_get(); piezas = [self.v[k].evaluated_get(dg) for k in ("cristales", "carroceria")]
+        filas, vs, caras = 4, [], []
+        for q, d in zip(A, D):
+            for j in range(filas):
+                x, z = q + d * j / (filas - 1)
+                toques = [(p, n) for ok, p, n, _i in (o.ray_cast((x, 8., z), (0., -1., 0.)) for o in piezas) if ok]
+                if not toques: return None
+                p, n = max(toques, key=lambda h: h[0].y)
+                vs.append(p + (n if n.y > 0 else -n) * .004)
+        for i in range(len(A)):
+            i2 = (i + 1) % len(A)
+            caras += [(i * filas + j, i * filas + j + 1, i2 * filas + j + 1, i2 * filas + j) for j in range(filas - 1)]
+        return bib.malla("pro_cenefa", vs, caras, mat.pbr("pro_cenefa", "#07080A", rugosidad=.16), self.t.s.collection, self.r, True)
 
     def M(self, s):
         x, y, z, g, cab, ala = self.f(s)
@@ -318,6 +368,7 @@ class Coche:
     def ruta(self, puntos, tiembla=.004):
         """[(seg, x, y[, giro])]: pasa por los puntos con curva suave; sin giro, el morro sigue la trayectoria."""
         T = np.array([p[0] for p in puntos], float); P = np.array([p[1:3] for p in puntos], float)
+        if np.any(np.diff(T) <= 0): raise ValueError("ruta: los segundos de los puntos tienen que ir en aumento, sin repetir")
         D = np.gradient(P, T, axis=0) if len(T) > 2 else np.repeat((P[1:] - P[:-1]) / (T[1] - T[0]), 2, 0)
         giros = [p[3] if len(p) > 3 else None for p in puntos]
 
@@ -327,7 +378,8 @@ class Coche:
             i = int(np.searchsorted(T, s) - 1); h = T[i + 1] - T[i]; u = (s - T[i]) / h
             a, b, c, d = 2 * u ** 3 - 3 * u ** 2 + 1, u ** 3 - 2 * u ** 2 + u, -2 * u ** 3 + 3 * u ** 2, u ** 3 - u ** 2
             q = a * P[i] + b * h * D[i] + c * P[i + 1] + d * h * D[i + 1]
-            e = 1e-3; u2 = min(u + e, 1); a, b, c, d = 2 * u2 ** 3 - 3 * u2 ** 2 + 1, u2 ** 3 - 2 * u2 ** 2 + u2, -2 * u2 ** 3 + 3 * u2 ** 2, u2 ** 3 - u2 ** 2
+            e = 1e-3 if u < .999 else -1e-3; u2 = u + e        # al final del tramo se mide hacia atrás: con u2 = u no hay rumbo y el coche gira a 0°
+            a, b, c, d = 2 * u2 ** 3 - 3 * u2 ** 2 + 1, u2 ** 3 - 2 * u2 ** 2 + u2, -2 * u2 ** 3 + 3 * u2 ** 2, u2 ** 3 - u2 ** 2
             q2 = a * P[i] + b * h * D[i] + c * P[i + 1] + d * h * D[i + 1]
             return q, (q2 - q) / (e * h)
 
@@ -349,6 +401,8 @@ class Coche:
         `empina` > 0 deja el coche parado de morro ese ángulo durante `caida` segundos (choque contra el tocón);
         `alza` lo sube a la vez para que el morro no se hunda en la tierra y `sobre` lo adelanta esos metros, hasta quedar encima. `tarda`: segundos que le toma levantarse.
         """
+        if self.cenefa and hunde:                            # la chapa se arruga y la banda no: se va en el golpe
+            self.t.cada.append(lambda s, o=self.cenefa, ya=self.cenefa.hide_render: setattr(o, "hide_render", ya or s >= seg))
         r = self.r; a = math.radians(giro); d = np.array((-math.sin(a), math.cos(a))); lat = np.array((math.cos(a), math.sin(a)))
         C = np.array(contra, float) - lat * lado
         toque, fondo = C - d * (r["frente"] + radio), C - d * (r["tronco_y"] + (radio - .55) if hunde else r["frente"] + radio)
@@ -392,11 +446,10 @@ class Coche:
         """Una clave por cuadro de cuerpo y ruedas. Llamar después de fijar la trayectoria."""
         o = self.r; o.rotation_mode = "XYZ"; previa, metros, ant = None, 0.0, None
         ds, cs = [], []
-        for k in range(-1, self.t.n + 3):
+        for k in self.t.claves():
             s = self.t.seg(k); m = self.M(s)
-            e = m.to_euler("XYZ")
-            if previa: e.make_compatible(previa)
-            previa = e; o.location, o.rotation_euler = m.translation, e
+            previa = e = m.to_euler("XYZ", previa) if previa else m.to_euler("XYZ")
+            o.location, o.rotation_euler = m.translation, e
             o.keyframe_insert("location", frame=k); o.keyframe_insert("rotation_euler", frame=k)
             q = np.array(self.f(s)[:2]); a = math.radians(self.f(s)[3])
             if ant is not None: metros += float((q - ant) @ np.array((-math.sin(a), math.cos(a))))
@@ -532,7 +585,7 @@ class Cabina(Coche):
         """[(seg, grados)]: + = izquierda. Gira el aro; las manos lo siguen."""
         self.giros = claves
         v = self.v["volante"]; z0 = v.rotation_euler.z
-        for k in range(0, self.t.n + 2):
+        for k in self.t.claves():
             v.rotation_euler.z = z0 + math.radians(self.angulo(self.t.seg(k))); v.keyframe_insert("rotation_euler", index=2, frame=k)
 
     def angulo(self, s):
@@ -569,7 +622,7 @@ class Cabina(Coche):
         """Limpiaparabrisas en marcha desde `ini`."""
         for p in ("limpia_I", "limpia_D"):
             o = self.v[p]; z0 = o.rotation_euler.z
-            for k in range(0, self.t.n + 2):
+            for k in self.t.claves():
                 h = max(self.t.seg(k) - ini, 0)
                 o.rotation_euler.z = z0 + math.radians(arco) * (.5 - .5 * math.cos(h * 2 * math.pi / periodo)); o.keyframe_insert("rotation_euler", index=2, frame=k)
 

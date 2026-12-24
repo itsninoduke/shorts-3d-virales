@@ -112,7 +112,7 @@ class Rondas(unittest.TestCase):
         self.assertFalse(clay.escribir_gate(self.d)["passed"])
         clay.anotar_motivo(self.d, [2], "cámara fija a propósito")
         self.assertIn("motivo", clay.cargar_rondas(self.d)["2"])
-        self.assertTrue(json.loads((self.d / ".gates" / "clay.json").read_text())["passed"])
+        self.assertTrue(json.loads((self.d / ".gates" / "clay.json").read_text(encoding="utf-8"))["passed"])
 
     def test_medida_movimiento_primer_vs_ultimo_cuadro(self):
         from PIL import Image, ImageDraw

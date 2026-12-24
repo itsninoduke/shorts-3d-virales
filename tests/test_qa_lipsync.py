@@ -1,8 +1,12 @@
 """qa_lipsync: reglas de boca/voz con señales sintéticas (sin mediapipe, sin red)."""
+import hashlib
+import io
 import math
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -95,6 +99,48 @@ class Bordes(unittest.TestCase):
         self.assertAlmostEqual(q.desfase_bordes([(0.25, 0.75)], ab), 0.0, delta=0.05)
         self.assertGreater(q.desfase_bordes([(0.0, 0.5)], ab), 0.2)       # la boca llega tarde
         self.assertIsNone(q.desfase_bordes([(3.0, 3.5)], ab))             # voz sin boca cerca
+
+
+class Motor(unittest.TestCase):
+    def test_sin_mediapipe_dice_como_instalarlo(self):
+        with patch.object(q.importlib.util, "find_spec", return_value=None), patch.dict(q.os.environ), \
+                patch.object(q.subprocess, "run") as otro:
+            q.os.environ.pop("QA_LIPSYNC_PY", None)
+            self.assertIn("setup/check.py", q.falta_motor())
+            q.os.environ["QA_LIPSYNC_PY"] = sys.executable
+            otro.return_value.returncode = 0        # ese otro Python sí lo tiene
+            self.assertIsNone(q.falta_motor())
+            otro.return_value.returncode = 1        # la ruta existe, pero ahí tampoco está
+            self.assertIn("setup/check.py", q.falta_motor())
+
+    def test_usa_el_entorno_virtual_aunque_sea_el_mismo_python(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(q.os.environ), patch.dict(sys.modules, {"mediapipe": None}), \
+                patch.object(q.subprocess, "call", return_value=7) as otro:
+            venv = Path(d) / "python"
+            try:
+                venv.symlink_to(sys.executable)
+            except OSError:
+                self.skipTest("sin permiso para crear enlaces")
+            q.os.environ["QA_LIPSYNC_PY"] = str(venv)
+            with self.assertRaises(SystemExit) as fin:
+                q.reejecutar_con_motor()
+            self.assertEqual((fin.exception.code, otro.call_args.args[0][0]), (7, str(venv)))
+            with self.assertRaisesRegex(SystemExit, "falta mediapipe"), patch.object(q, "falta_motor", return_value="falta mediapipe"):
+                q.reejecutar_con_motor()        # el otro no recibe la variable: no hay bucle
+
+    def test_el_modelo_se_baja_una_vez_y_solo_si_es_el_bueno(self):
+        bueno = b"modelo de caras"
+        with tempfile.TemporaryDirectory() as d, patch.object(q.urllib.request, "urlopen") as red, \
+                patch.object(q, "MODELO_SHA256", hashlib.sha256(bueno).hexdigest()):
+            ruta = Path(d) / "cache" / "caras.task"
+            for malo in (b"a medias", OSError("sin red")):
+                red.side_effect = [malo] if isinstance(malo, OSError) else [io.BytesIO(malo)]
+                with self.assertRaisesRegex(SystemExit, "Bájalo con el navegador"):
+                    q.asegurar_modelo(ruta)
+                self.assertFalse(ruta.exists())
+            red.side_effect = [io.BytesIO(bueno)]
+            for _ in range(2):      # la segunda vez ya está en el disco: una bajada más fallaría aquí
+                self.assertEqual(q.asegurar_modelo(ruta).read_bytes(), bueno)
 
 
 class Utilidades(unittest.TestCase):

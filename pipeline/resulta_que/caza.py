@@ -8,6 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+import sys
 
 from .comun import LICENCIAS, RECURSOS, SKILL, escribir, leer
 
@@ -18,11 +19,20 @@ VIDEO = (".mp4", ".webm", ".ogv", ".mov", ".gif")
 CLASES = ("material", "foto", "pantalla", "meme", "grafico")
 
 
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[2] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
+
+
 def pedir(url, intentos=4):
     req = urllib.request.Request(url, headers={"User-Agent": AGENTE})
     for i in range(intentos):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60, context=_tls()) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code != 429 or i == intentos - 1:
@@ -171,7 +181,7 @@ def encargos(base, n=4):
     cl = leer(base / "guion.json")["clausulas"]
     paso = -(-len(cl) // n)
     rutas = []
-    cmd = f'python3 "{SKILL}/pipeline/studio.py" cazar {base.name}'
+    cmd = f'"{sys.executable}" "{SKILL}/pipeline/studio.py" cazar {base.name}'
     for h in range(n):
         mias = list(enumerate(cl, 1))[h * paso:(h + 1) * paso]
         if not mias:
@@ -195,6 +205,7 @@ Ve a lo ancho: primero uno para cada cláusula, luego el segundo, luego el terce
 ## Reglas
 - Solo dominio público, CC0, CC BY, CC BY-SA o material propio. Sin ficha no se puede elegir.
 - Cero memes, clips o gameplay de terceros. Las reacciones salen de la biblioteca propia.
+- Sin logos, marcas gráficas ni personajes de terceros en la imagen: descártala o anota el recorte que los deja fuera.
 - Lo real le gana a lo renderizado; el clip a la foto si son igual de buenos. Época y versión exactas.
 - Nada oscuro, turbio, de menos de 640 px, con texto diminuto, ni con correos, cuentas o ubicaciones de alguien.
 - Las vecinas muestran temas distintos; el protagonista, como mucho en 4 tarjetas.

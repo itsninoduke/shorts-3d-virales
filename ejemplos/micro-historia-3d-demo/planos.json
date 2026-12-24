@@ -1,6 +1,6 @@
 {
   "formato": "micro-historia-3d",
-  "titulo_pie": "Mamá le hizo dos coletas. Ella las vetó las dos. 😂",
+  "titulo_pie": "Mamá tendió la cama tres veces. El bulto volvía. 🛏️",
   "modelo_imagen": "nano-banana",
   "modelo_video": "seedance",
   "musica_emocion": "humor",
@@ -12,7 +12,7 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Mamá ata una coleta y Luna tira del lazo hasta soltarlo.",
+      "accion": "Mamá estira la colcha y un bulto camina por debajo.",
       "camara": "La cámara se acerca en plano medio",
       "duracion": 4,
       "emocion": "humor",
@@ -27,8 +27,8 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Mamá recoge el pelo del otro lado mientras Luna esconde el primer lazo.",
-      "camara": "La cámara permanece fija en primer plano",
+      "accion": "Mamá aprieta el bulto con la mano y el bulto corre hacia la almohada.",
+      "camara": "La cámara sigue al bulto lateralmente",
       "duracion": 4,
       "emocion": "humor",
       "arco": "tension",
@@ -42,8 +42,8 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Luna sacude la cabeza y deja caer la segunda coleta.",
-      "camara": "La cámara sigue las manos lateralmente",
+      "accion": "Mamá levanta una esquina de la colcha y saca un zapato pequeño.",
+      "camara": "La cámara baja a la esquina de la cama",
       "duracion": 4,
       "emocion": "humor",
       "arco": "tension",
@@ -57,8 +57,8 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Mamá levanta dos lazos; Luna cruza los brazos y niega con la cabeza.",
-      "camara": "La cámara se acerca lentamente",
+      "accion": "Mamá tira de la colcha y el bulto tira del otro lado.",
+      "camara": "La cámara permanece fija en plano general",
       "duracion": 4,
       "emocion": "humor",
       "arco": "tension",
@@ -72,8 +72,8 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Mamá deja los lazos en la cama y baja los hombros.",
-      "camara": "La cámara baja al nivel de las manos",
+      "accion": "Mamá suelta la colcha y baja los hombros, sentada en el suelo.",
+      "camara": "La cámara baja al suelo junto a mamá",
       "duracion": 4,
       "emocion": "humor",
       "arco": "tension",
@@ -87,8 +87,8 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Luna recoge los dos lazos y camina hacia su madre.",
-      "camara": "La cámara acompaña el gesto en plano medio",
+      "accion": "Una mano pequeña toca el hombro de mamá y se esconde otra vez.",
+      "camara": "La cámara se acerca a la mano en primer plano",
       "duracion": 4,
       "emocion": "humor",
       "arco": "tension",
@@ -102,8 +102,8 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Luna coloca los dos lazos en el pelo de mamá y aplaude.",
-      "camara": "La cámara se abre y revela el objeto",
+      "accion": "Luna levanta la colcha y enciende una linterna: hay dos cojines y uno es para mamá.",
+      "camara": "La cámara entra bajo la colcha con la luz",
       "duracion": 4,
       "emocion": "humor",
       "arco": "giro",
@@ -117,8 +117,8 @@
         "luna"
       ],
       "lugar": "dormitorio",
-      "accion": "Mamá gira hacia el espejo y abraza a Luna con sus coletas torcidas.",
-      "camara": "La cámara se aleja en plano conjunto",
+      "accion": "Mamá se esconde bajo la colcha y ahora corren dos bultos.",
+      "camara": "La cámara se aleja hasta ver la cama entera",
       "duracion": 4,
       "emocion": "humor",
       "arco": "remate",

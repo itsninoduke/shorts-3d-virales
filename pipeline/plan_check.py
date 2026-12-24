@@ -7,7 +7,7 @@ Verifica:
 - shots.json válido (6-14 planos, 1.5-5s cada uno, cortes en inicio de palabra)
 - Duración total cuadra con la voz (tolerancia 2s)
 - Calco importado (facts.md «# Calco» sin datos): se admite hasta que el guion propio traiga sus datos
-- Roblox: ficción declarada, 70–140 palabras, 30–60 planos / 45–60 s, mediana 0,8–1,6 s
+- Roblox: ficción declarada, 70–140 palabras, 30–60 planos / 35–60 s, mediana 0,8–1,6 s
 """
 import argparse
 import json

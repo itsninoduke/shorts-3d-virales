@@ -8,6 +8,10 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from despierto import despierto
+from ffmpeg_ruta import preparar, ruta_filtro
+
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 RES = (540, 960)
@@ -175,6 +179,7 @@ def ensamblar(short, frames_dir, fps, salida=None):
     """frames -> clay.mp4 con voz y subtítulos (si ffmpeg trae libass). Devuelve la ruta."""
     short = Path(short)
     salida = Path(salida or short / "clay.mp4")
+    preparar()
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise ValueError("falta ffmpeg")
@@ -190,15 +195,14 @@ def ensamblar(short, frames_dir, fps, salida=None):
     subs = short / "subs.srt"
     intentos = []
     if subs.is_file():
-        esc = str(subs).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
-        intentos.append(vf + f",subtitles='{esc}'")
+        intentos.append(vf + f",subtitles={ruta_filtro(subs)}")
     intentos.append(vf)
     ultimo = ""
     for filtro in intentos:
         cmd = base + ["-vf", filtro, "-c:v", "libx264", "-crf", "26", "-preset", "fast", "-r", str(fps)]
         cmd += ["-c:a", "aac", "-shortest"] if audio else []
         cmd += [str(salida)]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode == 0:
             return salida, ("con subtítulos" if "subtitles" in filtro else "sin subtítulos (ffmpeg sin libass)")
         ultimo = r.stderr[-300:]
@@ -226,7 +230,8 @@ def render_clay(short, fmt, blend, blender, fps, shots="all", estilo="actual", d
         if sys.platform == "darwin" and shutil.which("caffeinate"):
             cmd = ["caffeinate", "-i"] + cmd
         t0 = time.time()
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        with despierto():
+            p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         ok = p.returncode == 0 and f"PLANO_OK {sid}" in p.stdout + p.stderr
         print(f"  clay plano {sid:2d}: {'OK' if ok else 'FALLA'} en {time.time() - t0:.1f}s")
         if not ok:

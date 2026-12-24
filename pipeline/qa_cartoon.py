@@ -17,6 +17,9 @@ import sys
 import tempfile
 
 from PIL import Image, ImageChops, ImageStat
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))

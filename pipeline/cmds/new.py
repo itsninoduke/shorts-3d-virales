@@ -150,10 +150,13 @@ def run(args, studio):
         say_template = (demo / "say.txt").read_text(encoding="utf-8")
         for nombre in ("planos.py", "sonido_pro.json"):
             shutil.copyfile(demo / nombre, d / nombre)
+        sys.path.insert(0, str(studio.SKILL_ROOT / "setup"))
+        from check import orden, pide_ampersand
+        nota = "En PowerShell, pon & delante:\n" if pide_ampersand() else ""
         (d / "LEEME.md").write_text(
             "# Cartoon pro\n\nEste short empieza con el ejemplo «El radar». Escribe tu historia en say.txt, saca la voz y\n"
             "después reescribe planos.py y sonido_pro.json con los tiempos de words.json: los del ejemplo son de otra voz.\n"
-            "Primera vez: python3 setup/descargar_cartoon_pro.py (biblioteca, 141 MB).\n"
+            f"Primera vez (biblioteca, 141 MB):\n{nota}\n    {orden('setup/descargar_cartoon_pro.py', aviso=False)}\n\n"
             "Pasos exactos: formatos/cartoon-pro.md de la skill.\n", encoding="utf-8")
     elif fmt == "cartoon":
         say_template = (studio.SKILL_ROOT / "ejemplos/cartoon-demo/plantilla.txt").read_text(encoding="utf-8")

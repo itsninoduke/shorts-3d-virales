@@ -2,6 +2,8 @@
 import json
 import sys
 
+from estimador import _n
+
 LEGACY_HANDLER = "cmd_consumo"
 FASES = {"render": ("render_start", "render_done"), "armar": ("armar_start", "armar_done")}
 
@@ -32,12 +34,12 @@ def run(args, studio):
     fases = minutos_por_fase(times)
     est = json.loads((d / "estimacion.json").read_text(encoding="utf-8")) if (d / "estimacion.json").exists() else None
     print(f"\n  === Consumo: {args.slug} ===")
-    print(f"  Tiempo total en el reloj: {total:g} min")
+    print(f"  Tiempo total en el reloj: {_n(total)} min")
     for k, v in fases.items():
-        print(f"  {k}: {v:g} min")
+        print(f"  {k}: {_n(v)} min")
     if est:
         loc = est["minutos_local"]["total"]
-        print(f"  Estimado: render local {loc:g} min, nube {est['minutos_nube']:g} min (~{est['creditos']} créditos), "
+        print(f"  Estimado: render local {_n(loc)} min, nube {_n(est['minutos_nube'])} min (~{est['creditos']} créditos), "
               f"trabajo de Claude {est['minutos_claude']} min")
         if "render" in fases and loc:
             print(f"  Render real contra estimado: {100 * (fases['render'] - loc) / loc:+.0f} %")

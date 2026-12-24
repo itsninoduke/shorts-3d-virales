@@ -9,6 +9,7 @@ import json
 import math
 import os
 import random
+import tempfile
 from pathlib import Path
 
 try:
@@ -1047,16 +1048,16 @@ def generar_red(destino, altura=1.78, n_art=0, n_ven=0, semilla=31, version=4):
     res = {"arterias": arterias, "venas": venas,
            "meta": {"altura": altura, "semilla": semilla, "version": version}}
     print("RED_DIAG ramas", len(arterias), len(venas), "puntos", sum(len(x[0]) for x in arterias + venas))
-    Path(destino).write_text(json.dumps(res, separators=(",", ":")))
+    Path(destino).write_text(json.dumps(res, separators=(",", ":")), encoding="utf-8")
     return res
 
 
 def _cargar_red(cache, altura):
     if cache and Path(cache).is_file():
-        d = json.loads(Path(cache).read_text())
+        d = json.loads(Path(cache).read_text(encoding="utf-8"))
         if abs(d.get("meta", {}).get("altura", 0) - altura) < 1e-6 and d.get("meta", {}).get("version", 1) >= 4:
             return d
-    return generar_red(cache or "/tmp/red_vasos.json", altura)
+    return generar_red(cache or os.path.join(tempfile.gettempdir(), "red_vasos.json"), altura)
 
 
 def vasos_cuerpo_v1(h=1.78, cache=None, posicion=(0, 0, 0), grupos=4):

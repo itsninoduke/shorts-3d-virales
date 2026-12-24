@@ -869,9 +869,14 @@ MOV_K = {2: .12, 20: .1, 43: .3, 30: .3, 5: .25, 27: .25, 17: .2, 21: .5, 22: .5
 CENTRO_ID = {43: (.2, 0, 0)}
 
 
+def _sid(shot):
+    """Número de plano para los ajustes a medida: solo si el plan viene de una tabla de calco; en el tuyo, ninguno (0)."""
+    return shot.get("id") if (shot.get("spec") or {}).get("tabla_calco") else 0
+
+
 def reencuadrar(shot, claves):
     """Reemplaza la base de la cámara por el encuadre del original, conservando el movimiento relativo de las claves."""
-    sid = shot.get("id")
+    sid = _sid(shot)
     base = ENC_ID.get(sid) or ENC_TIPO.get(shot.get("cam_type"))
     if not base or shot.get("cam_type") == "top" and sid not in ENC_ID:
         return claves
@@ -893,7 +898,7 @@ def reencuadrar(shot, claves):
 # ------------------------------------------------------------------ plano
 def construir(_kit, shot):
     spec = shot.get("spec") or {}
-    sid = shot.get("id")
+    sid = _sid(shot)
     obj = spec.get("objeto", "")
     CTX["sid"] = sid
     TORRE["alto"] = 27.0 if sid == 5 else 0

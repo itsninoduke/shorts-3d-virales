@@ -77,7 +77,7 @@ partir de tu `words.json`, así que no copies `shots.json`, deja que se genere.
 ## Tiempos de referencia
 
 - Still de un plano: 1-4 s en una MacBook Air (Apple Silicon).
-- Render completo (piloto: 676 frames a 24 fps, 270x480, EEVEE): 218-241 s en la misma Air, unos 0.32 s por frame; a 30 fps (≈ 846 frames) cuenta unos 4-5 minutos.
+- Render completo (piloto: 676 frames a 24 fps, 270x480, EEVEE): 218-241 s en la misma máquina, unos 0.32 s por frame; a 30 fps (≈ 846 frames) cuenta unos 4-5 minutos.
 - `revisar --shots N`: 25-35 s por plano. `audio` 9 s, `armar` 9 s, `qa` 1 s, `final` 3 s.
 - Lo que más tiempo lleva es el diseño: el plano 1 (el gancho) necesitó 19 vueltas de
   stills y critic hasta llegar a 7.

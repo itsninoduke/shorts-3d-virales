@@ -17,6 +17,10 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from PIL import Image
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT=Path(__file__).resolve().parents[1]/"recursos/psx"
 UA="LaFabrica-PSX/2.0 (student asset downloader)"
@@ -35,6 +39,15 @@ def checked_url(url):
     return url
 
 
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parent)
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
+
+
 class SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         checked_url(newurl)
@@ -44,7 +57,7 @@ class SafeRedirect(urllib.request.HTTPRedirectHandler):
 def fetch(url):
     checked_url(url)
     req=urllib.request.Request(url,headers={"User-Agent":UA})
-    with urllib.request.build_opener(SafeRedirect()).open(req,timeout=60) as response:
+    with urllib.request.build_opener(SafeRedirect(), urllib.request.HTTPSHandler(context=_tls())).open(req,timeout=60) as response:
         checked_url(response.url)
         if int(response.headers.get("Content-Length",0))>MAX_BYTES:
             raise ValueError("Asset mayor de 150 MB; elige una variante pequeña")
@@ -102,7 +115,7 @@ def download_makehuman(root):
     target=root/"makehuman/base.obj"
     write_new(target,data)
     return {"source":"MakeHuman Community","asset":"base.obj","url":url,
-            "license":"CC0-1.0 (assets; no código)","files":[str(target.relative_to(root))]}
+            "license":"CC0-1.0 (assets; no código)","files":[target.relative_to(root).as_posix()]}
 
 
 def download_polyhaven(root,asset,name):
@@ -119,7 +132,7 @@ def download_polyhaven(root,asset,name):
     tile(fetch(url),target)
     print("Textura de Poly Haven — CC0 — https://polyhaven.com")
     return {"source":"Poly Haven","asset":asset,"url":url,"license":"CC0-1.0",
-            "files":[str(target.relative_to(root))]}
+            "files":[target.relative_to(root).as_posix()]}
 
 
 def download_ambientcg(root,asset,name):
@@ -137,7 +150,7 @@ def download_ambientcg(root,asset,name):
         target=root/"texturas"/(name+".png")
         tile(archive.read(color),target)
     return {"source":"ambientCG / Lennart Demes","asset":asset,"url":url,
-            "license":"CC0-1.0","files":[str(target.relative_to(root))]}
+            "license":"CC0-1.0","files":[target.relative_to(root).as_posix()]}
 
 
 def download_kenney(root):
@@ -156,7 +169,7 @@ def download_kenney(root):
             raise ValueError("El paquete Kenney ya tiene archivos locales; no se sobrescribe")
         for info in accepted:
             target=root/"kenney"/info.filename
-            write_new(target,archive.read(info)); written.append(str(target.relative_to(root)))
+            write_new(target,archive.read(info)); written.append(target.relative_to(root).as_posix())
     return {"source":"Kenney","asset":"Furniture Kit","url":url,"license":"CC0-1.0","files":written}
 
 

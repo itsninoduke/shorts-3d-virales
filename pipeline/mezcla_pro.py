@@ -40,6 +40,7 @@ HUECO_LIBRE = {True: (.28, -3), False: (.12, -6)}        # segundos que un golpe
 VOZ_BAJO_HZ, VOZ_EQ = 88, ((240, -2.5), (2900, 3.0))     # menos caja y más presencia: se tiene que entender en el teléfono
 ESES_HZ, ESES_DB, ESES_MAX = (4800, 9800), -11, 5        # las eses se frenan cuando su franja pasa de este nivel respecto a la voz
 AMPLIO = .55                      # apertura de la cola: estrecha para que no se pierda en mono
+CIERRE_S = .45                    # el final se apaga en curva; `cierre` en el plan lo cambia
 
 
 def leer(ruta, canales=1):
@@ -256,6 +257,15 @@ def libera(curva, t, heroe):
     return np.maximum(curva, np.interp(x, [t - .06, t - .02, t + seg, t + seg + .16], [0, gan(cede), gan(cede), 0]))
 
 
+def cierra(x, seg):
+    """Apaga el final: un efecto o un ambiente que llega vivo al último cuadro no corta en seco."""
+    c = int(min(seg * SR, x.shape[-1]))
+    if c <= 0:
+        return x
+    x = x.copy(); x[..., -c:] *= np.cos(np.linspace(0, np.pi / 2, c)) ** 2
+    return x
+
+
 def mezclar(d, banco, plan):
     d = Path(d)
     voz = leer(d / "voz.wav")
@@ -358,6 +368,8 @@ def mezclar(d, banco, plan):
         return g
     pistas = [(q, s + franja(s) * (curva(h) - 1)) for (q, s), h in zip(pistas, hits)]
     camas = [(q, s + franja(s) * (normal - 1)) for q, s in camas]
+    seg = CIERRE_S if plan.get("cierre") is None else plan["cierre"]
+    mus, pistas, camas = cierra(mus, seg), [(q, cierra(s, seg)) for q, s in pistas], [(q, cierra(s, seg)) for q, s in camas]
     todo = vz + mus * .7071 + sum(s for _, s in pistas) + sum(s for _, s in camas)
     g = gan(receta.MASTER_LUFS - lufs(todo)); red = 0.0
     for _ in range(3):

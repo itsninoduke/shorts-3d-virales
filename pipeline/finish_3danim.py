@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Acabado del 3d-animado (W25b): grano, viñeteado, glow sin quemar y etalonado por plano, cuadro a cuadro.
+"""Acabado del 3d-animado (W25b): grano, viñeteado, glow sin quemar y etalonado, cuadro a cuadro.
 
 Cadena (orden de la receta): bloom solo de altas luces → suavidad de lente → viñeta (máscara elíptica
 desenfocada, multiplicada) → grano blanco por cuadro (semilla = cuadro · 1,618, multiplicativo) → exposición por plano.
 Todo lo dimensional escala con ancho/1440. Pillow + numpy; sin Blender.
 Uso: finish_3danim.py <carpeta_cuadros|video_entrada> <salida> [--perfil perfil.json] [--shots shots.json]
-Importable: aplicar(rgb_uint8, cuadro, ancho_ref, params) -> uint8; PERFIL_BASE; perfil_plano(n).
+Importable: aplicar(rgb_uint8, cuadro, ancho_ref, params) -> uint8; PERFIL_BASE; perfil_plano(extra).
 """
 import argparse
 import json
@@ -14,24 +14,17 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 PERFIL_BASE = {"expo": 0.0, "bloom": 0.12, "umbral": 0.85, "bloom_radio": 0.012, "suavidad": 0.4, "vineta": 0.15,
                "grano": 0.04, "techo": 0.985, "sat": 1.0, "bruma": 0.0, "bruma_color": (0.62, 0.66, 0.72), "bruma_curva": 1.4}
-# por plano del calco «Vasos sanguíneos» (parámetros de la receta; «—» hereda la base)
-PERFILES = {
-    1: {"expo": -0.55, "bloom": 0.12, "vineta": 0.08, "grano": 0.04},
-    2: {"expo": -0.20, "bloom": 0.05, "vineta": 0.10, "grano": 0.03},
-    3: {"expo": -0.35, "bloom": 0.15, "vineta": 0.10, "grano": 0.03},
-    4: {"expo": 0.40, "bloom": 0.08, "vineta": 0.0, "grano": 0.04, "sat": 0.72, "bruma": 0.62},
-    5: {"expo": 0.0, "bloom": 0.30, "vineta": 0.0, "grano": 0.04},
-}
 
 
-def perfil_plano(n, extra=None):
-    p = dict(PERFIL_BASE)
-    p.update(PERFILES.get(int(n), {}))
-    p.update(extra or {})
-    return p
+def perfil_plano(extra=None):
+    """La base más lo que pidas para ese plano (`--perfil`)."""
+    return {**PERFIL_BASE, **(extra or {})}
 
 
 def _lin(x):
@@ -101,7 +94,7 @@ def procesar_carpeta(entrada, salida, shots=None, perfil_extra=None):
         num = int("".join(c for c in f.stem if c.isdigit()) or 0)
         plano = next((p for p, (a, b) in rango.items() if a <= num <= b), 1)
         im = np.asarray(Image.open(f).convert("RGB"))
-        Image.fromarray(aplicar(im, num, perfil_plano(plano, (perfil_extra or {}).get(str(plano))))).save(sal / f.name)
+        Image.fromarray(aplicar(im, num, perfil_plano((perfil_extra or {}).get(str(plano))))).save(sal / f.name)
         n += 1
     return n
 

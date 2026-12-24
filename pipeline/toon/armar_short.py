@@ -9,6 +9,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from pipeline.toon import director, ritmo, sonido  # noqa: E402
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ESCENAS = '''"""Generado por armar_short.py: cada plano se monta desde short.json con el intérprete del formato cartoon."""
 from escenas_toon import PLANOS_DE

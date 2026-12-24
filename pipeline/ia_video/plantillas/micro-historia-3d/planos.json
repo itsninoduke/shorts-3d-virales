@@ -1,6 +1,6 @@
 {
   "formato": "micro-historia-3d",
-  "titulo_pie": "Mamá le hizo dos coletas. Ella las vetó las dos. 😂",
+  "titulo_pie": "A mamá le faltaban nueve calcetines. Luna sabía dónde. 🧦",
   "modelo_imagen": "nano-banana",
   "modelo_video": "seedance",
   "resolucion_video": "720p",
@@ -20,8 +20,8 @@
       "camara": "dolly",
       "angulo": "normal",
       "angulo_lugar": "dormitorio_a1",
-      "encuadre": "empuje lento hasta la cama",
-      "accion": "Mamá ata una coleta y Luna tira del lazo hasta soltarlo.",
+      "encuadre": "empuje lento hacia el cajón abierto",
+      "accion": "Mamá abre el cajón y saca un solo calcetín; Luna esconde otro detrás de la espalda.",
       "duracion": 3.5,
       "emocion": "humor",
       "arco": "gancho",
@@ -32,7 +32,7 @@
       "duracion_generacion": 6,
       "continuidad": false,
       "props": [
-        "lazos"
+        "calcetines"
       ]
     },
     {
@@ -46,7 +46,7 @@
       "angulo": "picado",
       "angulo_lugar": "dormitorio_a1",
       "encuadre": "cara de Luna desde arriba",
-      "accion": "Luna esconde el lazo suelto detrás de la espalda y sonríe.",
+      "accion": "Luna guarda el calcetín dentro del overol y aprieta los labios.",
       "duracion": 2.5,
       "emocion": "humor",
       "arco": "tension",
@@ -57,7 +57,7 @@
       "duracion_generacion": 6,
       "continuidad": false,
       "props": [
-        "lazos"
+        "calcetines"
       ]
     },
     {
@@ -71,8 +71,8 @@
       "camara": "travelling",
       "angulo": "normal",
       "angulo_lugar": "bano_a1",
-      "encuadre": "seguimiento lateral frente al espejo",
-      "accion": "Mamá peina a Luna ante el espejo mientras ella sacude la cabeza.",
+      "encuadre": "seguimiento lateral a lo largo del lavabo",
+      "accion": "Mamá busca en el cesto de la ropa y Luna camina de puntillas detrás de ella.",
       "duracion": 3.0,
       "emocion": "humor",
       "arco": "tension",
@@ -93,8 +93,8 @@
       "camara": "fija",
       "angulo": "normal",
       "angulo_lugar": "bano_a2",
-      "encuadre": "la coleta sobre el lavabo",
-      "accion": "Luna deja caer la segunda coleta sobre el lavabo.",
+      "encuadre": "el calcetín de rayas en el borde del lavabo",
+      "accion": "Luna tira de un calcetín de rayas que cuelga del lavabo.",
       "duracion": 2.0,
       "emocion": "humor",
       "arco": "tension",
@@ -105,7 +105,7 @@
       "duracion_generacion": 8,
       "continuidad": false,
       "props": [
-        "lazos"
+        "calcetines"
       ]
     },
     {
@@ -119,8 +119,8 @@
       "camara": "dolly",
       "angulo": "contrapicado",
       "angulo_lugar": "bano_a3",
-      "encuadre": "desde el taburete hacia la madre",
-      "accion": "Mamá levanta dos lazos y Luna cruza los brazos y niega con la cabeza.",
+      "encuadre": "desde el cesto hacia la madre",
+      "accion": "Mamá levanta dos calcetines que no hacen pareja y Luna niega con la cabeza.",
       "duracion": 3.0,
       "emocion": "humor",
       "arco": "tension",
@@ -131,7 +131,7 @@
       "duracion_generacion": 8,
       "continuidad": false,
       "props": [
-        "lazos"
+        "calcetines"
       ]
     },
     {
@@ -145,7 +145,7 @@
       "angulo": "normal",
       "angulo_lugar": "cocina_a1",
       "encuadre": "órbita lenta alrededor de la mesa",
-      "accion": "Mamá deja los lazos sobre la mesa de la cocina y baja los hombros.",
+      "accion": "Mamá baja los hombros junto a la mesa, con un pie descalzo encima del otro.",
       "duracion": 3.5,
       "emocion": "humor",
       "arco": "tension",
@@ -154,10 +154,7 @@
       "generacion": "G3",
       "recorte_inicio": 0.0,
       "duracion_generacion": 6,
-      "continuidad": false,
-      "props": [
-        "lazos"
-      ]
+      "continuidad": false
     },
     {
       "plano": 7,
@@ -169,8 +166,8 @@
       "camara": "fija",
       "angulo": "cenital",
       "angulo_lugar": "cocina_a2",
-      "encuadre": "cenital sobre el plato de galletas",
-      "accion": "Luna recoge los dos lazos del mantel junto al plato de galletas.",
+      "encuadre": "cenital sobre la silla y los guantes del horno",
+      "accion": "Luna recoge el último calcetín de la silla, junto a los guantes del horno.",
       "duracion": 2.0,
       "emocion": "humor",
       "arco": "tension",
@@ -181,7 +178,7 @@
       "duracion_generacion": 6,
       "continuidad": false,
       "props": [
-        "lazos"
+        "calcetines"
       ]
     },
     {
@@ -196,7 +193,7 @@
       "angulo": "normal",
       "angulo_lugar": "jardin_a1",
       "encuadre": "paneo desde la puerta hacia el manzano",
-      "accion": "Luna camina por el jardín con los lazos hacia su madre.",
+      "accion": "Luna corre por el jardín helado con los brazos llenos de calcetines y mamá camina detrás.",
       "duracion": 3.5,
       "emocion": "humor",
       "arco": "tension",
@@ -207,7 +204,7 @@
       "duracion_generacion": 7,
       "continuidad": false,
       "props": [
-        "lazos"
+        "calcetines"
       ]
     },
     {
@@ -221,10 +218,10 @@
       "camara": "dolly",
       "angulo": "contrapicado",
       "angulo_lugar": "jardin_a2",
-      "encuadre": "empuje a las dos caras bajo el manzano",
-      "accion": "Luna coloca los dos lazos en el pelo de mamá y aplaude.",
+      "encuadre": "empuje hacia la rama más alta",
+      "accion": "Luna coloca el noveno calcetín en una rama: el manzano sin hojas ya lleva los nueve.",
       "duracion": 3.0,
-      "emocion": "humor",
+      "emocion": "ternura",
       "arco": "giro",
       "transicion": "corte",
       "dialogos": [],
@@ -233,7 +230,7 @@
       "duracion_generacion": 7,
       "continuidad": false,
       "props": [
-        "lazos"
+        "calcetines"
       ]
     },
     {
@@ -247,10 +244,10 @@
       "camara": "mano",
       "angulo": "normal",
       "angulo_lugar": "dormitorio_a2",
-      "encuadre": "cámara en mano suave, abrazo final",
-      "accion": "Mamá gira hacia el espejo y abraza a Luna con sus coletas torcidas.",
+      "encuadre": "cámara en mano suave, los pies con guantes al frente",
+      "accion": "Luna pone los guantes del horno en los pies de mamá y se abraza a ella.",
       "duracion": 3.0,
-      "emocion": "humor",
+      "emocion": "ternura",
       "arco": "remate",
       "transicion": "corte",
       "dialogos": [],

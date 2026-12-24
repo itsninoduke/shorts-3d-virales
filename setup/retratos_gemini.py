@@ -17,15 +17,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 import character_psx as cp  # noqa: E402
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 MODELO = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
+
+
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
 
 
 def clave():
     k = os.environ.get("GEMINI_API_KEY")
     if k:
         return k
-    for linea in (Path(__file__).resolve().parents[1] / ".env").read_text().splitlines():
+    for linea in (Path(__file__).resolve().parents[1] / ".env").read_text(encoding="utf-8").splitlines():
         if linea.startswith("GEMINI_API_KEY="):
             return linea.split("=", 1)[1].strip().strip('"')
     raise SystemExit("Falta GEMINI_API_KEY")
@@ -35,7 +47,7 @@ def llamar(partes):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELO}:generateContent"
     body = json.dumps({"contents": [{"parts": partes}], "generationConfig": {"responseModalities": ["IMAGE"]}}).encode()
     req = urllib.request.Request(url, body, {"Content-Type": "application/json", "x-goog-api-key": clave()})
-    with urllib.request.urlopen(req, timeout=180) as r:
+    with urllib.request.urlopen(req, timeout=180, context=_tls()) as r:
         data = json.loads(r.read())
     for c in data.get("candidates", []):
         for p in c.get("content", {}).get("parts", []):

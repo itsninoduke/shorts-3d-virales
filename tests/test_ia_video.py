@@ -1,5 +1,7 @@
 """Pruebas sin red, Blender ni APIs. Artefactos propios en _ia_video_validation/."""
+import contextlib
 import copy
+import io
 import json
 import math
 from pathlib import Path
@@ -7,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import wave
@@ -18,11 +21,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from pipeline.ia_video import (aprobacion, common, desde_calco, guion, montar, musica, prompts, qa_historia as qa,
                                scaffold, storyboard_ia, variedad_ia)
+from pipeline.ia_video import cli
 from pipeline.ia_video.cli import current_gate
 
 
 def command(*args, expected=0, cwd=None):
-    p = subprocess.run([str(x) for x in args], capture_output=True, text=True, cwd=cwd)
+    p = subprocess.run([str(x) for x in args], capture_output=True, encoding="utf-8", text=True, cwd=cwd)
     if p.returncode != expected:
         raise AssertionError(f"Salida {p.returncode}, esperada {expected}: {p.stdout[-2500:]} {p.stderr[-2500:]}")
     return p
@@ -117,10 +121,30 @@ class ContractTests(unittest.TestCase):
                     raw.replace(first["accion"], "Presentación de mamá y Luna."),
                     raw[:raw.index("## Plano 08")], raw.replace("Título-pie:", "Pie:")):
             self.assertTrue(guion.lint(bad)[0])
-        (self.base / "guion.md").write_text(raw.replace("[GIRO]", "tension"))
+        (self.base / "guion.md").write_text(raw.replace("[GIRO]", "tension"), encoding="utf-8")
         result = command(sys.executable, "-I", ROOT / "pipeline/lint_es.py", self.base / "guion.md",
                          "--formato", "micro-historia", expected=1)
         self.assertIn("FALLA", result.stdout)
+        (self.base / "guion.md").write_text(raw, encoding="utf-8")
+        result = command(sys.executable, "-I", ROOT / "pipeline/lint_es.py", self.base / "guion.md",
+                         "--formato", "micro-historia")
+        self.assertIn("PASA", result.stdout)
+
+    def test_voz_en_off_goes_to_subtitles_and_keeps_the_plan_valid(self):
+        self.plan["formato"] = "micro-drama-cine"
+        shot = self.plan["planos"][2]
+        shot["narracion"] = {"texto": "Nadie contestó.", "inicio": .2, "fin": 1.2}
+        save_plan(self.base, self.plan)
+        self.assertIn('Narración (voz en off): "Nadie contestó."', (self.base / "guion.md").read_text(encoding="utf-8"))
+        self.assertIn("Nadie contestó.", [e["texto"] for e in montar.subtitle_events(self.plan)])
+
+    def test_missing_mediapipe_is_said_before_spending(self):
+        studio = SimpleNamespace(slug_dir=lambda slug: self.base, run_script=lambda *a: 0)
+        for missing, seen in ("falta mediapipe", True), (None, False):
+            out = io.StringIO()
+            with patch.object(cli.qa_lipsync, "falta_motor", return_value=missing), contextlib.redirect_stdout(out):
+                cli.dispatch(studio, SimpleNamespace(slug="x", command="prueba"))
+            self.assertEqual("antes de gastar créditos, falta mediapipe" in out.getvalue(), seen)
 
     def test_lint_one_point_three_seconds_and_total_25_to_60(self):
         raw = guion.render(self.plan)
@@ -419,16 +443,16 @@ class ContractTests(unittest.TestCase):
     def test_subtitle_style_and_tag_safety(self):
         events = [{"inicio":.5,"fin":3.5,"texto":r"Hola {\pos(0,0)}"}]
         montar.write_subtitles(events, self.base)
-        ass = (self.base / "subs.ass").read_text()
+        ass = (self.base / "subs.ass").read_text(encoding="utf-8")
         self.assertIn("Lato,62,&H00FFFFFF", ass)
         self.assertIn(r"{\pos(540,1300)\blur0.6}", ass)
         self.assertNotIn(r"{\pos(0,0)}", ass)
-        self.assertIn("00:00:00,500 --> 00:00:03,500", (self.base / "subs.srt").read_text())
+        self.assertIn("00:00:00,500 --> 00:00:03,500", (self.base / "subs.srt").read_text(encoding="utf-8"))
 
     def test_drama_subtitles_are_small_white_serif_without_box(self):
         events = [{"inicio":.5,"fin":3.5,"texto":"Perdón por la tardanza."}]
         montar.write_subtitles(events, self.base, "drama")
-        style = next(l for l in (self.base / "subs.ass").read_text().splitlines() if l.startswith("Style:"))
+        style = next(l for l in (self.base / "subs.ass").read_text(encoding="utf-8").splitlines() if l.startswith("Style:"))
         fields = style.split(",")
         self.assertEqual(fields[1], "Source Serif 4")
         self.assertLess(int(fields[2]), 54)
@@ -491,13 +515,13 @@ class ContractTests(unittest.TestCase):
         command(sys.executable, "-I", ROOT / "pipeline/studio.py", "lint", "historia", cwd=self.base)
         command(sys.executable, "-I", ROOT / "pipeline/studio.py", "prompts", "historia", cwd=self.base)
         result = command(sys.executable, "-I", ROOT / "pipeline/studio.py", "estimar", "historia", cwd=self.base)
-        self.assertEqual(json.loads((path / "estimado.json").read_text())["estado"], "ESTIMADO")
+        self.assertEqual(json.loads((path / "estimado.json").read_text(encoding="utf-8"))["estado"], "ESTIMADO")
         self.assertIn("ESTIMADO", result.stdout)
         command(sys.executable, "-I", ROOT / "pipeline/studio.py", "voz", "historia", cwd=self.base, expected=1)
         with self.assertRaises(FileExistsError):
             scaffold.create(path, "micro-drama-cine")
         self.assertTrue(current_gate(path, "lint_historia"))
-        (path / "guion.md").write_text("cambiado")
+        (path / "guion.md").write_text("cambiado", encoding="utf-8")
         self.assertFalse(current_gate(path, "lint_historia"))
 
     def test_histogram_detects_character_outlier(self):
@@ -529,7 +553,7 @@ def synthetic_clips(base, plan, tail=1.0):
                     "-t", shot["duracion"] + extra, "-r", 30, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", part)
             parts.append(part)
         listing = base / f"{gen['id']}.txt"
-        listing.write_text("".join(f"file '{p.name}'\n" for p in parts))
+        listing.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
         command("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", 0, "-i", listing, "-c", "copy", base / gen["clip"])
 
 

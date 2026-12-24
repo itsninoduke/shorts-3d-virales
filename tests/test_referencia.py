@@ -58,7 +58,7 @@ class Analisis(unittest.TestCase):
     def test_comando_referencia_deja_archivos(self):
         out = self.t / "cmd"
         r = subprocess.run([sys.executable, str(STUDIO), "referencia", str(self.mp4), "--salida", str(out), "--formato", "low-poly"],
-                           capture_output=True, text=True, cwd=self.t)
+                           capture_output=True, encoding="utf-8", text=True, cwd=self.t)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         for f in ("referencia.md", "referencia.json", "plan_calco.json", "ref/p01.jpg", "ref/contacto.jpg"):
             self.assertTrue((out / f).exists(), f)
@@ -67,7 +67,7 @@ class Analisis(unittest.TestCase):
         self.assertEqual(len(plan["planos"]), 3)
         # no pisa una referencia existente
         r2 = subprocess.run([sys.executable, str(STUDIO), "referencia", str(self.mp4), "--salida", str(out)],
-                            capture_output=True, text=True, cwd=self.t)
+                            capture_output=True, encoding="utf-8", text=True, cwd=self.t)
         self.assertNotEqual(r2.returncode, 0)
 
     def test_camara_paneo_detectado(self):
@@ -110,7 +110,7 @@ class Calco(unittest.TestCase):
         self.work.mkdir()
 
     def studio(self, *a):
-        return subprocess.run([sys.executable, str(STUDIO), *a], capture_output=True, text=True, cwd=self.work)
+        return subprocess.run([sys.executable, str(STUDIO), *a], capture_output=True, encoding="utf-8", text=True, cwd=self.work)
 
     def test_importar_crea_short(self):
         r = self.studio("calco", "importar", str(self.src / "plan_calco.json"), "--slug", "demo", "--sin-check")

@@ -1,61 +1,61 @@
-# Mamá le hizo dos coletas. Ella las vetó las dos. 😂
+# Mamá tendió la cama tres veces. El bulto volvía. 🛏️
 Formato: micro-historia-3d
-Título-pie: Mamá le hizo dos coletas. Ella las vetó las dos. 😂
+Título-pie: Mamá tendió la cama tres veces. El bulto volvía. 🛏️
 
 <!-- Edita también planos.json: ambos deben describir los mismos planos. -->
 
 ## Plano 01 | 4 s | gancho
-Acción: Mamá ata una coleta y Luna tira del lazo hasta soltarlo.
+Acción: Mamá estira la colcha y un bulto camina por debajo.
 Cámara: La cámara se acerca en plano medio
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna
 
 ## Plano 02 | 4 s | tension
-Acción: Mamá recoge el pelo del otro lado mientras Luna esconde el primer lazo.
-Cámara: La cámara permanece fija en primer plano
+Acción: Mamá aprieta el bulto con la mano y el bulto corre hacia la almohada.
+Cámara: La cámara sigue al bulto lateralmente
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna
 
 ## Plano 03 | 4 s | tension
-Acción: Luna sacude la cabeza y deja caer la segunda coleta.
-Cámara: La cámara sigue las manos lateralmente
+Acción: Mamá levanta una esquina de la colcha y saca un zapato pequeño.
+Cámara: La cámara baja a la esquina de la cama
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna
 
 ## Plano 04 | 4 s | tension
-Acción: Mamá levanta dos lazos; Luna cruza los brazos y niega con la cabeza.
-Cámara: La cámara se acerca lentamente
+Acción: Mamá tira de la colcha y el bulto tira del otro lado.
+Cámara: La cámara permanece fija en plano general
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna
 
 ## Plano 05 | 4 s | tension
-Acción: Mamá deja los lazos en la cama y baja los hombros.
-Cámara: La cámara baja al nivel de las manos
+Acción: Mamá suelta la colcha y baja los hombros, sentada en el suelo.
+Cámara: La cámara baja al suelo junto a mamá
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna
 
 ## Plano 06 | 4 s | tension
-Acción: Luna recoge los dos lazos y camina hacia su madre.
-Cámara: La cámara acompaña el gesto en plano medio
+Acción: Una mano pequeña toca el hombro de mamá y se esconde otra vez.
+Cámara: La cámara se acerca a la mano en primer plano
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna
 
 ## Plano 07 | 4 s | [GIRO]
-Acción: Luna coloca los dos lazos en el pelo de mamá y aplaude.
-Cámara: La cámara se abre y revela el objeto
+Acción: Luna levanta la colcha y enciende una linterna: hay dos cojines y uno es para mamá.
+Cámara: La cámara entra bajo la colcha con la luz
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna
 
 ## Plano 08 | 4 s | remate
-Acción: Mamá gira hacia el espejo y abraza a Luna con sus coletas torcidas.
-Cámara: La cámara se aleja en plano conjunto
+Acción: Mamá se esconde bajo la colcha y ahora corren dos bultos.
+Cámara: La cámara se aleja hasta ver la cama entera
 Emoción: humor
 Lugar: dormitorio
 Personajes: mama, luna

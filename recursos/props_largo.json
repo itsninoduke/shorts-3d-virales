@@ -1,5 +1,5 @@
 {
- "_nota": "Props y texturas REALES de Poly Haven (CC0). El alumno los baja con setup/descargar_psx.py --polyhaven <id> (no se redistribuyen). alto = altura real en metros para corregir escalas (algunos modelos vienen x10). fallback = caja de color si aún no se bajó.",
+ "_nota": "Props y texturas REALES de Poly Haven (CC0). No se redistribuyen: los props los baja setup/polyhaven_props.py (todo el catálogo) o setup/descargar_premium.py --polyhaven <ids>; las texturas, setup/descargar_psx.py --polyhaven <id> --tile <nombre>. alto = altura real en metros para corregir escalas (algunos modelos vienen x10). fallback = caja de color si aún no se bajó.",
  "props": {
   "sofa": {
    "id": "Sofa_01",
@@ -530,7 +530,7 @@
   "noche": "recursos/skies/cielo_noche.jpg"
  },
  "organos": {
-  "fuente": "BodyParts3D (CC BY-SA 2.1 JP, crédito obligatorio)",
-  "script": "setup/descargar_psx.py --bodyparts3d"
+  "fuente": "BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html; crédito obligatorio)",
+  "script": "setup/descargar_premium.py --organos shorts/<slug>"
  }
 }

@@ -11,6 +11,9 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 LIMITES = {"luma_media": (.19, .47), "negro_p2": (0.0, .07), "blanco_p98": (.60, .99),
            "saturacion": (.18, .70), "detalle_fino": (0.5, 99.0)}
@@ -47,7 +50,7 @@ def evaluar(medidas):
 def cuadros(video, n=12):
     info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                       "stream=width,height:format=duration", "-of", "json", str(video)],
-                                     capture_output=True, text=True, check=True).stdout)
+                                     capture_output=True, text=True, check=True, encoding="utf-8", errors="replace").stdout)
     s = info["streams"][0]
     w, h, dur = int(s["width"]), int(s["height"]), float(info["format"]["duration"])
     out = []

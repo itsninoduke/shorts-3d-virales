@@ -13,6 +13,7 @@ from .elegir import cuadro_de, hoja, leer_elecciones, recorte_foco
 ENCARGO = """Eres juez de un short vertical de datos. No lo hiciste. Abre {hoja} con la herramienta Read.
 Cada celda es la tarjeta que se ve mientras se dice la frase de debajo (número. frase). La marca roja = es un clip.
 Puntúa del 1 al 10 cuánto ayuda la imagen a ENTENDER esa frase en un segundo en el teléfono.
+Si una imagen muestra un logo, una marca gráfica o un personaje de terceros, ponle 1 y escribe MARCA en el motivo.
 Responde una línea por tarjeta: «<número> <nota> <motivo corto>». Nada más.
 """
 
@@ -35,8 +36,25 @@ def hoja_tarjetas(base):
     return out
 
 
+def marcas_sin_cambiar(base):
+    """Tarjetas con MARCA en el jurado que siguen igual en elecciones.txt."""
+    marca = leer(Path(base) / "jurado" / "debiles.json", {}).get("marca") or {}
+    elec = leer_elecciones(base) if marca else {}
+    return sorted(int(n) for n, antes in marca.items() if antes and elec.get(int(n)) == antes)
+
+
+NEGADA = re.compile(r"\b(?i:sin|no hay|no se ve|no veo|nada de|tampoco|ni|ninguna?)\s+(?:(?i:una?|la|ninguna)\s+)?MARCA\b")
+
+
+def es_marca(nota, motivo):
+    """El encargo pide «ponle 1 y escribe MARCA»: cuenta si el motivo empieza por MARCA o la nota es 1."""
+    if re.match(r"[^\w]*MARCA\b", motivo):
+        return True
+    return nota <= 1 and bool(re.search(r"\bMARCA\b", NEGADA.sub("", motivo)))
+
+
 def notas(base, archivos):
-    """debiles.json: re-cazar (la nota más alta < 6,5; máx. 5) y mirar (media < 7,5)."""
+    """debiles.json: re-cazar (la nota más alta < 6,5; máx. 5), mirar (media < 7,5) y marca (MARCA de cualquier juez)."""
     base = Path(base)
     por = {}
     for a in archivos:
@@ -44,9 +62,14 @@ def notas(base, archivos):
             por.setdefault(int(m[1]), []).append((float(m[2].replace(",", ".")), m[3]))
     res = {n: {"media": sum(x for x, _ in v) / len(v), "max": max(x for x, _ in v), "motivos": [m for _, m in v]}
            for n, v in por.items()}
-    bajas = sorted((n for n in res if res[n]["max"] < 6.5), key=lambda n: res[n]["media"])
-    out = {"media": round(sum(r["media"] for r in res.values()) / max(1, len(res)), 2), "recazar": bajas[:5],
-           "mirar": sorted(n for n in res if n not in bajas[:5] and res[n]["media"] < 7.5), "tarjetas": res}
+    con_marca = sorted(n for n, v in por.items() if any(es_marca(x, m) for x, m in v))
+    elec = leer_elecciones(base) if con_marca else {}
+    bajas = sorted((n for n in res if res[n]["max"] < 6.5 and n not in con_marca), key=lambda n: res[n]["media"])
+    recazar = con_marca + bajas[:5]
+    out = {"media": round(sum(r["media"] for r in res.values()) / max(1, len(res)), 2), "recazar": recazar,
+           "mirar": sorted(n for n in res if n not in recazar and res[n]["media"] < 7.5),
+           # lo que se veía cuando el juez vio la marca: qa exige que cambie (otra imagen, segundo o recorte)
+           "marca": {str(n): elec.get(n) for n in con_marca}, "tarjetas": res}
     escribir(base / "jurado" / "debiles.json", out)
     return out
 

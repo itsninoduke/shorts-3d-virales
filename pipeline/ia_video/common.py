@@ -265,7 +265,7 @@ def probe(path):
 
 def loudness(path):
     result = run(["ffmpeg", "-hide_banner", "-i", path, "-vn", "-af",
-                  "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], text=True)
+                  "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], text=True, encoding="utf-8", errors="replace")
     match = re.search(r'\{\s*"input_i".*?\}', result.stderr, re.S)
     if not match:
         raise ValueError("No se pudo medir LUFS: falta audio o loudnorm")

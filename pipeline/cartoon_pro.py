@@ -11,7 +11,7 @@ controles y sello que los demás formatos:
 
     shot_plan   planos.py + words.json -> shots.json y plan_check
     stills      un cuadro de cada plano, ya revelado -> stills/shot_NN.png
-    clay        la película entera en borrador, con voz -> clay.mp4
+    clay        la película entera en borrador, con voz -> clay.mp4, y las hojas de movimiento y cortes -> clay/hojas/
     render      todos los cuadros, con todas las GPU de la máquina -> frames/ y su sello
     audio       sonido_pro.json -> mix.wav
     armar       revelado, subtítulos y codificación -> <slug>_final.mp4 y subs.srt
@@ -119,7 +119,7 @@ def comprobar_guion(planos):
 def tarjetas():
     """[(índice, GB)] de las NVIDIA de la máquina; [] si no hay."""
     try:
-        r = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=30, encoding="utf-8", errors="replace")
     except (OSError, subprocess.TimeoutExpired):
         return []
     filas = [x.split(",") for x in r.stdout.splitlines() if "," in x]
@@ -154,6 +154,12 @@ def orden(blender, short, plano, salida, muestras, escala, *extra):
 def momento(p):
     """Opción de render_pro para la foto de un plano: el segundo `foto` de su @plano o, si no trae, el cuadro del medio."""
     return ("--cuadros", str(round(p["foto"] * FPS) - round(p["ini"] * FPS) + 1)) if "foto" in p else ("--momentos", "1")
+
+
+def medio(p):
+    """Opción de render_pro para el cuadro del medio de un plano: el que abre el revisor cuando la película ya está dibujada."""
+    a, b = round(p["ini"] * FPS), round(p["fin"] * FPS)
+    return "--cuadros", str((a + 1 + b) // 2 - a)
 
 
 def dibujar(short, planos, salida, blender, muestras, escala, extra=(), partir=True, procesos=None, al_acabar=None):
@@ -261,21 +267,31 @@ def stills(studio, args, d, meta, planos):
     fuera = d / "stills"
     fuera.mkdir(exist_ok=True)
     studio.mark_time(args.slug, "stills_start")
+    # El revisor del final abre el cuadro del medio. Si `foto` enseña otro momento, ese cuadro se saca aparte para verlo antes de pagar la película.
+    aparte = [p for g in tomas(planos) if any(p in elegidos and "foto" in p and momento(p) != medio(p) for p in g) for p in g]
+    (fuera / "medio").mkdir(exist_ok=True)
+    for i, g in enumerate(tomas(planos), 1):
+        if g[0] in elegidos:
+            (fuera / "medio" / f"shot_{i:02d}.png").unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(dir=d) as tmp:
-        tmp = Path(tmp)
-        perdidos = dibujar(d, elegidos, tmp, _blender(studio), getattr(args, "muestras", None) or MUESTRAS, w / 1080, momento, partir=False)
-        if perdidos:
-            for f in tmp.glob("fallo_*.log"):
-                shutil.copy2(f, d / f.name)
-            sys.exit(f"FALLA: no salieron los planos {', '.join(perdidos)}; mira {d}/fallo_<plano>.log")
-        _revelar_fotos(planos, elegidos, tmp, fuera, (w, h))
+        for cuales, cuadro, destino in ((elegidos, momento, fuera), (aparte, medio, fuera / "medio")):
+            if not cuales:
+                continue
+            crudo = Path(tmp) / destino.name
+            perdidos = dibujar(d, cuales, crudo, _blender(studio), getattr(args, "muestras", None) or MUESTRAS, w / 1080, cuadro, partir=False)
+            if perdidos:
+                for f in crudo.glob("fallo_*.log"):
+                    shutil.copy2(f, d / f.name)
+                sys.exit(f"FALLA: no salieron los planos {', '.join(perdidos)}; mira {d}/fallo_<plano>.log")
+            _revelar_fotos(planos, cuales, crudo, destino, (w, h))
     studio.mark_time(args.slug, "stills_done")
+    if aparte:
+        print(f"  En {fuera / 'medio'}, el cuadro del medio de los planos cuya `foto` es otro momento: es el que puntúa el revisor del final. Míralo también")
     print(f"  {len(list(fuera.glob('*.png')))} fotos en {fuera}\n  Siguiente: mira cada foto y corre los controles: studio.py revisar {args.slug}")
 
 
 def _revelar_fotos(planos, elegidos, cruda, fuera, tam):
     import acabado_pro as ap
-    import cv2
     nums = {p["plano"] for p in elegidos}
     for i, grupo in enumerate(tomas(planos), 1):
         if grupo[0]["plano"] not in nums:
@@ -287,32 +303,49 @@ def _revelar_fotos(planos, elegidos, cruda, fuera, tam):
         else:
             img = ap.leer(fotos[grupo[0]["plano"]], *tam)
         img = ap.afilar(ap.revelar(img, grupo[0].get("clima", "dia"), i))
-        cv2.imwrite(str(fuera / f"shot_{i:02d}.png"), (img[..., ::-1] * 255 + .5).astype("uint8"))
+        ap.escribir_png(fuera / f"shot_{i:02d}.png", (img[..., ::-1] * 255 + .5).astype("uint8"))
 
 
 def clay(studio, args, d, meta, planos):
-    """Animática: la película entera con poca resolución y un cuadro de cada tres, montada con la voz."""
+    """Animática: la película entera con poca resolución, montada con la voz, y sus hojas de movimiento y de cortes.
+    Con GPU NVIDIA salen todos los cuadros (un salto de pose dura uno solo); sin ella, uno de cada tres."""
     if getattr(args, "medir", False) or getattr(args, "motivo", None):
         return False
     crudo = d / "clay" / "pro"
     elegidos = _elegidos(planos, args.shots)
+    todos = bool(tarjetas())
+    salto = () if todos else ("--salto", "3")
     if getattr(args, "dry_run", False):
         for p in elegidos:
-            print(shlex.join(orden(str(studio.load_config().get("blender_bin", "blender")), d, p["plano"], crudo, 8, .3, "--salto", "3")))
+            print(shlex.join(orden(str(studio.load_config().get("blender_bin", "blender")), d, p["plano"], crudo, 8, .3, *salto)))
         return True
     if not getattr(args, "solo_ensamblar", False):
         for p in elegidos:
             shutil.rmtree(crudo / p["plano"], ignore_errors=True)
-        perdidos = dibujar(d, elegidos, crudo, _blender(studio), 8, .3, ("--salto", "3"), partir=False)
+        perdidos = dibujar(d, elegidos, crudo, _blender(studio), 8, .3, salto, partir=todos)
         if perdidos:
             sys.exit(f"FALLA: no salieron los planos {', '.join(perdidos)}")
-    voz = next((d / n for n in ("mix.wav", "voz_cut.wav", "voz.wav") if (d / n).is_file()), None)
-    rc = studio.run_script("acabado_pro.py", [str(crudo), str(d / "words.json"), str(voz), "-o", str(d / "clay.mp4"),
-                                              "--ancho", "540", "--crf", "23", "--tolera"])
-    (d / "clay.srt").unlink(missing_ok=True)
+    sin_dibujar = [p["plano"] for p in planos if not any((crudo / p["plano"]).glob("*.png"))]
+    if not sin_dibujar:
+        voz = next((d / n for n in ("mix.wav", "voz_cut.wav", "voz.wav") if (d / n).is_file()), None)
+        rc = studio.run_script("acabado_pro.py", [str(crudo), str(d / "words.json"), str(voz), "-o", str(d / "clay.mp4"),
+                                                  "--ancho", "540", "--crf", "23", "--tolera"])
+        (d / "clay.srt").unlink(missing_ok=True)
+        if rc:
+            sys.exit(rc)
+    hojas = d / "clay" / "hojas"
+    parcial = hojas.is_dir() and len(elegidos) < len(planos)
+    rc = studio.run_script("hojas_pro.py", [str(crudo), str(hojas), *(["--planos", ",".join(p["plano"] for p in elegidos)] if parcial else [])])
     if rc:
         sys.exit(rc)
-    print(f"clay.mp4 listo: {d / 'clay.mp4'}\n  Siguiente: studio.py aprobar {args.slug}")
+    if sin_dibujar:                          # una caja nueva con --shots: no hay con qué montar la película
+        print(f"Hojas listas: {hojas}\n  Sin clay.mp4: aquí solo están {len(planos) - len(sin_dibujar)} de los {len(planos)} planos. "
+              f"El video y la aprobación necesitan el borrador entero (sin --shots)")
+        return True
+    print(f"clay.mp4 listo: {d / 'clay.mp4'}\n  Siguiente: revisa {hojas} plano a plano (formatos/cartoon-pro.md, «Mira el movimiento») "
+          f"y después studio.py aprobar {args.slug}")
+    if not todos and not getattr(args, "solo_ensamblar", False):
+        print("  Este borrador lleva un cuadro de cada tres: un salto de un solo cuadro no se ve. En la nube (--modo clay) salen todos")
     return True
 
 

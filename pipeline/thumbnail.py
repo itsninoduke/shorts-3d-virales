@@ -250,7 +250,7 @@ def render_thumbnail(plan_path, output, blender="blender", preview=False, etapa=
     with tempfile.TemporaryDirectory(prefix=".thumb-render-", dir=output.parent) as tmp:
         work = Path(tmp)
         canvas, manifest = render_blender(plan_path, work, executable, preview, etapa, extra)
-        # arcilla y color van sin etiquetas (como en el proceso del original); solo la final lleva texto
+        # arcilla y color van sin etiquetas; solo la final lleva texto
         canvas = postproceso(canvas, plan.get("post")) if plan.get("post") and etapa != "arcilla" else canvas
         final = overlay_labels(canvas, plan, plan_path.parent) if etapa == "final" else canvas
         final.save(work/"thumbnail.png")

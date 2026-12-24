@@ -1,6 +1,6 @@
 ---
 name: canal-faceless
-version: 1.1.0
+version: 1.2.1
 description: >
   Produce shorts de YouTube faceless en español con IA, de punta a punta: guion de curiosidad
   mono-tema → voz clonada (Fish Audio) → planos 3D en Blender → render → música y SFX → mezcla →
@@ -13,18 +13,23 @@ description: >
 
 # canal-faceless
 
-Sistema para producir shorts faceless de curiosidad en español. Aparte de tu plan de Claude, un
-servicio de pago siempre: **Fish Audio** (la voz). Lo demás corre en tu máquina: Blender, ffmpeg,
-faster-whisper y Claude Code (que además hace de revisor independiente de los planos; `revisar`
-y `auditar` gastan uso de tu plan de Claude).
+Sistema para producir shorts faceless de curiosidad en español. La voz (Fish Audio) es el único pago fijo, aparte de
+tu plan de Claude: necesita saldo de API, que se compra aparte del plan de la app de Fish. Low-poly, Roblox, cartoon simple, resulta-que y miniaturas corren con Blender local. Cartoon pro,
+premium, documental, 3D animado e informacional con corte piden una GPU potente (NVIDIA en algunos) o render en la nube con créditos de
+Higgsfield. Antes de alquilar, corre `estimar` y espera el sí del alumno. En tu equipo trabajan además ffmpeg,
+faster-whisper y Claude Code (que hace de revisor independiente de los planos; `revisar` y `auditar` gastan uso de
+tu plan de Claude).
 
-**Segundo gasto, solo si no tienes Blender local: el render en la nube.** Sin Blender (o sin una
-máquina capaz) los pasos `stills`, `clay` y `render` corren en una GPU alquilada con el conector de
-**Higgsfield** y **gastan créditos de Higgsfield**: una L40S cuesta unos **71 créditos por hora** y
-cobra por segundo. Un short low-poly medido: unos 12 créditos entre stills y clay, y 5-6 más por el
-render final. Es un camino de primera clase, no un parche: lee
-[formatos/render-nube.md](formatos/render-nube.md) antes de tu primer `stills`. Con Blender local no
-gastas nada de Higgsfield.
+**Render en la nube.** Sin Blender (o sin una máquina capaz) los pasos `stills`, `clay` y `render` corren en una GPU
+alquilada con el conector de **Higgsfield** y **gastan créditos de Higgsfield**: una L40S cuesta unos **71 créditos por
+hora** y cobra por segundo. Un short low-poly medido: unos 12 créditos entre stills y clay, y 5-6 más por el render
+final. Lee [formatos/render-nube.md](formatos/render-nube.md) antes de tu primer `stills`. Con Blender local, los
+formatos que no piden nube no gastan nada de Higgsfield.
+
+**Cuánto tarda.** En modo calidad (el de por defecto), el trabajo de Claude en un short 3D de 30-60 s es de
+**2 a 6 horas** (mínimo 120 min a 30 s y 180 min desde 45 s; un Roblox de 40 planos ronda las 6 h) y gasta uso de tu
+plan de Claude; el render se suma aparte. La cifra de tu short y los créditos los da `studio.py estimar <slug>`:
+díselos al alumno antes de empezar y no prometas menos.
 
 ## Formatos (cada uno con su guía: léela antes de `new`)
 | Formato (`new <slug> <id>`) | Qué produce | Guía |
@@ -33,7 +38,7 @@ gastas nada de Higgsfield.
 | `3d-documental` | documental horizontal 16:9 de 3-8 min (perfil `muestra`: 2-3 min) | [formatos/3d-documental.md](formatos/3d-documental.md) |
 | `3d-animado` | short 3D realista en Cycles (final solo con GPU NVIDIA) | [formatos/3d-animado.md](formatos/3d-animado.md) |
 | `informacional-corte` | «qué hay debajo de…» con el suelo en corte | [formatos/informacional-corte.md](formatos/informacional-corte.md) |
-| `resulta-que` | dato raro de videojuegos o tecnología sobre parkour propio, con tarjetas y una palabra. 0 créditos de imagen | [formatos/resulta-que.md](formatos/resulta-que.md) |
+| `resulta-que` | dato raro de videojuegos o tecnología sobre parkour propio, con tarjetas y una palabra. 0 créditos de imagen. Necesita Blender o el fondo que trae el zip; sin logos ni personajes de terceros en las tarjetas | [formatos/resulta-que.md](formatos/resulta-que.md) |
 | `cartoon` | historia animada con giro. Con `--perfil pro`, la película completa: mundo 3D con acabado realista, coches, clima y efectos (**recomendado si hay GPU o nube**) | [pro](formatos/cartoon-pro.md), [simple](formatos/cartoon.md) |
 | `roblox` | historia de ficción con personajes de bloques | [formatos/roblox.md](formatos/roblox.md) |
 | `roblox --premium` | la misma historia en un mundo 3D grande (3:4, Cycles, pide GPU) | [formatos/roblox.md](formatos/roblox.md#premium-mundo-3d) |
@@ -44,24 +49,33 @@ Las bandas de «Resultado» y el flujo de abajo describen `low-poly`; cada guía
 es el mismo en todos los formatos con Blender.
 
 ## Resultado
-Short vertical 1080x1920 a 30 fps, listo para subir, con las bandas medidas en 50 outliers:
+Short vertical 1080x1920 a 30 fps, listo para subir, dentro de estas bandas:
 20-45 s (diana 30), 70-96 palabras (diana 83), 2.3-3.2 palabras/s, ~9 planos, master a
 -10.4 LUFS ± 0.5 y true peak ≤ -1.0 dBTP.
 
-Ejemplo real hecho con esta versión: `ejemplos/brazo-dormido/` (28.2 s, 9 planos, todos los
-gates en PASA). Mira su `PLAN.md` y `hoja-contacto.jpg` antes de tu primer short.
+Ejemplo real (hecho con la 1.1.0, antes de la puerta de aprobación): `ejemplos/brazo-dormido/` (28.2 s, 9 planos). Mira su
+`PLAN.md` y `hoja-contacto.jpg` antes de tu primer short; para el tuyo sigue el flujo de abajo, con storyboard, clay y
+aprobar antes de render.
 
 ## Requisitos (una vez)
 - **Blender 5.2 o más nuevo** (probado con 5.2.3), **o render en la nube** (ver arriba y
-  [formatos/render-nube.md](formatos/render-nube.md)): `setup/check.py` da por válido «sin Blender local,
-  con nube». EEVEE corre en Mac (Metal) y en Windows.
-  `render.py` y `setup/check.py` lo buscan en `blender_bin` de `config.local.json`, en el PATH, en
+  [formatos/render-nube.md](formatos/render-nube.md)): sin Blender, `setup/check.py` lo marca
+  en AVISO y sigue. EEVEE corre en Mac (Metal) y en Windows.
+  `render.py` y `setup/check.py` lo buscan en `blender_bin` de `config.local.json` (en Windows con `/`, no
+  con `\` sola: `"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"`), en el PATH, en
   `/Applications/Blender*.app` (Mac) o en `Blender Foundation` dentro de Program Files o de
   `%LOCALAPPDATA%\Programs` (Windows).
 - **ffmpeg y ffprobe** en el PATH.
-- **Python 3.10+** con `numpy`, `pillow` y `faster-whisper` (la primera vez que corres
-  `cortar` baja el modelo `small`).
-- **Claude Code** (`claude` en el PATH): `studio.py revisar` abre una sesión nueva con
+- **Python 3.10 a 3.13** con `numpy`, `pillow` y `faster-whisper` (la primera vez que corres `cortar` baja el
+  modelo `small`). En Mac, el `python3` del sistema (3.9) no sirve: instala 3.13 desde python.org y después haz doble clic
+  en «Install Certificates.command» (Aplicaciones › Python 3.13): es recomendado, y si la fila «Red (Fish API)» de
+  `setup/check.py` marca un error de certificado, es eso. En Windows:
+  `winget install -e --id Python.Python.3.13` y usa `py -3.13` (`py` a secas abre el Python más nuevo que tengas). Si tu Python no deja usar `pip` (PEP 668, típico de Homebrew),
+  crea un entorno con el 3.13: `python3.13 -m venv ~/.venv-canal`, instala dentro y usa `~/.venv-canal/bin/python` en lugar de `python3` en los
+  comandos de abajo. En Windows: `py -3.13 -m venv "%USERPROFILE%\.venv-canal"` y usa
+  `"%USERPROFILE%\.venv-canal\Scripts\python.exe"` (en PowerShell: `py -3.13 -m venv "$HOME\.venv-canal"` y
+  `& "$HOME\.venv-canal\Scripts\python.exe"`).
+- **Claude Code** (`claude` en el PATH, o la app de escritorio, que lo anuncia en `CLAUDE_CODE_EXECPATH`): `studio.py revisar` abre una sesión nueva con
   `claude -p` que puntúa cada still sin haber visto cómo se hizo.
 - **Fish Audio** con tu voz clonada. Dos datos privados, que nunca van en `config.json`:
   - API key: variable de entorno `FISH_API_KEY`, o un archivo `.env` en la raíz de la skill
@@ -79,14 +93,17 @@ gates en PASA). Mira su `PLAN.md` y `hoja-contacto.jpg` antes de tu primer short
   (`https://tu-sitio.com`, «PALABRA»): pon los tuyos en `pipeline/config.local.json`.
 - `python3 setup/check.py` revisa todo lo anterior (Mac y Windows) y dice qué falta.
 - `python3 setup/descargar_recursos.py` baja las fuentes y crea las carpetas de recursos.
-- `python3 setup/descargar_assets.py --pack <formato>` baja los modelos 3D CC0 de ese formato. Es
-  opcional: `check.py` marca «FALTA» los packs que no bajaste, pero el short de ejemplo de low-poly corre
-  sin ellos (solo hacen falta si tu `escenas.py` los pide).
+- `python3 setup/descargar_assets.py --pack <formato>` baja los modelos 3D de ese formato (de ~20 a ~600 MB). Es
+  opcional: `check.py` los marca en AVISO y «EQUIPO LISTO» no depende de ellos; bájalos solo cuando tu formato los pida.
+- **Para saber qué versión tienes:** `python3 setup/check.py` imprime la línea
+  «=== Skill canal-faceless X ===» (y está arriba, en `version`). Los
+  cambios de cada versión están en `CAMBIOS.md`.
 
 ## Flujo (end-to-end) con studio.py
 Todo se corre desde la carpeta donde guardas tus shorts: cada short vive en
-`shorts/<slug>/`. `S` = ruta a `pipeline/studio.py`. En Windows escribe `py` (o `python`) donde
-dice `python3`, y pon la ruta entre comillas si tiene espacios. Cada paso dice lo que crea; el
+`shorts/<slug>/`. `S` = ruta a `pipeline/studio.py`. En Windows, donde dice
+`python3` usa el Python que imprime `setup/check.py` en sus órdenes (si instalaste el 3.13, `py -3.13`), y pon la
+ruta entre comillas si tiene espacios. Cada paso dice lo que crea; el
 siguiente paso se niega a correr si falta eso.
 
 ```bash
@@ -142,7 +159,7 @@ que corras `aprobar`. Si cambias el plan después de `aprobar`, la aprobación c
 **Render en la nube (sin Blender local).** El flujo es el mismo; solo cambia dónde corren `stills`,
 `clay` y `render`: en vez de ejecutarlos en tu máquina, Claude empaqueta el short con
 `python3 pipeline/cloud_pack.py <slug> --etapa stills|clay|frames` (para `clay` el paquete lleva `stills/`;
-`--forzar` sobrescribe el `.tar` anterior; los props de Poly Haven que tu escena nombra y los personajes registrados viajan
+`--forzar` sobrescribe el `.tar` anterior; los props de Poly Haven que usan tus escenas (premium, documental y calco PSX largo) y los personajes registrados viajan
 dentro; el estilo PSX se renderiza en la caja con Cycles/OptiX), alquila una L40S con el conector de Higgsfield, corre
 `pipeline/cloud_box.sh` y trae los resultados de vuelta. `audio`, `armar`, `qa` y `final` siguen siendo
 locales. **El final de la nube termina en el mismo finish_gate que el render local**: recibe la caja con
@@ -182,7 +199,8 @@ No requieren Blender. La generación en Higgsfield puede gastar créditos: pide 
 no llama a APIs; importa voces locales opcionales. Su salida es 30 fps y −14 LUFS;
 las bandas y comandos del flujo clásico descrito arriba se conservan para los demás formatos.
 
-`publicar` no sube nada: deja el manifest para que subas a mano en YouTube Studio.
+`publicar` no sube nada: deja el manifest para que subas a mano en YouTube Studio. Junta en la descripción los créditos
+del material CC BY del short y recuerda decidir la audiencia (contenido para niños o no) según el tema y el tono.
 Miniatura: `studio.py miniatura <slug>` arma una escena 3D desde `thumb_plan.json` (guía:
 [formatos/miniatura.md](formatos/miniatura.md)). Sin `thumbnail.png`, `final` lo marca como aviso, no como error.
 
@@ -252,7 +270,7 @@ Dos ajustes del armado: el grade lleva un tope de blancos (0,955) para que `luma
   profundidad para que no parezcan gafas de perfil.
 
 ## Ejemplos
-`brazo-dormido` corre completo con `studio.py`. `ejemplos/<formato>-demo/` trae el punto de partida de cada formato
+`brazo-dormido` es un short terminado de referencia. `ejemplos/<formato>-demo/` trae el punto de partida de cada formato
 (y `ejemplos/cartoon-tablero/` el del cartoon por tablero; `ejemplos/cartoon-pro-demo/`, el del perfil pro). La tabla de formatos está arriba, y
 `studio.py guion <slug>` imprime las reglas del formato de tu short.
 

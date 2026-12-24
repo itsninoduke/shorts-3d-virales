@@ -2,6 +2,10 @@
 from urllib.parse import unquote
 from pathlib import Path
 
+try:
+    from ..audiencia import CRITERIO     # importado como pipeline.resulta_que
+except ImportError:
+    from audiencia import CRITERIO       # con pipeline/ en sys.path (studio.py)
 from .caza import candidatos
 from .comun import leer, escribir
 from .elegir import leer_elecciones
@@ -40,12 +44,12 @@ def escribir_subida(base):
     meta = leer(base / "meta.json")
     titulos = guion.get("titulos") or [guion.get("titulo", "")]
     elegido = guion.get("titulo") or titulos[0]
-    hashtag = meta.get("hashtag", "#gaming")
+    hashtag = meta.get("hashtag") or "#shorts"
     lineas = creditos(base)
     propios = "Fondo de parkour, reacciones, música y timbre: propios. Clic: CC0."
     desc = f"{elegido}\n{hashtag}\n\nCréditos:\n" + "\n".join(lineas + [f"- {propios}"])
     texto = ("TÍTULOS (elegido marcado)\n" + "".join(f"{'*' if t == elegido else ' '} {t}\n" for t in titulos)
-             + f"\nDESCRIPCIÓN\n{desc}\n\nRecordatorios: es un Short; no es para niños; narración con voz sintética.\n")
+             + f"\nDESCRIPCIÓN\n{desc}\n\nRecordatorios: es un Short; narración con voz sintética.\n{CRITERIO}\n")
     (base / "subida.txt").write_text(texto, encoding="utf-8")
     meta.update(titulo=elegido, descripcion=desc, cta=meta.get("cta", ""))
     escribir(base / "meta.json", meta)

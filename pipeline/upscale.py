@@ -25,7 +25,7 @@ def main():
     ap.add_argument("salida")
     ap.add_argument("--via-1080", action="store_true")
     a = ap.parse_args()
-    r = subprocess.run(comando(a.entrada, a.salida, a.via_1080), capture_output=True, text=True)
+    r = subprocess.run(comando(a.entrada, a.salida, a.via_1080), capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         sys.exit(r.stderr[-400:])
     print(a.salida)

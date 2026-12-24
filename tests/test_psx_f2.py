@@ -23,7 +23,7 @@ from pipeline import psx_plan, character_psx, cut_voice_es, finish_psx, qa_lowpo
 
 
 def run(*args,expected=0):
-    result=subprocess.run([str(a) for a in args],capture_output=True,text=True)
+    result=subprocess.run([str(a) for a in args],capture_output=True,encoding="utf-8", text=True)
     if result.returncode!=expected:
         try:
             detail=json.loads(result.stdout).get('reasons',[])
@@ -86,12 +86,12 @@ class PlanTests(unittest.TestCase):
 
     def test_cli_proposal_and_style_gate(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
-            path=Path(directory); w=words(); (path/"words.json").write_text(json.dumps(w))
-            (path/"meta.json").write_text('{"estilo":"psx"}')
+            path=Path(directory); w=words(); (path/"words.json").write_text(json.dumps(w), encoding="utf-8")
+            (path/"meta.json").write_text('{"estilo":"psx"}', encoding="utf-8")
             run(sys.executable,"-I",ROOT/"pipeline/shot_plan.py",path/"words.json","--estilo","psx",
                 "--plan-out",path/"plan.json")
             self.assertEqual(plan_check.check_shots(path,27),[])
-            shots=json.loads((path/"shots.json").read_text())
+            shots=json.loads((path/"shots.json").read_text(encoding="utf-8"))
             self.assertTrue(all(a["end_frame"]+1==b["start_frame"] for a,b in zip(shots,shots[1:])))
             self.assertTrue(plan_check.check_shots(path,27,estilo="actual"))
 
@@ -166,9 +166,9 @@ class AudioTests(unittest.TestCase):
             with wave.open(str(root/"voz.wav"),'wb') as wav:
                 wav.setparams((1,2,sample_rate,0,'NONE','not compressed')); wav.writeframes(values.tobytes())
             w=[{"word":"uno","start":.3,"end":.45},{"word":"dos","start":1,"end":1.15}]
-            (root/"input.json").write_text(json.dumps(w))
+            (root/"input.json").write_text(json.dumps(w), encoding="utf-8")
             run(sys.executable,"-I",ROOT/"pipeline/cut_voice_es.py",root/"voz.wav","--words",root/"input.json","--objetivo","3.4")
-            report=json.loads((root/"voice_cut_report.json").read_text())
+            report=json.loads((root/"voice_cut_report.json").read_text(encoding="utf-8"))
             self.assertAlmostEqual(report["achieved_wps"],3.4,places=2)
             with wave.open(str(root/"voz_cut.wav"),'rb') as wav:
                 cut=array.array('h',wav.readframes(wav.getnframes()))
@@ -241,7 +241,7 @@ class BlenderDataTests(unittest.TestCase):
     def test_obj_parser_excludes_helpers_and_handles_negative_indices(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             path=Path(directory)/"base.obj"
-            path.write_text("v 0 0 0\nv 1 0 0\nv 0 2 1\ng body\nf -3 -2 -1\ng helper-test\nf 1 2 3\n")
+            path.write_text("v 0 0 0\nv 1 0 0\nv 0 2 1\ng body\nf -3 -2 -1\ng helper-test\nf 1 2 3\n", encoding="utf-8")
             vertices,faces=self.cast.load_base(path)
             self.assertEqual(len(faces),1);self.assertAlmostEqual(max(v[2] for v in vertices),1.76)
 
@@ -289,7 +289,7 @@ class GateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             short=Path(directory);meta=short/'meta.json'
             for style,count in [('actual',4),('psx',4)]:
-                meta.write_text(json.dumps({'estilo':style}))
+                meta.write_text(json.dumps({'estilo':style}), encoding="utf-8")
                 ok=SimpleNamespace(stdout='{"passed":true}',stderr='',returncode=0)
                 with patch.object(finish_gate.subprocess,'run',return_value=ok) as proc:
                     self.assertEqual(finish_gate.run_qa(short,short/'final.mp4'),(True,''))
@@ -313,8 +313,8 @@ class GateTests(unittest.TestCase):
             for complete in (False,True):
                 out=Path(directory)/str(complete)
                 count,duration=module.build(out,complete)
-                plan=json.loads((out/'plan.json').read_text())
-                w=json.loads((out/'words.json').read_text())
+                plan=json.loads((out/'plan.json').read_text(encoding="utf-8"))
+                w=json.loads((out/'words.json').read_text(encoding="utf-8"))
                 errors=psx_plan.validate(plan,w,duration)
                 self.assertEqual(bool(errors),not complete)
                 self.assertEqual(count,18 if complete else 8)
@@ -338,7 +338,7 @@ class VideoGateTests(unittest.TestCase):
         manifest=directory/'frames.ffconcat'
         manifest.write_text('ffconcat version 1.0\n'+''.join(
             f"file '{p.name}'\nduration {duration}\n" for p,duration in zip(files,durations))+
-            f"file '{files[-1].name}'\n")
+            f"file '{files[-1].name}'\n", encoding="utf-8")
         video=directory/'final.mp4'
         run('ffmpeg','-v','error','-y','-safe','0','-f','concat','-i',manifest,'-t',sum(durations),
             '-vf',f'fps={fps},scale=1080:1920:flags=neighbor,setsar=1','-c:v','libx264rgb','-crf','0','-preset','fast',video)
@@ -346,7 +346,7 @@ class VideoGateTests(unittest.TestCase):
 
     def check(self,video,expected):
         result=run(sys.executable,'-I',ROOT/'pipeline/qa_lowpoly_psx.py',video,'--json',expected=expected)
-        (video.parent/'qa.json').write_text(result.stdout)
+        (video.parent/'qa.json').write_text(result.stdout, encoding="utf-8")
         return json.loads(result.stdout)
 
     def test_synthetic_cut_detection_and_negative(self):

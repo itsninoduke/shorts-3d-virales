@@ -100,9 +100,9 @@ class Puerta(unittest.TestCase):
             d = self.preparar(t)
             aprobacion.aprobar(d)
             aprobacion.requerir(d)  # vigente
-            plan = json.loads((d / "plan.json").read_text())
+            plan = json.loads((d / "plan.json").read_text(encoding="utf-8"))
             plan[0]["lugar"] = "otro"
-            (d / "plan.json").write_text(json.dumps(plan))
+            (d / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
             with self.assertRaises(ValueError) as ctx:
                 aprobacion.requerir(d)
             self.assertIn("caducó", str(ctx.exception))
@@ -128,10 +128,10 @@ class Puerta(unittest.TestCase):
     def test_no_aprueba_si_variedad_falla(self):
         with tempfile.TemporaryDirectory() as t:
             d = hacer_short(t)
-            plan = json.loads((d / "plan.json").read_text())
+            plan = json.loads((d / "plan.json").read_text(encoding="utf-8"))
             for s in plan:
                 s["lugar"] = "sala"
-            (d / "plan.json").write_text(json.dumps(plan))
+            (d / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
             storyboard.construir(d)
             with self.assertRaises(ValueError) as ctx:
                 aprobacion.aprobar(d, sin_clay=True)
@@ -168,7 +168,7 @@ class Clay(unittest.TestCase):
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=f=300:d=1", str(d / "voz.wav")], check=True)
             out, nota = clay.ensamblar(d, fr, 30)
             probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_type", "-of", "json", str(out)],
-                                   capture_output=True, text=True).stdout
+                                   capture_output=True, encoding="utf-8", text=True).stdout
             streams = json.loads(probe)["streams"]
             v = next(s for s in streams if s["codec_type"] == "video")
             self.assertEqual((v["width"], v["height"]), (540, 960))
@@ -183,7 +183,7 @@ class Clay(unittest.TestCase):
             self.assertIn("sin-clay", str(ctx.exception.code))
 
     def test_etapa_clay_script_parsea(self):
-        compile((ROOT / "blender" / "etapa_clay.py").read_text(), "etapa_clay.py", "exec")
+        compile((ROOT / "blender" / "etapa_clay.py").read_text(encoding="utf-8"), "etapa_clay.py", "exec")
 
 
 class Entregar(unittest.TestCase):
@@ -200,7 +200,7 @@ class Entregar(unittest.TestCase):
 
 class Comandos(unittest.TestCase):
     def test_registrados(self):
-        out = subprocess.run([sys.executable, str(ROOT / "pipeline" / "studio.py"), "--help"], capture_output=True, text=True).stdout
+        out = subprocess.run([sys.executable, str(ROOT / "pipeline" / "studio.py"), "--help"], capture_output=True, encoding="utf-8", text=True).stdout
         for c in ("storyboard", "clay", "aprobar", "entregar"):
             self.assertIn(c, out)
 

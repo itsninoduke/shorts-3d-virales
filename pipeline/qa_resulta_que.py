@@ -10,14 +10,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qa_cifras  # noqa: E402
-from pipeline.resulta_que import elegir, render, subida  # noqa: E402
+from pipeline.resulta_que import elegir, jurado, render, subida  # noqa: E402
 from pipeline.resulta_que.comun import TARJETA_MAX, TARJETA_MIN, TOLERANCIA_TARJETA, leer  # noqa: E402
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
 def medir(video):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
                         "format=duration,bit_rate:stream=codec_type,width,height,r_frame_rate,nb_frames", "-of", "json",
-                        str(video)], capture_output=True, text=True, check=True)
+                        str(video)], capture_output=True, text=True, check=True, encoding="utf-8", errors="replace")
     d = json.loads(r.stdout)
     v = next(s for s in d["streams"] if s["codec_type"] == "video")
     a, b = v["r_frame_rate"].split("/")
@@ -27,14 +30,14 @@ def medir(video):
 
 def pico(video):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-af", "loudnorm=print_format=json", "-f", "null",
-                        "-"], capture_output=True, text=True)
+                        "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
     return float(m["input_i"]), float(m["input_tp"])
 
 
 def negros(video):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vf", "blackdetect=d=0.03:pix_th=0.10", "-an",
-                        "-f", "null", "-"], capture_output=True, text=True)
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return re.findall(r"black_start:\s*([\d.]+)", r.stderr)
 
 
@@ -73,6 +76,10 @@ def revisar(base, video):
     duros, av = elegir.chequear(base)
     fallos += duros
     avisos += av
+    fallos += [f"tarjeta {n}: el jurado vio una MARCA y no cambió (cámbiala o recórtala y repite el jurado)"
+               for n in jurado.marcas_sin_cambiar(base)]
+    avisos.append("revisa hoja_final.jpg: ¿alguna tarjeta muestra un logo, marca gráfica o personaje de terceros? "
+                  "Si sí, cámbiala o recórtala (formatos/resulta-que.md)")
     lufs, tp = pico(video)
     if abs(lufs + 17) > 1.5:
         fallos.append(f"{lufs:.1f} LUFS (-17 ± 1,5)")

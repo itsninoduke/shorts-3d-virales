@@ -20,6 +20,9 @@ import os
 import re
 import sys
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "recursos" / "capcut_seed" / "draft_base.json"

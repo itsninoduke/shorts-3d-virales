@@ -43,7 +43,7 @@ def run(args, studio):
     if fmt == "roblox-premium":
         print("Planos: 4–12 en 26–45 s, de 2 a 16 s; corta al empezar una frase. La cámara nunca se detiene.")
     elif fmt == "roblox":
-        print("Planos: 30–60 en 45–60 s; mediana 0,8–1,6 s. Puedes usar start_s/end_s para reacciones.")
+        print("Planos: 30–60 en 35–60 s; mediana 0,8–1,6 s. Puedes usar start_s/end_s para reacciones.")
     elif fmt == "cartoon":
         print("Planos: 35–70, 0,8–2 s, mediana 0,8–1,8 s\n")
     elif fmt == "3d-animado":

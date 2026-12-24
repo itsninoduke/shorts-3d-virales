@@ -15,11 +15,24 @@ import tempfile
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 import zipfile
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENT = "LaFabrica-Cartoon/1.0 (recursos educativos Blender)"
 PACKS = ("car-kit", "city-kit-suburban", "nature-kit")
 ALLOWED = {"api.polyhaven.com", "dl.polyhaven.org", "cdn.polyhaven.com", "kenney.nl", "www.kenney.nl"}
+
+
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
 
 
 def validate_url(url):
@@ -30,7 +43,7 @@ def validate_url(url):
 
 
 def read_url(url):
-    with urlopen(Request(validate_url(url), headers={"User-Agent": AGENT}), timeout=60) as response:
+    with urlopen(Request(validate_url(url), headers={"User-Agent": AGENT}), timeout=60, context=_tls()) as response:
         validate_url(response.url)
         return response.read()
 
@@ -58,7 +71,7 @@ def download(url, path, expected_size=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         part = Path(tmp)/"descarga"
-        with urlopen(Request(validate_url(url), headers={"User-Agent": AGENT}), timeout=120) as response:
+        with urlopen(Request(validate_url(url), headers={"User-Agent": AGENT}), timeout=120, context=_tls()) as response:
             validate_url(response.url)
             with part.open("wb") as out:
                 shutil.copyfileobj(response, out)
@@ -113,7 +126,7 @@ def kenney(pack, destination):
     extract_zip(archive, folder/"modelos")
     return {"id": pack, "provider": "Kenney", "source": page, "license": "CC0-1.0",
             "license_url": "https://creativecommons.org/publicdomain/zero/1.0/", "download": url,
-            "path": str(folder.relative_to(destination)), "author": "Kenney"}
+            "path": folder.relative_to(destination).as_posix(), "author": "Kenney"}
 
 
 def candidates(tree, path=()):
@@ -147,7 +160,7 @@ def polyhaven(asset, destination, resolution="1k"):
     return {"id": asset, "provider": "Poly Haven", "source": "https://polyhaven.com/a/"+asset,
             "license": "CC0-1.0", "license_url": "https://polyhaven.com/license",
             "author": info.get("authors", {}), "download": entry["url"],
-            "path": str((folder/filename).relative_to(destination))}
+            "path": (folder/filename).relative_to(destination).as_posix()}
 
 
 def main():

@@ -234,13 +234,13 @@ def test_cloud_box_reintenta_el_put_con_el_otro_content_type():
 
 
 def test_datos_reales_del_proyecto_pisan_los_del_calco(tmp_path):
-    codigo = "import os,sys; sys.path.insert(0,'%s'); import charts_doc_real as G; print(len(G.PAISES))" % (RAIZ / 'pipeline')
+    codigo = "import os,sys; sys.path.insert(0,%r); import charts_doc_real as G; print(len(G.PAISES))" % str(RAIZ / 'pipeline')
     d = _proyecto(tmp_path)
     datos = json.loads((d / 'datos_reales.json').read_text(encoding='utf-8'))
     datos['paises'] = datos['paises'][:7]
     (d / 'datos_reales.json').write_text(json.dumps(datos), encoding='utf-8')
     env = dict(__import__('os').environ, DOC_DATOS_REALES=str(d / 'datos_reales.json'))
-    r = subprocess.run([sys.executable, '-I', '-c', codigo], env=env, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, '-I', '-c', codigo], env=env, capture_output=True, encoding="utf-8", text=True)
     assert r.stdout.strip() == '7', r.stderr
 
 
@@ -272,7 +272,7 @@ def test_critic_solo_deja_pasar_con_aceptacion_humana_vigente(tmp_path):
     (d / 'stills').mkdir()
     cuadro = d / 'stills/shot_01.png'
     Image.new('RGB', (90, 160), 'red').save(cuadro)
-    (d / 'shots.json').write_text(json.dumps([{'id': 1}]))
+    (d / 'shots.json').write_text(json.dumps([{'id': 1}]), encoding="utf-8")
     rondas.registrar(d, 'stills', veredicto(notas={1: 5}))
     rondas.registrar(d, 'stills', veredicto(notas={1: 5}))
     critic.save_gate(d, False, {'shots': [{'id': 1, 'promedio': 5}]}, ['Plano #1: 5/10'], 'auto')

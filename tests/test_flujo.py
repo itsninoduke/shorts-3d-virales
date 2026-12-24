@@ -21,7 +21,7 @@ class Flujo(unittest.TestCase):
         self._t.cleanup()
 
     def studio(self, *a):
-        return subprocess.run([sys.executable, str(STUDIO), *a], cwd=self.base, capture_output=True, text=True)
+        return subprocess.run([sys.executable, str(STUDIO), *a], cwd=self.base, capture_output=True, encoding="utf-8", text=True)
 
     def meta(self, slug):
         return json.loads((self.base / "shorts" / slug / "meta.json").read_text(encoding="utf-8"))
@@ -30,7 +30,7 @@ class Flujo(unittest.TestCase):
         for slug, titulo in (("sueno", "Por qué te da sueño después de comer"), ("bostezo", "")):
             d = self.base / "shorts" / slug
             d.mkdir(parents=True)
-            (d / "meta.json").write_text(json.dumps({"slug": slug, "titulo": titulo, "formato": "low-poly"}))
+            (d / "meta.json").write_text(json.dumps({"slug": slug, "titulo": titulo, "formato": "low-poly"}), encoding="utf-8")
         r = self.studio("ideas", "--formato", "low-poly")
         self.assertEqual(r.returncode, 0, r.stderr)
         data = json.loads((self.base / "ideas.json").read_text(encoding="utf-8"))

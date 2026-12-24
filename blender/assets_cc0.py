@@ -176,7 +176,7 @@ def material_pbr(asset, escala_m=4.0, tinte=None, modo="MULTIPLY", fac=1.0):
 def cielo(banda, giro=0.0, fuerza=1.0, tinte=None):
     """Mundo con HDRI de Poly Haven según la banda de la receta: dia / atardecer / noche (lampara y neon = noche)."""
     import json
-    mapa = json.loads((ruta() / "hdri.json").read_text())
+    mapa = json.loads((ruta() / "hdri.json").read_text(encoding="utf-8"))
     clave = {"dia": "dia", "atardecer": "atardecer"}.get(banda, "noche")
     f = sorted(glob.glob(str(ruta() / "hdri" / (mapa[clave] + "_*.hdr"))))
     if not f:

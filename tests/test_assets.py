@@ -57,7 +57,7 @@ class AssetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = assets.cargar_catalogo()
-        cls.fichas = json.loads(qa.LICENSES.read_text())['assets']
+        cls.fichas = json.loads(qa.LICENSES.read_text(encoding="utf-8"))['assets']
 
     def setUp(self):
         # Toda escritura de pruebas W03 queda dentro del worktree.
@@ -114,7 +114,7 @@ class AssetTests(unittest.TestCase):
 
     def test_gate_cli_returns_failure_without_ficha(self):
         c,f = self.folder/'catalogo.json', self.folder/'fichas.json'
-        c.write_text(json.dumps({'assets':[self.asset]})); f.write_text('{"assets":{}}')
+        c.write_text(json.dumps({'assets':[self.asset]}), encoding="utf-8"); f.write_text('{"assets":{}}', encoding="utf-8")
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             self.assertEqual(qa.main(['--catalogo',str(c),'--fichas',str(f)]),1)
 
@@ -148,7 +148,7 @@ class AssetTests(unittest.TestCase):
 
     def test_unlisted_payload_is_rejected(self):
         spec,net=self.fixture();down.instalar(self.asset,[spec],self.folder,net,fichas=self.fichas)
-        (self.folder/self.asset['id']/'extra.txt').write_text('unlisted')
+        (self.folder/self.asset['id']/'extra.txt').write_text('unlisted', encoding="utf-8")
         with self.assertRaises(qa.LicenseError):assets.ruta(self.asset['id'],cache=self.folder)
 
     def test_wrong_hash_leaves_no_installation(self):
@@ -226,9 +226,9 @@ class AssetTests(unittest.TestCase):
 
     def test_mtl_options_and_filenames_with_spaces(self):
         (self.folder/'color red.png').write_bytes(b'image')
-        p=self.folder/'model.mtl';p.write_text('map_Kd -s 1 1 1 -clamp on "color red.png"\n')
+        p=self.folder/'model.mtl';p.write_text('map_Kd -s 1 1 1 -clamp on "color red.png"\n', encoding="utf-8")
         qa.escanear(p)
-        p.write_text('map_Kd -unknown 1 color.png')
+        p.write_text('map_Kd -unknown 1 color.png', encoding="utf-8")
         with self.assertRaises(qa.LicenseError):qa.escanear(p)
 
     def test_obj_mtl_whitespace_does_not_bypass_reference_scan(self):
@@ -236,7 +236,7 @@ class AssetTests(unittest.TestCase):
                               ('model.obj','mtllib\t../../outside.mtl'),
                               ('model.mtl','bump\t../../outside.png'),
                               ('model.obj','csh run-command')]:
-            p=self.folder/filename;p.write_text(text)
+            p=self.folder/filename;p.write_text(text, encoding="utf-8")
             with self.subTest(text=text),self.assertRaises(qa.LicenseError):qa.escanear(p)
 
     def test_blender_external_image_is_rejected(self):
@@ -359,7 +359,7 @@ class AssetTests(unittest.TestCase):
 
     def test_blender_module_imports_without_bpy(self):
         self.assertNotIn('bpy',blender.__dict__)
-        compile((ROOT/'blender/importar_asset.py').read_text(), 'importar_asset.py','exec')
+        compile((ROOT/'blender/importar_asset.py').read_text(encoding="utf-8"), 'importar_asset.py','exec')
 
     def test_blender_scale_pivot_and_assembly_preserve_proportions(self):
         scale,offset=blender.transformacion_limites((10,20,30),(12,24,36),3)

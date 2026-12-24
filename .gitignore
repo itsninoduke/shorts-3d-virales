@@ -50,7 +50,7 @@ _w24_cache/
 recursos/assets-3d/cache/makehuman/
 pruebas-nube/W20-v1/pk
 pruebas-nube/W20-v1/*.tar
-pruebas-nube/W20-v1/air_out*
+pruebas-nube/W20-v1/*_out*
 recursos/psx/_retratos
 ejemplos/calco-vasos/hombre.glb
 ejemplos/calco-fijacion/autos-ia/
@@ -69,4 +69,5 @@ pruebas_w23/voz_v2/*.wav
 recursos/humanos-w23/*.glb
 
 # resulta-que: el fondo se renderiza en tu equipo (blender/parkour_voxel.py)
-recursos/resulta-que/fondo/
+recursos/resulta-que/fondo/*
+!recursos/resulta-que/fondo/parkour.mp4

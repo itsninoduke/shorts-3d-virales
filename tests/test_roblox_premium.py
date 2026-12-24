@@ -109,7 +109,7 @@ class Nuevo(unittest.TestCase):
     def test_new_premium_y_guion_de_ejemplo_pasa_lint(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = subprocess.run([sys.executable, str(ROOT / "pipeline/studio.py"), "new", "demo-prem", "roblox", "--premium"],
-                               cwd=tmp, capture_output=True, text=True)
+                               cwd=tmp, capture_output=True, encoding="utf-8", text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             d = next(Path(tmp).rglob("demo-prem/meta.json"), None) or ROOT / "shorts/demo-prem/meta.json"
             meta = json.loads(d.read_text(encoding="utf-8"))
@@ -120,7 +120,7 @@ class Nuevo(unittest.TestCase):
     def test_premium_solo_en_roblox(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = subprocess.run([sys.executable, str(ROOT / "pipeline/studio.py"), "new", "x-prem", "cartoon", "--premium"],
-                               cwd=tmp, capture_output=True, text=True)
+                               cwd=tmp, capture_output=True, encoding="utf-8", text=True)
             self.assertNotEqual(r.returncode, 0)
 
 
@@ -157,7 +157,7 @@ def test_new_premium_en_roblox_crea_roblox_premium(tmp_path):
     import subprocess
     studio = Path(__file__).resolve().parents[1] / "pipeline/studio.py"
     r = subprocess.run([sys.executable, str(studio), "new", "r", "roblox", "--premium"], cwd=tmp_path,
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", text=True)
     assert r.returncode == 0, r.stderr
     meta = _json.loads((tmp_path / "shorts/r/meta.json").read_text(encoding="utf-8"))
     assert meta["formato"] == "roblox-premium" and not meta.get("premium")

@@ -55,7 +55,7 @@ def sonda(path):
 def pico_db(path):
     import re
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = re.search(r"max_volume:\s*(-?[\d.]+) dB", r.stderr)
     return float(m.group(1)) if m else 0.0
 
@@ -215,14 +215,14 @@ def construir_borrador(info, nombre, destino):
     meta["draft_timeline_materials_size_"] = tam
     (destino / "draft_meta_info.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     (destino / "draft_settings").write_text(
-        f"[General]\ndraft_create_time={int(time.time())}\ndraft_last_edit_time={int(time.time())}\nreal_edit_keys=1\nreal_edit_seconds=1\n")
+        f"[General]\ndraft_create_time={int(time.time())}\ndraft_last_edit_time={int(time.time())}\nreal_edit_keys=1\nreal_edit_seconds=1\n", encoding="utf-8")
     (destino / "draft_virtual_store.json").write_text(json.dumps({"draft_materials": [], "draft_virtual_store": [
         {"type": 0, "value": [{"creation_time": 0, "display_name": "", "filter_type": 0, "id": "", "import_time": 0,
                                "import_time_us": 0, "sort_sub_type": 0, "sort_type": 0, "subdraft_filter_type": 0}]},
-        {"type": 1, "value": []}, {"type": 2, "value": []}]}))
+        {"type": 1, "value": []}, {"type": 2, "value": []}]}), encoding="utf-8")
     (destino / "timeline_layout.json").write_text(json.dumps({"dockItems": [{"dockIndex": 0, "ratio": 1, "timelineIds": [uid()],
-                                                                             "timelineNames": ["Timeline 01"]}], "layoutOrientation": 1}))
-    (destino / "performance_opt_info.json").write_text('{"manual_cancle_precombine_segs":null,"need_auto_precombine_segs":null}')
+                                                                             "timelineNames": ["Timeline 01"]}], "layoutOrientation": 1}), encoding="utf-8")
+    (destino / "performance_opt_info.json").write_text('{"manual_cancle_precombine_segs":null,"need_auto_precombine_segs":null}', encoding="utf-8")
     return {"draft_id": draft_id, "tracks": tracks, "meta": meta}
 
 

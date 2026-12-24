@@ -46,8 +46,8 @@ class Estimador(unittest.TestCase):
             subprocess.run([sys.executable, str(STUDIO), "new", "x", "cartoon"], cwd=base, capture_output=True)
             d = base / "shorts" / "x"
             (d / "shots.json").write_text(json.dumps([{"id": i, "start_frame": i * 30 + 1, "end_frame": i * 30 + 30,
-                                                       "lugar": f"l{i % 3}"} for i in range(40)]))
-            r = subprocess.run([sys.executable, str(STUDIO), "estimar", "x", "--json"], cwd=base, capture_output=True, text=True)
+                                                       "lugar": f"l{i % 3}"} for i in range(40)]), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(STUDIO), "estimar", "x", "--json"], cwd=base, capture_output=True, encoding="utf-8", text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             e = json.loads(r.stdout)
             self.assertEqual((e["planos"], e["cuadros"], e["lugares"]), (40, 1200, 3))
@@ -110,7 +110,7 @@ class Cola(unittest.TestCase):
     def test_cola_cli(self):
         with tempfile.TemporaryDirectory() as t:
             base = Path(t)
-            run = lambda *a: subprocess.run([sys.executable, str(STUDIO), *a], cwd=base, capture_output=True, text=True)
+            run = lambda *a: subprocess.run([sys.executable, str(STUDIO), *a], cwd=base, capture_output=True, encoding="utf-8", text=True)
             run("new", "uno", "low-poly")
             self.assertEqual(run("cola", "add", "uno").returncode, 0)
             self.assertNotEqual(run("cola", "add", "no-existe").returncode, 0)
@@ -122,16 +122,16 @@ class Modo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
             (d / "frames").mkdir()
-            (d / "shots.json").write_text(json.dumps([{"id": 1, "start_frame": 1, "end_frame": 5}]))
-            (d / "meta.json").write_text(json.dumps({"formato": "low-poly"}))
-            (d / "frames" / "render.json").write_text(json.dumps({"shots": {"1": {"epoch": 1e12, "forzado": False, "modo": "rapido"}}}))
+            (d / "shots.json").write_text(json.dumps([{"id": 1, "start_frame": 1, "end_frame": 5}]), encoding="utf-8")
+            (d / "meta.json").write_text(json.dumps({"formato": "low-poly"}), encoding="utf-8")
+            (d / "frames" / "render.json").write_text(json.dumps({"shots": {"1": {"epoch": 1e12, "forzado": False, "modo": "rapido"}}}), encoding="utf-8")
             errs = finish_gate.check_render(d, None)
             self.assertTrue(any("borrador" in e for e in errs), errs)
-            (d / "frames" / "render.json").write_text(json.dumps({"shots": {"1": {"epoch": 1e12, "forzado": False, "modo": "calidad"}}}))
+            (d / "frames" / "render.json").write_text(json.dumps({"shots": {"1": {"epoch": 1e12, "forzado": False, "modo": "calidad"}}}), encoding="utf-8")
             self.assertFalse(any("borrador" in e for e in finish_gate.check_render(d, None)))
 
     def test_render_modo_opcion_existe_y_avisa(self):
-        r = subprocess.run([sys.executable, str(STUDIO), "render", "--help"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(STUDIO), "render", "--help"], capture_output=True, encoding="utf-8", text=True)
         self.assertIn("--modo", r.stdout)
 
 

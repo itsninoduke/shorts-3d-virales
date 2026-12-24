@@ -12,7 +12,7 @@ def estimar(base):
     chars = len(guion.get("texto", "")) if len(guion.get("clausulas", [])) > 1 else 600
     return {"formato": "resulta-que", "minutos_claude": 30, "piso_minutos": 25, "caza_min": "12 + 4 de relleno + 4 de re-caza",
             "render_min": 3, "tomas_voz": 2, "caracteres_fish": 2 * chars, "creditos_imagen_video": 0,
-            "nota": "La primera vez se suma el fondo de parkour (se renderiza una sola vez)."}
+            "nota": "El zip trae el fondo de parkour; solo si falta se renderiza una vez con Blender (1-3 min)."}
 
 
 def dispatch(studio, args):

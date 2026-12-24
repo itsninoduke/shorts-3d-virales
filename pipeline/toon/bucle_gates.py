@@ -1,4 +1,4 @@
-"""Gates del bucle gratis en la Air: ocupación del sujeto, plano vacío, luz por receta y auto-exposición.
+"""Gates del bucle gratis en local: ocupación del sujeto, plano vacío, luz por receta y auto-exposición.
 Uso: python3 bucle_gates.py <short_dir> <carpeta_stills> [--exposicion]   (escribe metricas_bucle.json en stills)."""
 import json
 import sys
@@ -17,7 +17,7 @@ def medir(short_dir, stills):
         img, ck = stills / f"shot_{i:02d}.png", stills / f"shot_{i:02d}.check.json"
         if not img.exists():
             continue
-        check = json.loads(ck.read_text()) if ck.exists() else {}
+        check = json.loads(ck.read_text(encoding="utf-8")) if ck.exists() else {}
         checks[p["id"]] = check
         espera = bool(p.get("actores"))
         v, motivo = gates.plano_vacio(img, check, espera_sujeto=espera)

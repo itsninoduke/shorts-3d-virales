@@ -22,7 +22,7 @@ from pipeline import finish_psx as finish, qa_look as qa, render, studio, finish
 
 
 def run(*args):
-    proc = subprocess.run([str(a) for a in args], capture_output=True, text=True)
+    proc = subprocess.run([str(a) for a in args], capture_output=True, encoding="utf-8", text=True)
     if proc.returncode:
         raise AssertionError(f"Comando falló ({proc.returncode}): {proc.stderr[-2000:]} {proc.stdout[-2000:]}")
     return proc
@@ -270,7 +270,7 @@ class VideoTests(unittest.TestCase):
             run("ffmpeg", "-v", "error", "-y", "-i", self.video, "-t", 1, "-vf", filter_expr,
                 "-an", "-c:v", "libx264rgb", "-crf", 0, "-preset", "fast", video)
             proc = subprocess.run([sys.executable, "-I", str(ROOT / "pipeline/qa_look.py"), str(video), "--json"],
-                                  capture_output=True, text=True)
+                                  capture_output=True, encoding="utf-8", text=True)
             self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
             result = json.loads(proc.stdout)
             self.assertFalse(result["passed"])
@@ -278,7 +278,7 @@ class VideoTests(unittest.TestCase):
 
     def test_missing_video_is_json_failure(self):
         proc = subprocess.run([sys.executable, "-I", str(ROOT / "pipeline/qa_look.py"),
-                               str(self.artifacts / "missing.mp4"), "--json"], capture_output=True, text=True)
+                               str(self.artifacts / "missing.mp4"), "--json"], capture_output=True, encoding="utf-8", text=True)
         self.assertEqual(proc.returncode, 1)
         self.assertEqual(json.loads(proc.stdout)["status"], "FALLA")
 

@@ -14,17 +14,18 @@ Puntúa cada plano de 1 a 10 en composición, claridad, estilo e interés. Resul
 """
 import argparse
 import json
-import shutil
 import subprocess
 import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from claude_cli import buscar_claude
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-PY = "py" if os.name == "nt" else "python3"   # comando de Python que se muestra en los mensajes
+PY = f'"{sys.executable}"' if os.name == "nt" else "python3"   # en Windows, el Python que está corriendo
+PS = " (en PowerShell, pon & delante)" if os.name == "nt" else ""   # la orden empieza por una ruta entre comillas
 
 PASS_THRESHOLD = 7
 MAX_RONDAS = 4  # regla del formato low-poly: máximo 4 rondas por plano
@@ -162,20 +163,20 @@ def build_prompt(short_dir: Path, stills: list[Path], formato: str) -> str:
 
 def run_auto(short_dir: Path, stills: list[Path], formato: str) -> dict | None:
     """Revisor independiente: una sesión nueva de Claude Code que solo puede leer archivos."""
-    claude = shutil.which("claude")
+    claude = buscar_claude()
     if not claude:
-        print("No encuentro `claude` en el PATH (instala Claude Code). Usa --result con un JSON.",
+        print("No encuentro Claude Code (ni en el PATH ni en CLAUDE_CODE_EXECPATH): instálalo, o usa --result con un JSON.",
               file=sys.stderr)
         return None
     prompt = build_prompt(short_dir, stills, formato)
     stills_dir = stills[0].parent.resolve()
     ref_dirs = sorted({str(p.parent) for p in calco_refs(short_dir).values()})
-    cmd = [claude, "-p", prompt,
+    cmd = [claude, "-p",
            "--tools", "Read", "--allowedTools", "Read",
            "--add-dir", str(stills_dir), *[x for d in ref_dirs for x in ("--add-dir", d)],
            "--output-format", "text", "--no-session-persistence", "--strict-mcp-config"]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S,
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=TIMEOUT_S,
                            cwd=str(stills_dir), encoding="utf-8", errors="replace")
     except subprocess.TimeoutExpired:
         print(f"El revisor tardó más de {TIMEOUT_S} s.", file=sys.stderr)
@@ -353,11 +354,11 @@ def main():
         modo = "auto"
     else:
         print(f"\n  === CRITIC: {short_dir.name} ===\n")
-        print(f"  Recomendado: {PY} pipeline/critic.py <short> --auto (revisor independiente).")
+        print(f"  Recomendado: {PY} \"{Path(__file__).resolve()}\" <short> --auto (revisor independiente){PS}")
         print("  Modo manual: pasa este prompt a Claude.\n")
         print(build_prompt(short_dir, stills, formato))
-        print(f"\n  Luego: {PY} pipeline/critic.py {short_dir} --result respuesta.json"
-              " (queda marcado como manual)\n")
+        print(f"\n  Luego: {PY} \"{Path(__file__).resolve()}\" \"{short_dir}\" --result respuesta.json"
+              f" (queda marcado como manual){PS}\n")
         sys.exit(0)
 
     rondas = load_rondas(short_dir)

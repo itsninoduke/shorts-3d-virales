@@ -17,6 +17,12 @@ color. El escenario usa asfalto rugoso, vegetación densa, fachadas y coches con
 materiales PBR. Los modelos procedurales permiten trabajar sin descargas; revisa
 su aspecto en Blender antes de decidir si necesitas sustituirlos por modelos CC0.
 
+## Antes de publicar: audiencia
+YouTube pregunta si el video es contenido para niños, y la respuesta depende de cada short. Si va dirigido a niños
+(tema, personajes, lenguaje, miniatura), márcalo como contenido para niños; si va a adolescentes o adultos, que se note
+en el tema y el tono. Los personajes animados cuentan como señal. Criterio de YouTube:
+https://support.google.com/youtube/answer/9528076
+
 ## Parámetros
 
 | Parámetro | Valor |
@@ -131,8 +137,8 @@ Usa `accesorio=None`, `"gorra"`, `"sheriff"` o `"sol"` para cambiar accesorios.
 | `interior_coche()` | Volante, salpicadero, instrumentos y asientos; incluido en `coche` |
 | `pueblo()` / `taller()` | Fachadas e interior con elevador, banco y luces |
 | `iluminar(noche=True)` | Luz nocturna; combina con asfalto mojado y lluvia |
-| `contador(0)` / `contador(7)` | «DÍAS SIN CHOQUE 0/7» y «7/7» |
-| `flecha_bombillas()` | Flecha curva y «NO CHOQUES CON ESTE ÁRBOL» |
+| `contador(3)` / `contador(12, texto_contador="VENTAS DE HOY", total=20)` | «DÍAS SEGUIDOS 3/7» y «VENTAS DE HOY 12/20» |
+| `flecha_bombillas(loc, texto_flecha)` | Flecha curva con bombillas y su rótulo; «MIRA AQUÍ» si no pones texto |
 | `velocidad(25)` / `cartel("TALLER →")` | Velocidad y rótulos verdes |
 | `grietas()` | Fisuras sobre el asfalto |
 | `efecto(tipo)` | `billetes`, `humo`, `impacto`, `radial` azul o `lluvia` |
@@ -170,7 +176,7 @@ Parte de un deseo concreto. Haz que tres intentos empeoren el problema y deja
 una pista visual del giro. Cierra con una imagen irónica, sin explicar la moraleja.
 
 - [Plantilla](../ejemplos/cartoon-demo/plantilla.txt): estructura por tiempos.
-- [El cartel](../ejemplos/cartoon-demo/guiones/el-cartel.txt): 133 palabras; el taller prospera con su advertencia.
+- [Fue un oso](../ejemplos/cartoon-demo/guiones/fue-un-oso.txt): 145 palabras; una excusa que crece hasta tener estatua.
 - [La multa](../ejemplos/cartoon-demo/guiones/la-multa.txt): 137 palabras; las normas tapan el parabrisas.
 - [El seguro](../ejemplos/cartoon-demo/guiones/el-seguro.txt): 139 palabras; el anuncio queda fuera de cobertura.
 

@@ -21,6 +21,9 @@ if __package__ in (None, ""):
 
 from pipeline.ia_video.common import load_project, loudness, lufs_objetivo, probe, run, timeline, write_json
 from pipeline.ia_video.montar import subtitle_events
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
 def frame(video, seconds):

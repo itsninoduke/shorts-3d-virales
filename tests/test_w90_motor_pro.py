@@ -408,6 +408,27 @@ def test_radar_solo_nombra_recetas_existentes(capas_radar):
     assert not errores, f"Recetas de foley inexistentes: {errores}"
 
 
+def test_todas_las_recetas_de_foley_suenan(monkeypatch):
+    np = pytest.importorskip("numpy")
+    monkeypatch.syspath_prepend(str(ROOT / "pipeline/toon"))
+    foley = _cargar("pipeline/toon/foley.py")
+    for nombre in foley.RECETAS:
+        x = foley.hacer(nombre, 3)
+        assert x.ndim == 1 and np.isfinite(x).all() and .3 < abs(x).max() <= 1.0, nombre
+        assert np.array_equal(x, foley.hacer(nombre, 3)), f"{nombre} cambia con la misma semilla"
+
+
+def test_el_resorte_baila_el_tono_y_se_apaga():
+    np = pytest.importorskip("numpy")
+    foley = _cargar("pipeline/toon/foley.py")
+    x, n = foley.hacer("resorte", 1, f=165, seg=.75), 2400
+    frec = np.fft.rfftfreq(1 << 15, 1 / foley.SR)
+    m = (frec > 60) & (frec < 520)
+    tono = [frec[m][abs(np.fft.rfft(x[i:i + n] * np.hanning(n), 1 << 15))[m].argmax()] for i in range(0, 6 * n, n)]
+    assert max(tono) - min(tono) > 30                                       # un golpe seco no baila
+    assert (x[-n:] ** 2).mean() < .01 * (x[:n] ** 2).mean()
+
+
 def test_radar_no_usa_archivos_de_audio(capas_radar):
     # k.f es una frecuencia del sintetizador; solo capa.f apunta a un archivo.
     errores = [ruta for ruta, capa in capas_radar if "f" in capa]
@@ -461,7 +482,7 @@ def corto(monkeypatch, tmp_path):
     def render(**k):
         pedidos.clear()
         args = SimpleNamespace(**{"slug": "corto", "shots": "all", "force": False, "cuadros": "", "cambiados": False, "muestras": None, **k})
-        cartoon.render(studio, args, d, json.loads((d / "meta.json").read_text()), cartoon.leer_planos(d / "planos.py"))
+        cartoon.render(studio, args, d, json.loads((d / "meta.json").read_text(encoding="utf-8")), cartoon.leer_planos(d / "planos.py"))
         return list(pedidos)
 
     return SimpleNamespace(d=d, cartoon=cartoon, studio=studio, render=render)
@@ -507,7 +528,7 @@ def test_recibir_no_borra_planos_locales_sin_limpiar(corto, tmp_path):
     corto.render()
     nube = tmp_path / "nube"
     (nube / "frames").mkdir(parents=True)
-    (nube / "frames/render.json").write_text((corto.d / "frames/render.json").read_text())
+    (nube / "frames/render.json").write_text((corto.d / "frames/render.json").read_text(encoding="utf-8"), encoding="utf-8")
     (nube / "corto_final.mp4").write_bytes(b"v")
     tar = tmp_path / "c.tar"
     with tarfile.open(tar, "w") as t:
@@ -529,6 +550,116 @@ def test_clay_dry_run_no_borra_ni_dibuja(corto, capsys):
     args = SimpleNamespace(slug="corto", shots="all", dry_run=True, medir=False, motivo=None, solo_ensamblar=False)
     corto.cartoon.clay(corto.studio, args, corto.d, {}, corto.cartoon.leer_planos(corto.d / "planos.py"))
     assert viejo.is_file() and capsys.readouterr().out.count("render_pro.py") == 2
+
+
+@pytest.mark.parametrize("gpu,salto", [([("0", 44.0)], False), ([], True)])
+def test_clay_dibuja_todos_los_cuadros_con_nvidia_y_deja_las_hojas(corto, monkeypatch, gpu, salto):
+    vistos, scripts = [], []
+    monkeypatch.setattr(corto.cartoon, "tarjetas", lambda: gpu)
+    def dibujar(d, planos, crudo, blender, muestras, escala, extra=(), partir=True):
+        vistos.append((len(planos), tuple(extra), partir))
+        for p in planos:
+            (crudo / p["plano"]).mkdir(parents=True, exist_ok=True)
+            (crudo / p["plano"] / "00000.png").write_bytes(b"x")
+        return []
+    monkeypatch.setattr(corto.cartoon, "dibujar", dibujar)
+    monkeypatch.setattr(corto.studio, "run_script", lambda n, a, **k: scripts.append((n, a)) or 0)
+    args = SimpleNamespace(slug="corto", shots="all", dry_run=False, medir=False, motivo=None, solo_ensamblar=False)
+    planos = corto.cartoon.leer_planos(corto.d / "planos.py")
+    assert corto.cartoon.clay(corto.studio, args, corto.d, {}, planos) is True
+    assert vistos == [(2, ("--salto", "3") if salto else (), not salto)]
+    assert [n for n, _ in scripts] == ["acabado_pro.py", "hojas_pro.py"] and "--planos" not in scripts[1][1]
+    (corto.d / "clay/hojas").mkdir(parents=True)
+    args.shots = "2"
+    corto.cartoon.clay(corto.studio, args, corto.d, {}, planos)
+    assert [n for n, _ in scripts[2:]] == ["acabado_pro.py", "hojas_pro.py"] and scripts[-1][1][-2:] == ["--planos", "02"]
+
+
+def test_clay_de_unos_planos_en_una_caja_nueva_da_hojas_sin_montar(corto, monkeypatch, capsys):
+    """Sin los demás planos no hay película que montar: antes se caía al buscar el primer cuadro del plano 01."""
+    scripts = []
+    def dibujar(d, planos, crudo, *a, **k):
+        for p in planos:
+            (crudo / p["plano"]).mkdir(parents=True, exist_ok=True)
+            (crudo / p["plano"] / "00030.png").write_bytes(b"x")
+        return []
+    monkeypatch.setattr(corto.cartoon, "tarjetas", lambda: [("0", 44.0)])
+    monkeypatch.setattr(corto.cartoon, "dibujar", dibujar)
+    monkeypatch.setattr(corto.studio, "run_script", lambda n, a, **k: scripts.append((n, a)) or 0)
+    args = SimpleNamespace(slug="corto", shots="2", dry_run=False, medir=False, motivo=None, solo_ensamblar=False)
+    assert corto.cartoon.clay(corto.studio, args, corto.d, {}, corto.cartoon.leer_planos(corto.d / "planos.py")) is True
+    assert [n for n, _ in scripts] == ["hojas_pro.py"] and "Sin clay.mp4" in capsys.readouterr().out
+
+
+def test_stills_saca_aparte_el_cuadro_del_medio_si_la_foto_es_otro_momento(corto, monkeypatch, capsys):
+    """El revisor del final puntúa el cuadro del medio: un plano con `foto` lo enseñaba por primera vez con la película ya pagada."""
+    dibujados, revelados = [], []
+    def dibujar(d, planos, crudo, blender, muestras, escala, extra=(), partir=True):
+        dibujados.append((crudo.name, {p["plano"]: extra(p) for p in planos}))
+        return []
+    monkeypatch.setattr(corto.cartoon, "dibujar", dibujar)
+    monkeypatch.setattr(corto.cartoon, "_revelar_fotos", lambda todos, cuales, crudo, destino, tam: revelados.append((destino, [p["plano"] for p in cuales])))
+    planos = corto.cartoon.leer_planos(corto.d / "planos.py")
+    planos[0]["foto"] = planos[0]["ini"] + .1
+    planos[1].pop("foto", None)
+    viejo = corto.d / "stills/medio/shot_02.png"
+    viejo.parent.mkdir(parents=True)
+    viejo.write_bytes(b"x")
+    args = SimpleNamespace(slug="corto", shots="all", muestras=None)
+    corto.cartoon.stills(corto.studio, args, corto.d, {}, planos)
+    n = round(planos[0]["fin"] * 30) - round(planos[0]["ini"] * 30)
+    assert dibujados == [("stills", {planos[0]["plano"]: ("--cuadros", "4"), planos[1]["plano"]: ("--momentos", "1")}),
+                         ("medio", {planos[0]["plano"]: ("--cuadros", str((n + 1) // 2))})]
+    assert revelados == [(corto.d / "stills", ["01", "02"]), (corto.d / "stills/medio", ["01"])]
+    assert not viejo.exists() and "cuadro del medio" in capsys.readouterr().out
+
+
+def _cuadros_de_prueba(carpeta, planos, paso=1, destello=None):
+    """Cuadros grises lisos: {plano: (primer cuadro global, cuántos)}; `destello` = (plano, cuadro local) con una mancha blanca."""
+    from PIL import Image
+    (carpeta).mkdir(parents=True, exist_ok=True)
+    (carpeta / "planos.json").write_text(json.dumps({p: {"g0": g0, "n": n, "clima": "dia"} for p, (g0, n) in planos.items()}), encoding="utf-8")
+    for p, (g0, n) in planos.items():
+        (carpeta / p).mkdir(exist_ok=True)
+        for i in range(0, n, paso):
+            im = Image.new("RGB", (54, 96), (90, 90, 90))
+            if destello == (p, i + 1):
+                im.paste((255, 255, 255), (9, 19, 36, 58))
+            im.save(carpeta / p / f"{g0 + i:05d}.png")
+
+
+def test_hojas_de_movimiento_cazan_el_cuadro_que_parpadea(tmp_path):
+    hojas = _cargar("pipeline/hojas_pro.py")
+    c, s = tmp_path / "pro", tmp_path / "hojas"
+    _cuadros_de_prueba(c, {"01": (0, 12), "02": (12, 11), "03": (23, 8)}, destello=("02", 5))
+    r = hojas.hojas(c, s)
+    assert [(x["plano"], x["cuadro"]) for x in r] == [("02", 5)] and r == json.loads((s / "fogonazos.json").read_text(encoding="utf-8"))
+    assert sorted(f.name for f in s.glob("*.jpg")) == ["corte_01_02.jpg", "corte_02_03.jpg", "mov_01.jpg", "mov_02.jpg", "mov_03.jpg"]
+    # rehacer un plano no toca las hojas de los demás ni olvida sus sospechas
+    for f in s.glob("*.jpg"):
+        f.write_bytes(b"vieja")
+    assert [x["plano"] for x in hojas.hojas(c, s, ["01"])] == ["02"]
+    assert sorted(f.name for f in s.glob("*.jpg") if f.read_bytes() != b"vieja") == ["corte_01_02.jpg", "mov_01.jpg"]
+    assert hojas.seguidos(c, s, "02", 4, 6).is_file()
+    with pytest.raises(ValueError, match="no tiene cuadros"):
+        hojas.seguidos(c, s, "02", 40, 50)
+
+
+def test_hojas_de_planos_salteados_no_inventan_cortes(tmp_path):
+    hojas = _cargar("pipeline/hojas_pro.py")
+    c, s = tmp_path / "pro", tmp_path / "hojas"
+    _cuadros_de_prueba(c, {"01": (0, 9), "02": (9, 9), "07": (60, 9)})
+    hojas.hojas(c, s)
+    assert sorted(f.name for f in s.glob("corte_*.jpg")) == ["corte_01_02.jpg"]
+
+
+def test_hojas_con_uno_de_cada_tres_y_pantalla_partida(tmp_path):
+    hojas = _cargar("pipeline/hojas_pro.py")
+    c, s = tmp_path / "pro", tmp_path / "hojas"
+    _cuadros_de_prueba(c, {"01": (0, 12), "a1": (12, 9), "a2": (12, 9), "04": (21, 9)}, paso=3, destello=("01", 4))
+    assert [n for n, _ in hojas.cuadros(c)["a1"]] == [1, 4, 7]
+    assert hojas.hojas(c, s) == []                              # con huecos no se puede decir que un cuadro parpadea
+    assert sorted(f.name for f in s.glob("corte_*.jpg")) == ["corte_01_a1.jpg", "corte_01_a2.jpg", "corte_a2_04.jpg"]
 
 
 def test_final_mas_viejo_que_el_ultimo_render_no_pasa(corto):
@@ -589,3 +720,308 @@ def test_texturas_incompletas_se_vuelven_a_bajar(descargar, monkeypatch, tmp_pat
     (tmp_path / "texturas" / descargar.TEXTURAS[0] / f"{descargar.TEXTURAS[0]}_{falta}.jpg").unlink()
     descargar.texturas(tmp_path)
     assert len(pedidos) == 1
+
+
+def test_ruta_no_pierde_el_rumbo_en_los_puntos_intermedios():
+    """Un cuadro que cae justo en un punto de la ruta conserva el giro (antes quedaba a 0° durante un cuadro)."""
+    import math
+    np = pytest.importorskip("numpy")
+    arbol = ast.parse((PRO / "rodaje.py").read_text(encoding="utf-8"))
+    coche = next(n for n in arbol.body if isinstance(n, ast.ClassDef) and n.name == "Coche")
+    ruta = next(n for n in coche.body if isinstance(n, ast.FunctionDef) and n.name == "ruta")
+    espacio = {"np": np, "math": math, "mundo": SimpleNamespace(alto_suelo=lambda x, y: 0.0)}
+    exec(compile(ast.Module([ruta], []), "ruta", "exec"), espacio)
+    coche = espacio["ruta"](SimpleNamespace(), [(8.0, 1.85, 40), (9.0, 1.85, 18), (9.5, 1.6, 6), (10.0, .4, -5), (11.0, -3, -20)])
+    giros = [coche.f(k / 30)[3] % 360 for k in range(240, 331)]              # 9,0, 9,5 y 10,0 s son cuadros exactos
+    saltos = [abs((b - a + 180) % 360 - 180) for a, b in zip(giros, giros[1:])]
+    assert max(saltos) < 6, max(saltos)
+    assert all(90 < g < 270 for g in giros)
+
+
+def test_ruta_rechaza_segundos_repetidos():
+    import math
+    np = pytest.importorskip("numpy")
+    arbol = ast.parse((PRO / "rodaje.py").read_text(encoding="utf-8"))
+    coche = next(n for n in arbol.body if isinstance(n, ast.ClassDef) and n.name == "Coche")
+    ruta = next(n for n in coche.body if isinstance(n, ast.FunctionDef) and n.name == "ruta")
+    espacio = {"np": np, "math": math, "mundo": SimpleNamespace(alto_suelo=lambda x, y: 0.0)}
+    exec(compile(ast.Module([ruta], []), "ruta", "exec"), espacio)
+    for tiempos in ((1.0, 1.0, 2.0), (1.0, 3.0, 2.0)):
+        with pytest.raises(ValueError, match="en aumento"):
+            espacio["ruta"](SimpleNamespace(), [(s, 0., i) for i, s in enumerate(tiempos)])
+
+
+def test_giros_con_clave_eligen_la_terna_cercana():
+    """`make_compatible` solo quita vueltas enteras; la otra terna equivalente daba un barrido de cámara en un cuadro."""
+    texto = (PRO / "rodaje.py").read_text(encoding="utf-8")
+    assert "make_compatible" not in texto
+    pone_clave = lambda n: isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "keyframe_insert"
+    def con_clave(lazo):
+        """Los canales que reciben clave dentro del lazo: escritos a mano o recorridos con `for o, k in (…)`."""
+        canales = {n.args[0].value for n in ast.walk(lazo) if pone_clave(n) and isinstance(n.args[0], ast.Constant)}
+        for n in ast.walk(lazo):
+            if isinstance(n, ast.For) and n is not lazo and any(pone_clave(x) for x in ast.walk(n)):
+                canales |= {c.value for c in ast.walk(n.iter) if isinstance(c, ast.Constant)}
+        return canales
+    lazos = [n for n in ast.walk(ast.parse(texto)) if isinstance(n, ast.For)
+             and any("to_euler('XYZ', previa) if previa else" in ast.unparse(h) for h in n.body if isinstance(h, ast.Assign))]
+    assert len(lazos) == 2                                   # la cámara y los coches
+    for lazo in lazos:                                       # el giro elegido se queda con su clave en ese mismo cuadro
+        assert {"location", "rotation_euler"} <= con_clave(lazo)
+
+
+def test_efectos_nunca_usan_escala_cero():
+    """Una escala 0 con desenfoque de movimiento barre toda la imagen durante un cuadro."""
+    arbol = ast.parse((PRO / "efectos.py").read_text(encoding="utf-8"))
+    ceros = [n.lineno for n in ast.walk(arbol) if isinstance(n, ast.Assign)
+             and any(isinstance(o, ast.Attribute) and o.attr == "scale" for o in n.targets)
+             for t in ast.walk(n.value) if isinstance(t, ast.Tuple) and t.elts
+             and all(isinstance(e, ast.Constant) and e.value == 0 for e in t.elts)]
+    assert not ceros, ceros
+    # los trozos que encogen hasta desaparecer también tienen un mínimo
+    encoge = [ast.unparse(n.value) for n in ast.walk(arbol) if isinstance(n, ast.Assign)
+              and any(isinstance(o, ast.Attribute) and o.attr == "scale" for o in n.targets)]
+    encoge = [e for e in encoge if "_suave(vida" in e or "_suave(dura" in e]
+    assert len(encoge) == 3 and all("0.0001" in e for e in encoge), encoge
+
+
+def _poner_de(nombre, **cierre):
+    """La función `poner(f)` de un efecto, sin Blender: se saca del archivo y se le da su cierre a mano."""
+    import math
+    import random
+    dentro = next(n for n in _funcion("efectos.py", nombre).body if isinstance(n, ast.FunctionDef) and n.name == "poner")
+    espacio = {"math": math, "random": random, **cierre}
+    exec(compile(ast.Module([_funcion("efectos.py", "_suave"), _funcion("efectos.py", "_ocultar"), dentro], []), nombre, "exec"), espacio)
+    return espacio["poner"]
+
+
+def test_gotas_y_salpicaduras_nacen_y_mueren_sin_escala_cero():
+    """La gota medía 0 justo en el cuadro en que nace, y la salpicadura, al final de su vida."""
+    np = pytest.importorskip("numpy")
+    gota, abajo = SimpleNamespace(), np.array((0., 0., -1.))
+    poner = _poner_de("gotas_cristal", piezas=[(gota, np.zeros(3), abajo, 0., .5, True)], ini=10, fin=200, tam=.014, escala=1.)
+    for f in range(0, 220):
+        poner(f)
+        assert min(gota.scale) >= 1e-4, (f, gota.scale)
+    aro, corona = SimpleNamespace(), SimpleNamespace()
+    for s in (0., .49, .9999999):
+        poner = _poner_de("salpicaduras", piezas=[(aro, corona, s)], ini=0, fin=60, vida=8, semilla=3, zona=(-1, 1, -1, 1), suelo=0., tam=.1)
+        for f in range(-2, 64):
+            poner(f)
+            assert min(*aro.scale, *corona.scale) >= 1e-4, (f, aro.scale, corona.scale)
+
+
+def _funcion(archivo, nombre, clase=None):
+    """Una función del motor sin importar Blender: se lee del archivo y se ejecuta con piezas de mentira."""
+    cuerpo = ast.parse((PRO / archivo).read_text(encoding="utf-8")).body
+    if clase:
+        cuerpo = next(n for n in cuerpo if isinstance(n, ast.ClassDef) and n.name == clase).body
+    return next(n for n in cuerpo if isinstance(n, ast.FunctionDef) and n.name == nombre)
+
+
+def test_la_tinta_se_calcula_con_la_camara_del_mismo_cuadro():
+    """El contorno engorda con la distancia a la cámara: calculado después de dibujar, salía con el grosor del cuadro anterior."""
+    pasos = []
+    fg = SimpleNamespace(tinta_por_camara=lambda cam, g: pasos.append("tinta"), actualizar_todas=lambda g: pasos.append("dibuja"))
+    espacio = {"fg": fg}
+    exec(compile(ast.Module([_funcion("rodaje.py", "poner", "Toma")], []), "poner", "exec"), espacio)
+    toma = SimpleNamespace(s=SimpleNamespace(frame_set=lambda c: pasos.append(c)), seg=lambda c: c / 30, mueve=lambda g: pasos.append("mueve"), cam=None)
+    espacio["poner"](toma, 40)
+    assert pasos == [40, "mueve", "tinta", "dibuja"]
+
+
+def test_bocanada_nace_porosa_y_se_oculta_al_apagarse():
+    """El polvo nunca es macizo (parecía plastilina) y lo que ya no se ve se oculta en vez de encoger a cero."""
+    ocultas = []
+    espacio = {"_ocultar": ocultas.append}
+    exec(compile(ast.Module([_funcion("efectos.py", "_poner_bocanada")], []), "bocanada", "exec"), espacio)
+    poner = espacio["_poner_bocanada"]
+    nueva, vieja, apagada, minima = (SimpleNamespace() for _ in range(4))
+    poner(nueva, (0, 0, 0), .5, 1.0, 0.0, .5, (0, 0, 0))
+    poner(vieja, (0, 0, 0), .5, .3, 1.0, .5, (0, 0, 0))
+    poner(apagada, (0, 0, 0), .5, 0.0, .5, .5, (0, 0, 0))
+    poner(minima, (0, 0, 0), 0.0, 1.0, .5, .5, (0, 0, 0))
+    assert 0 < nueva.color[1] < .5 < vieja.color[1]
+    assert nueva.scale == (.5,) * 3 and ocultas == [apagada, minima]
+
+
+def test_quien_llama_a_la_bocanada_da_la_erosion_de_cero_a_uno():
+    """Con el rango viejo (-1 a 1) la bocanada recién nacida salía maciza."""
+    arbol = ast.parse((PRO / "efectos.py").read_text(encoding="utf-8"))
+    erosiones = [ast.unparse(n.args[4]) for n in ast.walk(arbol) if isinstance(n, ast.Call)
+                 and isinstance(n.func, ast.Name) and n.func.id == "_poner_bocanada"]
+    assert len(erosiones) == 4 and all(e.startswith("_suave(") for e in erosiones), erosiones
+
+
+def _figuras():
+    return ast.parse((PRO / "figuras.py").read_text(encoding="utf-8"))
+
+
+def test_falda_y_vuelo_miran_hacia_afuera():
+    """La falda baja anillo a anillo: si U×V no sigue ese avance, sus caras miran adentro y la tinta la tapa de negro."""
+    np = pytest.importorskip("numpy")
+    bloque = next(n for n in ast.walk(_figuras()) if isinstance(n, ast.If) and "falda" in ast.unparse(n.test) and "pon_anillos" in ast.unparse(n))
+    puestos = []
+    malla = SimpleNamespace(pon_anillos=lambda clave, C, U, V: puestos.append((clave, C, U, V)))
+    ns = dict(np=np, math=__import__("math"), H0=np.array((0., 0., .9)), up=np.array((0., 0., 1.)), w=1., andar=None, an=1., tr=1.,
+              d=dict(falda="#6A44A0"), self=SimpleNamespace(z=malla, h=malla, fase=0.))
+    exec(compile(ast.Module(body=[bloque], type_ignores=[]), "figuras.py", "exec"), ns)
+    assert sorted({c for c, *_ in puestos}) == ["falda", "vuelo"] and len(puestos) == 4
+    for clave, C, U, V in puestos:
+        assert (np.cross(U, V) @ (C[-1] - C[0]) > 0).all(), f"{clave}: caras al revés"
+
+
+def test_gorra_cierra_en_la_coronilla():
+    """El frente alto de la gorra se apaga hacia el centro: si no, acaba en pico y se ve el cielo por el agujero."""
+    np = pytest.importorskip("numpy")
+    gorra = next(n for n in _figuras().body if isinstance(n, ast.FunctionDef) and n.name == "_gorra")
+    forma = next(n for n in gorra.body if isinstance(n, ast.FunctionDef) and n.name == "forma")
+    ns = dict(np=np, math=__import__("math"), R=.17)
+    exec(compile(ast.Module(body=[forma], type_ignores=[]), "figuras.py", "exec"), ns)
+    P = np.array([ns["forma"](a, .001, 1.12) for a in np.linspace(0, 6.28, 24)])
+    assert np.ptp(P, axis=0).max() < .002 * .17 + 1e-3 and np.ptp(P[:, 2]) < 1e-3
+    perfil = [ns["forma"](0., float(np.cos(t)), .10 + 1.02 * float(np.sin(t)))[2] for t in np.linspace(0, np.pi / 2 - .001, 26)]
+    assert max(perfil) - perfil[-1] < .01 * .17, "la gorra vuelve a subir más por delante que en la coronilla"
+
+
+def test_el_final_de_la_mezcla_no_corta_en_seco():
+    """Un ambiente que llega vivo al último cuadro se apaga en curva; el resto de la pista queda igual."""
+    np = pytest.importorskip("numpy")
+    arbol = ast.parse((ROOT / "pipeline/mezcla_pro.py").read_text(encoding="utf-8"))
+    cierra = next(n for n in arbol.body if isinstance(n, ast.FunctionDef) and n.name == "cierra")
+    seg = next(n.value.value for n in arbol.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "CIERRE_S")
+    ns = dict(np=np, SR=48000)
+    exec(compile(ast.Module(body=[cierra], type_ignores=[]), "mezcla_pro.py", "exec"), ns)
+    x = np.sin(np.arange(2 * 48000) * .06)[None].repeat(2, 0) * .3
+    y, c = ns["cierra"](x, seg), int(seg * 48000)
+    rms = lambda s: 20 * np.log10(np.sqrt((s ** 2).mean()))
+    assert rms(y[:, -4800:]) < rms(x[:, -4800:]) - 22 and np.array_equal(y[:, :-c], x[:, :-c])
+    assert ns["cierra"](x, 0) is x and np.array_equal(x[:, -10:], np.sin(np.arange(2 * 48000) * .06)[None].repeat(2, 0)[:, -10:] * .3)
+    assert abs(ns["cierra"](x, 1e308)[:, -1]).max() < 1e-9, "un cierre más largo que la pista vale como la pista entera"
+    # en la mezcla de verdad se apagan las tres familias: música, efectos y ambientes
+    cuerpo = next(n for n in arbol.body if isinstance(n, ast.FunctionDef) and n.name == "mezclar").body
+    pone = lambda nombre: next(i for i, n in enumerate(cuerpo) if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == nombre)
+    trozo = compile(ast.Module(cuerpo[pone("seg"):pone("todo") + 1], []), "mezclar", "exec")
+    for plan, largo in (({}, seg), ({"cierre": None}, seg), ({"cierre": 1.0}, 1.0)):
+        ns.update(plan=plan, CIERRE_S=seg, vz=np.zeros_like(x), mus=x, pistas=[("golpe", x)], camas=[("motor", x)])
+        exec(trozo, ns)
+        k = int(largo * 48000)
+        for pista in (ns["mus"], ns["pistas"][0][1], ns["camas"][0][1]):
+            assert abs(pista[:, -1]).max() < 1e-9 and np.array_equal(pista[:, :-k], x[:, :-k]) and not np.array_equal(pista[:, -k:], x[:, -k:])
+
+
+def test_el_codo_cerrado_no_saca_puntos_de_tinta():
+    """Con los brazos en jarras los anillos de dentro se cruzaban y la tinta asomaba como un punto negro en el codo."""
+    np = pytest.importorskip("numpy")
+    ns = dict(np=np, math=__import__("math"))
+    exec(compile(ast.Module([_funcion("figuras.py", "_anillos_tubo"), _funcion("figuras.py", "codo", "_Malla")], []), "figuras.py", "exec"), ns)
+    n, m = 20, 16
+    a, t = np.linspace(0, 2 * np.pi, m, endpoint=False), np.linspace(0, np.pi, n)
+    codo = np.stack((np.cos(t) * .03, 0 * t, np.sin(t) * .03), 1)              # la curva cierra a 3 cm y la manga mide 5
+    recto = np.stack((0 * t, 0 * t, np.linspace(0, .5, n)), 1)
+
+    def tubo(C):
+        P, U, V = ns["_anillos_tubo"](C, np.full(n, .05))
+        return (P[:, None] + np.cos(a)[None, :, None] * U[:, None] + np.sin(a)[None, :, None] * V[:, None]).reshape(-1, 3).astype(np.float32)
+
+    def doblado(C):
+        malla = SimpleNamespace(rango={"manga": (0, n, m)}, co=tubo(C)); ns["codo"](malla, "manga", C, .9)
+        return malla.co
+
+    pasa = lambda co: -(co.reshape(n, m, 3)[3:-3] * (codo / .03)[3:-3, None]).sum(-1).min()     # lo que se pasa del centro de la curva
+    assert pasa(tubo(codo)) > .015 and pasa(doblado(codo)) < .001
+    assert np.array_equal(tubo(recto), doblado(recto)), "un brazo estirado no se toca"
+
+
+def test_la_melena_no_tapa_la_cara():
+    """El peinado de la conductora es una esfera recortada por su borde: la cara queda libre y ningún punto se va al infinito."""
+    np = pytest.importorskip("numpy")
+    texto = (PRO / "figuras.py").read_text(encoding="utf-8")
+    borde = next(n for n in ast.parse(texto).body if isinstance(n, ast.Assign) and n.targets[0].id == "MELENA")
+    ns = dict(np=np, math=__import__("math"), functools=__import__("functools"), R=.25)
+    exec(compile(ast.Module([borde, *(_funcion("figuras.py", f) for f in ("_anillos_tubo", "_tubo_estatico", "_melena_malla"))], []), "figuras.py", "exec"), ns)
+    piezas = {nombre: (np.array(V), F) for nombre, V, F, _ in ns["_melena_malla"]()}
+    assert list(piezas) == ["melena", "borde", "mechones"]
+    for V, F in piezas.values():
+        assert np.isfinite(V).all() and abs(V).max() < .25 * 1.4 and max(max(q) for q in F) < len(V) and min(len(q) for q in F) > 2
+    x, y, z = (piezas["melena"][0] / .25).T
+    asoma = np.sqrt(x ** 2 + y ** 2 + z ** 2) > 1.0
+    assert not (asoma & (y < 0) & (abs(x) < .55) & (z < .05) & (z > -.7)).any(), "tapa los ojos o la boca"
+    assert (asoma & (y > .5)).sum() > 500, "la nuca lleva pelo"
+
+
+def test_cada_clima_tiene_su_sombra_de_dibujante():
+    """`Toma.camara` pide la sombra del clima del plano: si falta un clima, el plano no se monta."""
+    def dicc(archivo, nombre):
+        arbol = ast.parse((PRO / archivo).read_text(encoding="utf-8"))
+        return ast.literal_eval(next(n.value for n in arbol.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == nombre))
+    sombra = dicc("figuras.py", "SOMBRA")
+    assert set(sombra) == set(dicc("rodaje.py", "NIVEL"))
+    assert all(len(v) == 2 and all(c.startswith("#") and len(c) == 7 for c in v) for v in sombra.values())
+    assert "self._lado()" in ast.unparse(_funcion("rodaje.py", "camara", "Toma")), "la luz del plano no llega a las figuras"
+
+
+def test_el_panorama_del_cielo_se_puede_comprimir():
+    """Con lente larga solo se ve la bruma del horizonte: `luz(panorama=…)` lleva al cielo los grados y la altura que pide el plano."""
+    llamadas = []
+    espacio = {"escena": SimpleNamespace(cielo=lambda clima, **k: llamadas.append((clima, k)), sol=lambda *a: "sol")}
+    exec(compile(ast.Module([_funcion("rodaje.py", "luz", "Toma")], []), "luz", "exec"), espacio)
+    toma = SimpleNamespace(clima="dia", cam=None)
+    espacio["luz"](toma, giro=188, panorama=(90., 20., .02)); espacio["luz"](toma)
+    assert (toma.sol, toma.az) == ("sol", 225)
+    pedido, normal = llamadas[0][1], llamadas[1][1]
+    assert (pedido["ancho"], pedido["alto"], pedido["base"], pedido["giro"]) == (90., 20., .02, 188)
+    cielo = _funcion("escena.py", "cielo")
+    de_serie = dict(zip([a.arg for a in cielo.args.args][-len(cielo.args.defaults):], map(ast.literal_eval, cielo.args.defaults)))
+    assert all(normal[k] == de_serie[k] for k in ("ancho", "alto", "base")), "sin pedir nada, el cielo es el de siempre"
+    nodo = ast.unparse(cielo)
+    assert "v.name = 'v'" in nodo and "math.radians(alto)" in nodo and "v.inputs[2].default_value = base" in nodo
+
+
+def _con_metodos(archivo, clase, *nombres, **espacio):
+    """Una clase de mentira con los métodos de verdad, sin Blender."""
+    exec(compile(ast.Module([_funcion(archivo, n, clase) for n in nombres], []), clase, "exec"), espacio)
+    return type(clase, (), {n: espacio[n] for n in nombres})
+
+
+def test_la_sombra_sigue_al_sol_aunque_la_luz_vaya_despues_de_la_camara():
+    """El lado de sombra se calculaba solo en `camara`: con `luz` después, las figuras quedaban iluminadas por el sol de serie."""
+    import math
+    lados = []
+    Toma = _con_metodos("rodaje.py", "Toma", "luz", "_lado", math=math, fg=SimpleNamespace(lado=lambda x, clima: lados.append((round(x, 3), clima))),
+                        escena=SimpleNamespace(cielo=lambda *a, **k: None, sol=lambda *a: None))
+    t = Toma(); t.clima, t.cam, t.rumbo, t.az = "tarde", None, 0.0, 225
+    t.luz(az=90)
+    assert not lados, "sin cámara todavía no hay lado"
+    t.cam = object(); t._lado(); t.luz(az=270)
+    assert lados == [(.56, "tarde"), (-.56, "tarde")]
+
+
+def test_la_banda_del_parabrisas_solo_se_va_cuando_la_chapa_se_hunde():
+    """`choca` la borraba al montar el plano: faltaba antes del golpe, y también en un toque que no hunde nada."""
+    import math
+    np = pytest.importorskip("numpy")
+    Coche = _con_metodos("rodaje.py", "Coche", "choca", np=np, math=math, ARBOL=(6.3, 2.), FPS=30, veh=SimpleNamespace(chocar=lambda *a: None))
+    for hunde, esperado in ((False, [False, False, False]), (True, [False, True, False])):
+        banda, cada = SimpleNamespace(hide_render=False), []
+        c = Coche(); c.cenefa, c.v, c.r = banda, None, dict(frente=2.2, tronco_y=1.7)
+        c.t = SimpleNamespace(cada=cada, c=lambda s: round(s * 30) + 1)
+        c.choca(2.0, hunde=hunde)
+        visto = []
+        for s in (1.9, 2.1, 1.0):                             # también hacia atrás: el orden de los cuadros no importa
+            for f in cada: f(s)
+            visto.append(banda.hide_render)
+        assert visto == esperado
+    alta = ast.unparse(_funcion("rodaje.py", "__init__", "Coche"))
+    assert "self.v.objetos.append(self.cenefa)" in alta and "self.v.partes['cenefa'] = self.cenefa" in alta, "`ocultar` la dejaba flotando"
+
+
+def test_las_lineas_de_velocidad_esperan_fuera_aunque_se_abra_la_lente():
+    """Apagadas esperan justo fuera del cuadro: con la lente a la mitad, el cuadro ve el doble y asomaban."""
+    salida = []
+    for lejos in (1., 2.):
+        poner = _poner_de("lineas_velocidad", semilla=13, cantidad=14, mx=.2, my=.36, ini=10, fin=20, lejos=lejos, me=None, _mover=lambda me, v: salida.append(v))
+        for f, activa in ((5, False), (15, True), (25, False)):
+            poner(f)
+            radios = [((x / .2) ** 2 + (y / .36) ** 2) ** .5 / lejos for x, y, _z in salida[-1]]
+            assert (min(radios) * lejos < 1.01) if activa else min(radios) > 2 ** .5, (lejos, f, min(radios))

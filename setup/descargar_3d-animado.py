@@ -12,6 +12,10 @@ from pathlib import Path
 import shutil
 import tempfile
 import urllib.request
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -29,6 +33,15 @@ ASSETS = {
                "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg",
                "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"},
 }
+
+
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
 
 
 def validate(path, kind):
@@ -51,7 +64,7 @@ def download(kind, dest):
             temporary = Path(tmp.name)
         try:
             request = urllib.request.Request(spec["url"], headers={"User-Agent": "LaFabrica-3D/1.0 (public asset downloader)"})
-            with urllib.request.urlopen(request, timeout=60) as response, temporary.open("wb") as output:
+            with urllib.request.urlopen(request, timeout=60, context=_tls()) as response, temporary.open("wb") as output:
                 shutil.copyfileobj(response, output)
             validate(temporary, kind)
             os.replace(temporary, target)

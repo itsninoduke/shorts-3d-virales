@@ -64,7 +64,7 @@ class Video(unittest.TestCase):
             out = d / "b.mp4"
             subprocess.run(upscale.comando(src, out, True), check=True)
             r = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "json", str(out)],
-                                          capture_output=True, text=True).stdout)["streams"][0]
+                                          capture_output=True, encoding="utf-8", text=True).stdout)["streams"][0]
             self.assertEqual((r["width"], r["height"]), (1440, 2560))
 
     def test_detecta_cuadro_negro(self):
@@ -73,7 +73,7 @@ class Video(unittest.TestCase):
             negro = self.video(d, "color=c=black:size=180x320:rate=30", "n.mp4", 1)
             color = self.video(d, "testsrc=size=180x320:rate=30", "c.mp4", 1)
             lst = d / "l.txt"
-            lst.write_text(f"file '{color}'\nfile '{negro}'\nfile '{color}'\n")
+            lst.write_text(f"file '{color}'\nfile '{negro}'\nfile '{color}'\n", encoding="utf-8")
             full = d / "f.mp4"
             subprocess.run([FF, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "libx264", "-pix_fmt", "yuv420p", str(full)], check=True)
             self.assertFalse(qa_cuadros.evaluar(full)["passed"])

@@ -69,14 +69,14 @@ class PerfilLargoTest(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         try:
             r = subprocess.run([sys.executable, str(STUDIO), "calco", "importar", str(PLAN), "--slug", "flea"],
-                               cwd=tmp, capture_output=True, text=True)
+                               cwd=tmp, capture_output=True, encoding="utf-8", text=True)
             self.assertIn("plan_check: PASA", r.stdout, r.stdout + r.stderr)
             meta = tmp / "shorts" / "flea" / "meta.json"
             m = json.loads(meta.read_text(encoding="utf-8"))
             m.pop("perfil")
             meta.write_text(json.dumps(m), encoding="utf-8")
             r = subprocess.run([sys.executable, "-I", str(SKILL / "pipeline" / "plan_check.py"), str(meta.parent), "--no-color", "--json"],
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8", text=True)
             self.assertNotEqual(r.returncode, 0)  # sin perfil largo, 43 planos y 59 s no valen
         finally:
             shutil.rmtree(tmp)

@@ -39,7 +39,7 @@ def detect_cuts(video,duration,threshold=SCENE_THRESHOLD,fps=None):
     hold=f"fps={MIN_FPS:g}," if fps<MIN_FPS else ""
     result=subprocess.run(["ffmpeg","-hide_banner","-nostdin","-i",str(video),
                            "-vf",f"{hold}scale=135:240:flags=neighbor,select='gt(scene,{threshold})',showinfo",
-                           "-an","-f","null","-"],capture_output=True,text=True)
+                           "-an","-f","null","-"],capture_output=True,text=True, encoding="utf-8", errors="replace")
     if result.returncode:
         raise ValueError("No se pudo detectar cortes: "+result.stderr[-300:])
     cuts=sorted({float(t) for t in re.findall(r"pts_time:([\d.e+-]+)",result.stderr)
@@ -51,7 +51,7 @@ def human_skin(image):
     """Componentes de piel compatibles con cara/manos; excluye fondos uniformes.
 
     Umbrales amplios en YCbCr y RGB. Puede confundir madera con piel y perder
-    caras pequeñas o iluminadas de azul: sus resultados deben revisarse en AIR.
+    caras pequeñas o iluminadas de azul: sus resultados deben revisarse a ojo.
     """
     im=image.convert("RGB").resize((135,240),Image.Resampling.NEAREST)
     yc=im.convert("YCbCr")

@@ -29,5 +29,5 @@ if __name__ == '__main__':
     if '--fuerza' in sys.argv:
         f = float(sys.argv[sys.argv.index('--fuerza') + 1])
     n, r, o = sys.argv[1:4]
-    json.dump(lut_hist(Image.open(n), Image.open(r), f), open(o, 'w'))
+    json.dump(lut_hist(Image.open(n), Image.open(r), f), open(o, 'w', encoding="utf-8"))
     print('lut', o)

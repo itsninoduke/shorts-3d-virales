@@ -1,4 +1,4 @@
-"""Props con detalle para miniaturas (cajero, billetes, maletin con espuma y pistolas, carrito, monedas, carton).
+"""Props con detalle para miniaturas (celular, paquete, cajero, billetes, maletin, carrito, monedas, carton).
 
 Dentro de Blender. Cada funcion devuelve una lista de objetos; kit_thumb los agrupa bajo un vacio.
 Geometria propia (sin assets de terceros). Los ejes: frente del objeto = -Y, base en z=0.
@@ -201,7 +201,20 @@ def texto3d(txt, tam, loc, mat, rot=(0, 0, 0), ext=.01):
     return ob
 
 
-def maletin():
+def fajos(z=.23):
+    """Dos filas de fajos con su banda, acostados sobre la espuma."""
+    obs = []
+    verde, banda = M.tela("Fajo", "#5E8F5A", rug=.85, bump=.2, escala=420), M.arcilla("FajoBanda", "#EFE7D2")
+    for i in range(5):
+        for j in range(2):
+            x, y = -.54+i*.27, -.10+j*.20
+            obs.append(caja("Fajo", (.24, .16, .07), (x, y, z+.035), verde, bevel=.006))
+            obs.append(caja("FajoBanda", (.06, .164, .074), (x, y, z+.035), banda, bevel=.004))
+    return obs
+
+
+def maletin(contenido="billetes"):
+    """Maletin abierto. `contenido`: billetes (defecto), pistolas o vacio."""
     obs = []
     negro = M.laca("MaletinNegro", "#171F20", rug=.45, coat=.15)
     espuma = M.tela("Espuma", "#3D4547", rug=.95, bump=.05, escala=60)
@@ -224,7 +237,10 @@ def maletin():
     obs.append(caja("Asa", (.34, .06, .05), (0, -.29, .10), negro, bevel=.012))
     for x in (-.72, .72):
         obs.append(caja("Bisagra", (.08, .05, .06), (x, .24, .21), negro, bevel=.01))
-    # pistolas amarillas
+    if contenido == "billetes":
+        obs.extend(fajos())
+    if contenido != "pistolas":
+        return obs
     amarillo = M.laca("PistolaAmarilla", "#F1ED4D", rug=.35, coat=.2)
     for dx, rz in ((-.30, 12), (.30, -8)):
         obs.extend(pistola((dx, -.02, .205), rz, amarillo))
@@ -264,6 +280,43 @@ def pistola(loc, rot_z, mat):
         o.location.z += loc[2]
         o.rotation_euler.z = math.radians(rot_z)
     return root
+
+
+def celular():
+    """Celular gigante de pie, un poco recostado: marco, pantalla con un video, tres renglones y un aviso. Frente = -Y."""
+    obs = []
+    marco = M.laca("CelularMarco", "#20242C", rug=.25, coat=.9)
+    canto = M.metal("CelularCanto", "#C9CED6", rug=.2)
+    obs.append(caja("CelularCanto", (1.04, .10, 2.04), (0, 0, 1.02), canto, bevel=.045))
+    obs.append(caja("CelularMarco", (.99, .108, 1.99), (0, 0, 1.02), marco, bevel=.04))
+    luz = lambda n, c, f=1.0: M.emisivo("Celular"+n, c, f)
+    obs.append(caja("Pantalla", (.89, .012, 1.80), (0, -.056, 1.02), luz("Fondo", "#1B2A5C"), bevel=.002))
+    obs.append(caja("Video", (.79, .012, .80), (0, -.064, 1.42), luz("Video", "#19B5A5", 1.1), bevel=.002))
+    obs.append(prisma("Play", [(-.13, -.17), (.19, 0), (-.13, .17)], .014, luz("Play", "#FFFFFF", 1.5), loc=(0, -.066, 1.42), rot=(90, 0, 0), bevel=0))
+    for i, ancho in enumerate((.70, .58, .40)):
+        obs.append(caja("Renglon", (ancho, .012, .075), (-.395+ancho/2, -.064, .86-i*.17), luz("Renglon", "#C7D2F2"), bevel=.002))
+    obs.append(cilindro("Boton", .085, .014, (0, -.064, .26), luz("Boton", "#FFC83D", 1.2), rot=(90, 0, 0), seg=40))
+    obs.append(cilindro("Aviso", .17, .06, (.47, -.06, 1.97), M.laca("CelularAviso", "#E4262E", rug=.3, coat=.6), rot=(90, 0, 0), seg=48, bevel=.012))
+    obs.append(texto3d("1", .24, (.47, -.094, 1.885), M.arcilla("CelularUno", "#FFFFFF"), rot=(90, 0, 0), ext=.006))
+    return obs
+
+
+def paquete():
+    """Caja de envio cerrada, con cinta, etiqueta y codigo de barras. Frente = -Y."""
+    obs = []
+    carton_, cinta = M.tela("Paquete", "#B98A55", rug=.9, bump=.25, escala=180), M.laca("PaqueteCinta", "#E9DDBF", rug=.35, coat=.4)
+    obs.append(caja("Paquete", (1.10, .80, .78), (0, 0, .39), carton_, bevel=.015))
+    obs.append(caja("CintaArriba", (.17, .804, .008), (0, 0, .782), cinta, bevel=0))
+    obs.append(caja("CintaFrente", (.17, .008, .30), (0, -.402, .635), cinta, bevel=0))
+    obs.append(caja("Etiqueta", (.40, .008, .28), (.30, -.402, .30), M.arcilla("PaqueteEtiqueta", "#F4F1EA"), bevel=0))
+    tinta = M.arcilla("PaqueteTinta", "#1B1E24")
+    x = .14
+    for ancho in (.012, .022, .010, .030, .012, .018, .010, .026, .014, .020):
+        obs.append(caja("Barra", (ancho, .006, .11), (x+ancho/2, -.407, .25), tinta, bevel=0))
+        x += ancho+.014
+    for i, ancho in enumerate((.30, .20)):
+        obs.append(caja("Linea", (ancho, .006, .018), (.14+ancho/2, -.407, .40-i*.04), tinta, bevel=0))
+    return obs
 
 
 def moneda(n=2):

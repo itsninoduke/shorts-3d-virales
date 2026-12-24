@@ -211,12 +211,13 @@ def cara(persona,expresion):
 
 POSES={
     'neutra':{},
-    'brazos_arriba':{'brazo_i':(0,0,-160),'brazo_d':(0,0,160)},
+    'brazos_arriba':{'brazo_i':(0,160,0),'brazo_d':(0,-160,0)},  # sobre Y: suben por los lados
     'agacharse':{'pierna_i':(0,35,0),'pierna_d':(0,-35,0),'brazo_i':(-55,0,0),'brazo_d':(-55,0,0)},
     'correr_a':{'pierna_i':(38,0,0),'pierna_d':(-38,0,0),'brazo_i':(-48,0,0),'brazo_d':(48,0,0)},
     'correr_b':{'pierna_i':(-38,0,0),'pierna_d':(38,0,0),'brazo_i':(48,0,0),'brazo_d':(-48,0,0)},
     'tumbarse':{},
     'sostener':{'brazo_i':(-78,0,0),'brazo_d':(-78,0,0)},
+    'abrazar':{'brazo_i':(-50,0,35),'brazo_d':(-50,0,-35)},
     'senalar':{'brazo_d':(-90,0,0)},
 }
 
@@ -232,15 +233,20 @@ def _keys(obj,prop,start_value,end_value,start_frame,frames):
     base._set_interp(obj,'LINEAR')
 
 
-def pose(persona,nombre,u=0,cuadros=4,altura_mueble=0):
-    """Transición horneada ease-out de 3–6 cuadros, 0 para una pose inicial."""
-    if nombre not in POSES: raise ValueError(f'Pose desconocida: {nombre}')
+def pose(persona,nombre,u=0,cuadros=4,altura_mueble=0,brazos=None):
+    """Transición horneada ease-out de 3–6 cuadros, 0 para una pose inicial.
+
+    `tumbarse` deja el cuerpo boca arriba y la cabeza hacia +Y (con rot=90, hacia -X). `brazos` toma los
+    brazos de otra pose: pose(p,'tumbarse',brazos='abrazar') duerme abrazando lo que tenga en el pecho.
+    """
+    if nombre not in POSES or brazos not in (None,*POSES): raise ValueError(f'Pose desconocida: {nombre}, {brazos}')
     if cuadros not in (0,3,4,5,6): raise ValueError('Usa 0 o 3–6 cuadros de transición')
     start=f(u)
     if start+cuadros>f(1): raise ValueError('La transición excede el plano')
     bpy.context.scene.frame_set(start)
     for key,obj in persona['miembros'].items():
-        target=tuple(math.radians(x) for x in POSES[nombre].get(key,(0,0,0)))
+        origen=POSES[brazos] if brazos and 'brazo' in key else POSES[nombre]
+        target=tuple(math.radians(x) for x in origen.get(key,(0,0,0)))
         _keys(obj,'rotation_euler',tuple(obj.rotation_euler),target,start,cuadros)
     head = persona['cabeza']
     _keys(head, 'location', tuple(head.location), (0, -.1 if nombre == 'tumbarse' else 0, 2.6), start, cuadros)
@@ -248,26 +254,29 @@ def pose(persona,nombre,u=0,cuadros=4,altura_mueble=0):
     if nombre=='agacharse': target[2]-=.35
     if nombre=='tumbarse': target[2]=altura_mueble+.525
     _keys(root,'location',tuple(root.location),target,start,cuadros)
-    rotation=(math.pi/2 if nombre=='tumbarse' else 0,0,math.radians(persona['rot']))
+    rotation=(-math.pi/2 if nombre=='tumbarse' else 0,0,math.radians(persona['rot']))
     _keys(root,'rotation_euler',tuple(root.rotation_euler),rotation,start,cuadros)
 
 
-def saltar(persona,u0=.1,u1=.85,altura=1.4):
+def saltar(persona,u0=.1,u1=.85,altura=1.4,desplazamiento=(0,0,0)):
+    """Salta en el sitio o, con `desplazamiento`, cae en otro punto: (0,3,1.4) lo sube al sofá que tiene detrás."""
     first,last=f(u0),f(u1)
     if last-first<6: raise ValueError('El salto necesita al menos 6 cuadros')
     root=persona['root']; origin=persona['origen']
     for frame in range(first,last+1):
         t=(frame-first)/(last-first)
-        root.location=(origin[0],origin[1],origin[2]+4*altura*t*(1-t))
+        root.location=tuple(origin[i]+desplazamiento[i]*t+(4*altura*t*(1-t) if i==2 else 0) for i in range(3))
         root.keyframe_insert('location',frame=frame)
     base._set_interp(root,'LINEAR')
 
 
-def correr(persona,desplazamiento=(0,-2,0),paso=6):
+def correr(persona,desplazamiento=(0,-2,0),paso=6,brazos=None):
+    """Alterna piernas y brazos mientras avanza; `brazos='sostener'` corre con algo en las manos."""
     if paso not in (3,4,5,6): raise ValueError('Paso de carrera: 3–6 cuadros')
+    if brazos: pose(persona,brazos,cuadros=0)
     for i,frame in enumerate(range(f(0),f(1)-paso+1,paso)):
         pose(persona,'correr_a' if i%2==0 else 'correr_b',
-             (frame-f(0))/(f(1)-f(0)),cuadros=paso)
+             (frame-f(0))/(f(1)-f(0)),cuadros=paso,brazos=brazos)
     root=persona['root']; origin=persona['origen']
     # Sustituye las claves de posición creadas por pose con desplazamiento lineal.
     for frame in range(f(0),f(1)+1):
@@ -405,7 +414,7 @@ def peluda(loc=(-5,-3,0)):
 
 def sala():
     _room(); alfombra(); sofa(); height=libreria(); barbero(); peluda()
-    return {'libreria':(6,5,height),'sofa':(-5,3,1.4)}
+    return {'sofa':(-5,2.6,1.4),'libreria':(6,5,height),'barbero':(5,-2,1.7)}   # en el sofá, delante del respaldo
 
 
 def dormitorio():
@@ -415,7 +424,7 @@ def dormitorio():
     _box('Manta',(4.85,3.8,.15),(0,3,1.65),'#5D4FC8',bevel=.08)
     for x in (-1.2,1.2): _box('Almohada',(2,1.2,.35),(x,6,1.75),'#FFFDF2',bevel=.15)
     _box('Mesita',(1.6,1.5,1.7),(4,5,.85),'#B48249')
-    return {'cama':(0,4,1.82)}
+    return {'cama':(0,4,1.82),'almohada':(-1.2,6,1.93)}
 
 
 def cocina():
@@ -427,10 +436,10 @@ def cocina():
     _box('Frigorífico',(2.6,2.3,5.5),(7,5,2.75),'#F3F1E8',bevel=.1)
     for x in (-2.6,-1.4):
         for y in (5.5,6.4): cilindro('Hornillo',.42,.04,(x,y,2.62),'#282A30',lados=32)
-    _box('Mesa',(5,3,.25),(0,0,2.4),'#E3B65C')
+    _box('Mesa',(5,3,.25),(0,0,2.4),'#A9743A')   # más oscura que la piel, para que no se confundan
     for x in (-2,2):
         for y in (-1,1): _box('Pata mesa',(.18,.18,2.3),(x,y,1.15),'#7D502C')
-    return {'mesa':(0,0,2.53)}
+    return {'mesa':(0,0,2.53),'hornillo':(-2,5.95,2.64)}
 
 
 def patio():
@@ -439,20 +448,48 @@ def patio():
     for x,y in ((-6,4),(6,5),(-7,-4)):
         cilindro('Tronco',.35,4,(x,y,2),'#8A582E',lados=12)
         base.esfera('Copa',2.2,(x,y,4.5),'#3D932D',sub=2)
-    sofa((5,1,0))
-    return {}
+    return {'sofa':(8.2,.6,sofa((8.2,1,0)))}   # a un lado: en el centro atravesaba a quien pasa por el camino
 
 
-def router(persona):
-    """Utilería original ligada al brazo; úsala con pose sostener."""
-    arm = persona['miembros']['brazo_d']
-    body = _box('Router', (1.9, .9, .35), (-.65, -.1, -1.75), '#242730', arm, .04)
-    for x in (-.65, .65):
-        antenna = cilindro('Antena', .035, .65, (0, 0, 0), '#17191D', lados=12)
-        _local(antenna, body, (x, .3, .45))
-    for x in (-.6, -.3, 0, .3):
-        _box('LED router', (.10, .025, .07), (x, -.46, 0), '#38EA67', body)
+def router(persona=None,loc=(0,0,0),luz='#38EA67',senal=0,aplastado=False,pecho=False):
+    """Router original. Con persona va derecho en sus manos (pose `sostener`) o, con pecho=True, contra el pecho
+    (pose `abrazar`). Sin persona queda suelto y apoyado en `loc`. `senal` dibuja de 0 a 3 ondas encima."""
+    if not 0<=senal<=3: raise ValueError('senal: de 0 a 3 ondas')
+    alto=.22 if aplastado else .46
+    body=_box('Router',(2,.95,alto),(0,0,0),'#5D6B82',bevel=.06)
+    if persona and pecho:
+        _local(body,persona['root'],(0,-1,.42))
+    elif persona:
+        # Contrapesa el giro del brazo: las luces miran al frente y las antenas, hacia arriba.
+        _local(body,persona['miembros']['brazo_d'],(-1.5,.12,-1.62))
+        body.rotation_euler[0]=math.radians(-POSES['sostener']['brazo_d'][0])
+    else:
+        body.location=(loc[0],loc[1],loc[2]+alto/2)
+    for side in (-1,1):
+        antenna=cilindro('Antena',.06,1.1,(0,0,0),'#15171C',lados=16)
+        lean=math.radians(side*(62 if aplastado and not pecho else 8))   # contra el pecho, dobladas atraviesan los brazos
+        _local(antenna,body,(side*.72+.55*math.sin(lean),.3,alto/2+.55*math.cos(lean)))
+        antenna.rotation_euler[1]=lean
+    glow=material(luz,brillo=2.5,nombre='Luz router')
+    for x in (-.66,-.33,0,.33): _box('LED router',(.18,.04,.12),(x,-.48,0),glow,body)
+    base_z,frente=(alto/2+.12,-.3) if pecho else (alto/2+1,.3)   # en el pecho, las ondas no tapan la cara
+    for i in range(senal):
+        radius=.42+.34*i
+        arc=[(radius*math.sin(a),0,radius*math.cos(a)) for a in (math.radians(-48+96*k/16) for k in range(17))]
+        wave=base.tubo('Onda',arc,.07,luz,brillo=2.5,lados=10); _local(wave,body,(0,frente,base_z))
     return body
+
+
+def fuego(loc=(0,0,0),radio=.8):
+    """Llamas de cocina: un anillo de lenguas naranjas con el corazón amarillo por fuera, apoyado en `loc`."""
+    cilindro('Brasa',radio,.05,loc,material('#FF4A0A',brillo=1.6,nombre='Brasa'),lados=40)
+    naranja=material('#FF5A12',brillo=1.3,nombre='Llama naranja'); amarillo=material('#FFD23F',brillo=2,nombre='Llama amarilla')
+    for i in range(12):
+        a=2*math.pi*i/12; alto=(.82,.5,.66)[i%3]; ladeo=(.22,-.16,.1,-.24)[i%4]
+        # El amarillo asoma por delante del naranja: dentro de él, que es opaco, no se vería nunca.
+        for r,h,mat,fuera in ((.2,alto,naranja,0),(.12,alto*.6,amarillo,.13)):
+            lengua=base.cono('Llama',r,h,(loc[0]+(radio+fuera)*math.cos(a),loc[1]+(radio+fuera)*math.sin(a),loc[2]+h/2),mat,lados=12)
+            lengua.rotation_euler=(-ladeo*math.sin(a),ladeo*math.cos(a),0)
 
 
 def revisar_personajes(tolerancia=.015):

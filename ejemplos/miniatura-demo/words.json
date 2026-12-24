@@ -1,21 +1,21 @@
 [
   {
-    "word": "Una",
+    "word": "Alguien",
     "start": 0.0,
     "end": 0.75
   },
   {
-    "word": "figura",
+    "word": "mira",
     "start": 0.75,
     "end": 1.5
   },
   {
-    "word": "observa",
+    "word": "su",
     "start": 1.5,
     "end": 2.25
   },
   {
-    "word": "dinero",
+    "word": "celular",
     "start": 2.25,
     "end": 3.0
   },
@@ -40,12 +40,12 @@
     "end": 6.0
   },
   {
-    "word": "El",
+    "word": "Un",
     "start": 6.0,
     "end": 6.75
   },
   {
-    "word": "testigo",
+    "word": "vecino",
     "start": 6.75,
     "end": 7.5
   },
@@ -65,17 +65,17 @@
     "end": 9.75
   },
   {
-    "word": "figuras",
+    "word": "rodean",
     "start": 9.75,
     "end": 10.5
   },
   {
-    "word": "rodean",
+    "word": "un",
     "start": 10.5,
     "end": 11.25
   },
   {
-    "word": "objetos",
+    "word": "paquete",
     "start": 11.25,
     "end": 12.0
   },

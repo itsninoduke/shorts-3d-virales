@@ -26,7 +26,7 @@ def dump(path,value):
 
 
 def run(*args):
-    result=subprocess.run([str(a) for a in args],cwd=ROOT,capture_output=True,text=True)
+    result=subprocess.run([str(a) for a in args],cwd=ROOT,capture_output=True,encoding="utf-8", text=True)
     if result.returncode: raise AssertionError(result.stderr[-1200:]+result.stdout[-1200:])
     return result
 
@@ -215,7 +215,7 @@ class BlenderAndIntegrationTests(unittest.TestCase):
     def test_shot_plan_rescales_timeline_to_voice(self):
         with tempfile.TemporaryDirectory(dir=ART) as tmp:
             path=Path(tmp); template.scaffold(path,{},demo=True)
-            words=json.loads((path/'words.json').read_text())
+            words=json.loads((path/'words.json').read_text(encoding="utf-8"))
             for word in words: word['start']*=1.2; word['end']*=1.2
             dump(path/'words.json',words)
             run(sys.executable,'-I',ROOT/'pipeline/shot_plan.py',path/'words.json',path/'plan.json','--format','3d-documental')
@@ -245,14 +245,14 @@ class VideoTests(unittest.TestCase):
     def test_negative_video_cli_returns_one(self):
         negative=self.path/'negativo.mp4'
         run('ffmpeg','-v','error','-y','-f','lavfi','-i','color=c=black:s=640x360:r=2:d=24','-c:v','libx264',negative)
-        result=subprocess.run([sys.executable,'-I',str(ROOT/'pipeline/qa_doc.py'),str(negative),'--plan',str(self.path/'plan.json'),'--json'],capture_output=True,text=True)
+        result=subprocess.run([sys.executable,'-I',str(ROOT/'pipeline/qa_doc.py'),str(negative),'--plan',str(self.path/'plan.json'),'--json'],capture_output=True,encoding="utf-8", text=True)
         self.assertEqual(result.returncode,1); data=json.loads(result.stdout); self.assertFalse(data['passed']); dump(self.path/'qa-negativo.json',data)
 
     def test_duration_chapters_and_subtitle_sidecar(self):
         info=json.loads(run('ffprobe','-v','error','-show_chapters','-show_entries','format=duration','-of','json',self.video).stdout)
         self.assertEqual(float(info['format']['duration']),24)
         self.assertEqual(len(info['chapters']),2)
-        self.assertIn('00:00:23,000 --> 00:00:24,000',(self.path/'subs.srt').read_text())
+        self.assertIn('00:00:23,000 --> 00:00:24,000',(self.path/'subs.srt').read_text(encoding="utf-8"))
 
     def test_archive_fade_preserves_frame_count_and_clip_validation(self):
         red=Image.new('RGB',(16,9),'red'); blue=Image.new('RGB',(16,9),'blue')

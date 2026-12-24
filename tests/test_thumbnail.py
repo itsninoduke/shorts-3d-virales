@@ -46,7 +46,7 @@ def good_image():
 
 
 def command(*args, expected=0):
-    proc = subprocess.run([str(a) for a in args], capture_output=True, text=True)
+    proc = subprocess.run([str(a) for a in args], capture_output=True, encoding="utf-8", text=True)
     if proc.returncode != expected:
         raise AssertionError(f"Código {proc.returncode}; esperado {expected}: {proc.stdout[-2000:]} {proc.stderr[-2000:]}")
     return proc
@@ -69,6 +69,17 @@ class PlanTests(unittest.TestCase):
             change(plan)
             with self.assertRaises(ValueError):
                 thumb_plan.validate_plan(plan)
+
+    def test_celular_paquete_y_lo_que_lleva_el_maletin(self):
+        for kind, extra, vale in (("celular", {}, True), ("paquete", {}, True), ("maletin", {}, True), ("maletin", {"contenido": "vacio"}, True),
+                                  ("maletin", {"contenido": "oro"}, False), ("nevera", {}, False)):
+            plan = thumb_plan.default_plan()
+            plan["props"][0].update(kind=kind, **extra)
+            with self.subTest(kind=kind, **extra):
+                if vale:
+                    thumb_plan.validate_plan(plan)
+                else:
+                    self.assertRaises(ValueError, thumb_plan.validate_plan, plan)
 
     def test_reference_measures_colors_labels_and_figures(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
@@ -252,7 +263,7 @@ class IntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             directory = Path(tmp)
             command(sys.executable, "-I", ROOT/"pipeline/thumbnail.py", directory, "--solo-plan", "--paneles", 3)
-            self.assertEqual(json.loads((directory/"thumb_plan.json").read_text())["variant"], "paneles")
+            self.assertEqual(json.loads((directory/"thumb_plan.json").read_text(encoding="utf-8"))["variant"], "paneles")
             proc = command(sys.executable, "-I", ROOT/"pipeline/qa_thumb.py", directory/"missing.png", "--json", expected=1)
             self.assertEqual(json.loads(proc.stdout)["status"], "FALLA")
             command(sys.executable, "-I", ROOT/"pipeline/studio.py", "props", "buscar", "imposible_71", "--offline", "--json")

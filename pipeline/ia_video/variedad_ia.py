@@ -8,7 +8,7 @@ fotos, una foto en 48 planos, 6 de 12 escenas en el mismo taller). Aquí se cier
 * biblia con ≥ 4 lugares y 2-3 ángulos de referencia por lugar;
 * `lugar`, `tipo`, `camara` y `angulo` en cada plano;
 * contraplano cuando hablan dos personajes en el mismo lugar;
-* umbrales por formato en `variedad_ia.json` (sin aflojar: ver PLAN-MAESTRO 5.3).
+* umbrales por formato en `variedad_ia.json` (sin aflojar: salen de calcos medidos).
 
 Uso: `python3 variedad_ia.py <short | plan_calco.json> [--json]` → PASA/FALLA con código 0/1.
 No genera nada ni llama a ningún servicio.
@@ -19,6 +19,9 @@ import json
 import re
 import sys
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))

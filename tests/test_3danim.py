@@ -39,7 +39,7 @@ def write_json(path, data):
 
 
 def run(*args):
-    return subprocess.run([str(a) for a in args], capture_output=True, text=True, check=True)
+    return subprocess.run([str(a) for a in args], capture_output=True, encoding="utf-8", text=True, check=True)
 
 
 def synthetic():
@@ -95,7 +95,7 @@ class VideoTests(unittest.TestCase):
 
     def gate(self, video, *args):
         result = subprocess.run([sys.executable, "-I", str(ROOT / "pipeline/qa_3danim.py"),
-                                 str(video), "--json", *map(str, args)], capture_output=True, text=True)
+                                 str(video), "--json", *map(str, args)], capture_output=True, encoding="utf-8", text=True)
         data = json.loads(result.stdout)
         (video.with_suffix(".qa.json")).write_text(result.stdout, encoding="utf-8")
         return result.returncode, data
@@ -177,7 +177,7 @@ class GeometryTests(unittest.TestCase):
     def test_obj_parser_excludes_helper_faces_and_normalizes_axes(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             path = Path(directory) / "base.obj"
-            path.write_text("v 0 0 0\nv 1 2 1\nv -1 2 1\nv 0 80 0\ng body\nf 1/1 2/2 3/3\ng helper\nf 1 2 4\n")
+            path.write_text("v 0 0 0\nv 1 2 1\nv -1 2 1\nv 0 80 0\ng body\nf 1/1 2/2 3/3\ng helper\nf 1 2 4\n", encoding="utf-8")
             verts, faces = kit_module().leer_base_obj(path)
             self.assertEqual(len(verts), 3)
             self.assertEqual(faces, [(0, 1, 2)])
@@ -280,7 +280,7 @@ class PipelineTests(unittest.TestCase):
                  patch.object(sys, "argv", ["studio.py", "new", "demo", "--format", "3d-animado"]):
                 studio.main()
             short = base / "demo"
-            meta = json.loads((short / "meta.json").read_text())
+            meta = json.loads((short / "meta.json").read_text(encoding="utf-8"))
             self.assertEqual(meta["render"]["motor"], "cycles")
             self.assertTrue((short / "escenas.py").exists())
             sentinel = short / "frames/existing.png"
@@ -328,7 +328,7 @@ class PipelineTests(unittest.TestCase):
             base = Path(directory)
             skill = base / "skill"
             skill.mkdir()
-            (skill / "kit.py").write_text("# propio")
+            (skill / "kit.py").write_text("# propio", encoding="utf-8")
             (skill / "_3danim_validation").mkdir()
             (skill / "_3danim_validation/ref.png").write_bytes(b"ref")
             short = base / "shorts/demo"

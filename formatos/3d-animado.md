@@ -130,6 +130,7 @@ referencias, secretos, resultados de QA, cuadros, previews y benchmarks. No crea
 máquinas ni sube archivos. Para ejecutar en una GPU Linux que tú hayas preparado:
 
 ```bash
+sed -i 's/\r$//' pipeline/cloud_box.sh   # quita los CRLF que deja un clon de git en Windows (si no hay, no cambia nada)
 bash pipeline/cloud_box.sh URL_DEL_PAQUETE mi-short - 1 --motor cycles --estimar
 ```
 
@@ -160,6 +161,7 @@ Mide siempre con tu escena: no hay una cifra fija.
 Para el render completo, con gates aprobados (después trae el resultado con `studio.py recibir <slug> <slug>_frames.tar --final`):
 
 ```bash
+sed -i 's/\r$//' pipeline/cloud_box.sh   # quita los CRLF que deja un clon de git en Windows (si no hay, no cambia nada)
 bash pipeline/cloud_box.sh URL_DEL_PAQUETE mi-short - all --motor cycles
 ```
 

@@ -4,8 +4,11 @@
   "estilo": "cartoon",
   "resolution": "1080",
   "ficcion": true,
-  "titulo": "La seguridad del taller",
+  "titulo": "Fue un oso",
   "descripcion": "Prueba técnica original de ocho planos. No es un short completo.",
-  "tags": ["cartoon", "prueba"],
+  "tags": [
+    "cartoon",
+    "prueba"
+  ],
   "cta": ""
 }

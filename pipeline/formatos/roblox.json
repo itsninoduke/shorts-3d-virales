@@ -17,7 +17,7 @@
       "max": 140
     },
     "duration_s": {
-      "min": 45,
+      "min": 35,
       "max": 60
     },
     "display_duration": 50
@@ -36,7 +36,7 @@
       "max": 1.6
     },
     "duration_s": {
-      "min": 45,
+      "min": 35,
       "max": 60
     },
     "align_words": false,
@@ -44,7 +44,7 @@
   },
   "qa": {
     "duration_s": {
-      "min": 45,
+      "min": 35,
       "max": 60,
       "target": 50
     }

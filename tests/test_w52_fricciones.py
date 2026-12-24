@@ -24,7 +24,7 @@ GUION = ("La Tierra gira a mil seiscientos kilómetros por hora en el ecuador y 
 
 
 def studio(cwd, *a):
-    return subprocess.run([sys.executable, str(STUDIO), *a], cwd=cwd, capture_output=True, text=True, env=SIN_FISH)
+    return subprocess.run([sys.executable, str(STUDIO), *a], cwd=cwd, capture_output=True, encoding="utf-8", text=True, env=SIN_FISH)
 
 
 class VozConIsolated(unittest.TestCase):
@@ -44,7 +44,7 @@ class VozConIsolated(unittest.TestCase):
             say = Path(d) / "say.txt"
             say.write_text(GUION, encoding="utf-8")
             r = subprocess.run([sys.executable, "-I", str(PIPE / "fish_tts.py"), str(say), "--en-seco"],
-                               cwd=d, capture_output=True, text=True, env=SIN_FISH)
+                               cwd=d, capture_output=True, encoding="utf-8", text=True, env=SIN_FISH)
             self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_todos_los_scripts_arrancan_con_I(self):
@@ -54,7 +54,7 @@ class VozConIsolated(unittest.TestCase):
             if f.name == "assets.py":  # biblioteca con import relativo, no se ejecuta suelta
                 continue
             r = subprocess.run(["nice", "-n", "10", sys.executable, "-I", str(f), "--help"], cwd=tempfile.gettempdir(),
-                               capture_output=True, text=True, timeout=60, env=SIN_FISH, stdin=subprocess.DEVNULL)
+                               capture_output=True, encoding="utf-8", text=True, timeout=60, env=SIN_FISH, stdin=subprocess.DEVNULL)
             if "ModuleNotFoundError" in r.stderr or "ImportError" in r.stderr:
                 malos.append(f.name)
         self.assertEqual(malos, [])
@@ -64,7 +64,7 @@ class Planos(unittest.TestCase):
     def test_planos_explica_lugar_tipo_camara(self):
         with tempfile.TemporaryDirectory() as d:
             studio(d, "new", "tt", "low-poly")
-            (Path(d) / "shorts/tt/words.json").write_text('[{"word":"a","start":0,"end":1}]')
+            (Path(d) / "shorts/tt/words.json").write_text('[{"word":"a","start":0,"end":1}]', encoding="utf-8")
             r = studio(d, "planos", "tt")
             self.assertEqual(r.returncode, 0, r.stderr)
             for palabra in ('"lugar"', '"tipo"', '"camara"', "qa_variedad", "lugares distintos"):
@@ -74,8 +74,8 @@ class Planos(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             studio(d, "new", "tt", "low-poly")
             short = Path(d) / "shorts/tt"
-            (short / "words.json").write_text('[{"word":"a","start":0,"end":1}]')
-            (short / "plan.json").write_text('[{"start_word":0,"end_word":0,"cam_type":"medium"}]')
+            (short / "words.json").write_text('[{"word":"a","start":0,"end":1}]', encoding="utf-8")
+            (short / "plan.json").write_text('[{"start_word":0,"end_word":0,"cam_type":"medium"}]', encoding="utf-8")
             r = studio(d, "shot_plan", "tt")
             self.assertIn("no traen `lugar`", r.stdout)
 
@@ -85,9 +85,9 @@ class CloudPack(unittest.TestCase):
         s = Path(d) / "shorts/demo"
         (s / "stills").mkdir(parents=True)
         (s / "stills/shot_01.png").write_bytes(b"png")
-        (s / "stills_review.ok").write_text("{}")
-        (s / "meta.json").write_text(json.dumps({"formato": "low-poly"}))
-        (s / "shots.json").write_text("[]")
+        (s / "stills_review.ok").write_text("{}", encoding="utf-8")
+        (s / "meta.json").write_text(json.dumps({"formato": "low-poly"}), encoding="utf-8")
+        (s / "shots.json").write_text("[]", encoding="utf-8")
         return s
 
     def _pack(self, d, skill, *extra):
@@ -157,7 +157,7 @@ class CloudBoxPut(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "r.tar").write_bytes(b"x" * 100)
             script = f'set -euo pipefail\n{func}\nsubir_resultado r.tar "http://127.0.0.1:{srv.server_port}/x"\necho FIN_OK\n'
-            return subprocess.run(["bash", "-c", script], cwd=d, capture_output=True, text=True)
+            return subprocess.run(["bash", "-c", script], cwd=d, capture_output=True, encoding="utf-8", text=True)
 
     def test_put_400_falla_y_no_imprime_fin_ok(self):
         r = self._put(400)
@@ -193,13 +193,13 @@ class CloudBoxPut(unittest.TestCase):
 
 
 class CheckNube(unittest.TestCase):
-    def test_sin_blender_con_nube_es_ok(self):
+    def test_sin_blender_es_aviso_y_habla_de_la_nube(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "pipeline").mkdir()
-            (Path(d) / "pipeline" / "config.json").write_text('{"blender_bin": "no-existe-blender"}')
+            (Path(d) / "pipeline" / "config.json").write_text('{"blender_bin": "no-existe-blender"}', encoding="utf-8")
             with patch.object(check, "buscar_blender", return_value=None):
                 fila = [f for f in check.comprobar(Path(d), red=False) if f["nombre"].startswith("Blender")][0]
-        self.assertEqual(fila["estado"], "OK")
+        self.assertEqual(fila["estado"], "AVISO")   # 1.2.0: no es OK si el render va a costar créditos
         self.assertIn("nube", fila["detalle"])
         self.assertIn("Higgsfield", fila["detalle"])
 

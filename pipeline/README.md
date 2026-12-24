@@ -1,4 +1,4 @@
-# Pipeline canal-faceless (v1.1.0)
+# Pipeline canal-faceless
 
 Scripts que llevan un short faceless de un guion a `shorts/<slug>/<slug>_final.mp4`.
 Lo normal es no llamarlos a mano: `studio.py` los encadena con los gates (ver `../SKILL.md`).
@@ -78,7 +78,7 @@ falla en «Render vigente». Para un short que vas a publicar, renderiza con `st
 
 ## Dependencias
 
-- Python 3.10+ con numpy, pillow y faster-whisper (modelo `small`, se baja solo la primera vez).
+- Python 3.10 a 3.13 con numpy, pillow y faster-whisper (modelo `small`, se baja solo la primera vez).
 - ffmpeg y ffprobe en el PATH.
 - Blender 5.2 o más nuevo (probado con 5.2.3) en el PATH, en `/Applications/Blender.app` o en
   `Program Files\Blender Foundation`; o pon la ruta en `blender_bin` de `config.local.json`.
@@ -108,7 +108,7 @@ ManyChat para cuando subes el mismo video como reel en Instagram. `publicar` pon
 en la primera línea de la descripción y `hashtags_default` al final (o `hashtags` del `meta.json`
 del short, si lo pones).
 
-## Bandas (de 50 outliers reales) y dónde se miden
+## Bandas y dónde se miden
 
 | Métrica | Mínimo | Diana | Máximo | Gate |
 |---|---|---|---|---|

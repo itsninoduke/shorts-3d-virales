@@ -6,6 +6,10 @@ import random
 from pathlib import Path
 
 import roblox_escena as ES
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 PRENDAS = {  # nombre: (color camisa, color pantalón, zapato)
     'camiseta_rayo': ('#F4F4F4', '#2454B7', '#16191C'),

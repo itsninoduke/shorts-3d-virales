@@ -19,6 +19,10 @@
 # Salida: <slug>_<modo>.tar (frames: <slug>_frames.tar). Caché persistente en /workspace/cache (Blender, packs,
 # assets-3d vía ASSETS_3D_CACHE).
 set -euo pipefail
+# Por ssh, el `python3` del PATH puede ser uno sin pip (la caja trae el bueno en /opt/venv). Se elige aquí, antes de instalar nada.
+if ! python3 -m pip --version >/dev/null 2>&1 && /opt/venv/bin/python3 -m pip --version >/dev/null 2>&1; then
+  export PATH="/opt/venv/bin:$PATH"
+fi
 
 # PUT del resultado a la URL prefirmada. La URL de media_upload va firmada con un Content-Type: unas cajas la recibieron
 # firmada como application/x-tar y otras como application/octet-stream, y con el tipo equivocado el PUT da 403.
@@ -94,6 +98,7 @@ rm -rf skill shorts polyhaven && tar xf pack.tar && rm -f pack.tar
 # W21: assets con licencia que pide el short (lista de ids del catálogo), una vez; la caché persiste entre máquinas
 if [[ -f "shorts/$SLUG/assets_ids.txt" ]]; then
   while read -r AID; do
+    AID="${AID%$'\r'}"   # la lista escrita en Windows trae \r
     [[ -z "$AID" ]] || python3 skill/setup/descargar_assets.py --id "$AID" --cache "$ASSETS_3D_CACHE" --max-mb 400 || echo "ASSET_FALLA $AID"
   done < "shorts/$SLUG/assets_ids.txt"
 fi
@@ -105,8 +110,11 @@ fi
 PRO=0
 if [[ -f render_plan.json ]] && grep -q '"perfil": "pro"' render_plan.json; then
   PRO=1
-  python3 -c "import cv2, numpy, PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages opencv-python-headless numpy pillow >/dev/null 2>&1 \
-    || python3 -m pip install -q opencv-python-headless numpy pillow
+  if ! python3 -c "import cv2, numpy, PIL" 2>/dev/null; then
+    python3 -m pip --version >/dev/null 2>&1 || { echo "ERROR: faltan cv2, numpy o PIL y python3 no tiene pip en esta caja. Instálalo (apt-get install -y python3-pip) y vuelve a lanzar" >&2; exit 5; }
+    python3 -m pip install -q --break-system-packages opencv-python-headless numpy pillow >/dev/null 2>&1 \
+      || python3 -m pip install -q opencv-python-headless numpy pillow
+  fi
   export CARTOON_PRO_LIB=/workspace/cache/cartoon-pro CARTOON_CC0=/workspace/cache/cartoon-cc0-pro CARTOON_FUENTES="$PWD/skill/recursos/fonts"
   python3 skill/setup/descargar_cartoon_pro.py --out "$CARTOON_PRO_LIB" --cc0 "$CARTOON_CC0" || { echo "ERROR: falta la biblioteca del cartoon pro" >&2; exit 6; }
 fi
@@ -144,7 +152,7 @@ case "$MODO" in
   stills) python3 skill/pipeline/studio.py stills "$SLUG" --shots "$PLANOS" "${EXTRA[@]}"; SAL=(stills)
           [[ ! -f shorts/$SLUG/camara.json ]] || SAL+=(camara.json) ;;
   clay)   python3 skill/pipeline/studio.py clay "$SLUG" --shots "$PLANOS"; SAL=(clay)
-          [[ "$PRO" == 0 ]] || SAL=()
+          [[ "$PRO" == 0 ]] || SAL=(clay/hojas)      # del borrador pro vuelven el video y las hojas, no los PNG
           [[ ! -f shorts/$SLUG/clay.mp4 ]] || SAL+=(clay.mp4) ;;
   frames) APR=(); [[ "$PRUEBA" == 0 ]] || APR=(--sin-aprobacion --force)
           # W60: el tar no conserva las marcas de tiempo al segundo: el sello .gates/plan_check.json puede quedar «más viejo» que

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""QA gate: mide el short final contra las dianas virales. FAIL bloquea publicación.
+"""QA gate: mide el short final contra las dianas de su formato. FAIL bloquea publicación.
 
-Dianas (50 outliers):
-- Duración: la del formato y perfil (low-poly: 20-45 s; `--perfil largo`: 45-65 s; roblox: 45-60 s...).
+Dianas:
+- Duración: la del formato y perfil (low-poly: 20-45 s; `--perfil largo`: 45-65 s; roblox: 35-60 s...).
   El perfil sale de `--perfil` o, si no, de `perfil` en meta.json.
 - Loudness: `audio.target_lufs` del formato/perfil ± `qa.lufs.tol` (registro.loudness): el MISMO número
   que mezcla mix_audio.py y que mide finish_gate.py. config.json solo es el valor por defecto.

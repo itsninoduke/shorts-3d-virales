@@ -19,6 +19,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageStat
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 EXPRESSIONS = ("neutra", "susto", "dolor", "llanto", "sonrisa", "ojos_x")
 ROOT = Path(__file__).resolve().parents[1]

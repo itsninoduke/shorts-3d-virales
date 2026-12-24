@@ -227,6 +227,40 @@ def enderezar(pieza, cuadro, valores=((0, 1.0), (3, -.10), (6, .07), (9, 0.0))):
                 n.outputs[0].keyframe_insert("default_value", frame=cuadro + c)
 
 
+def pegar_gomas(pieza, sobra=.03):
+    """Devuelve a la chapa las gomas de las ventanillas que se fueron al retrovisor.
+
+    La goma se proyectó desde el costado y, donde el espejo tapa la esquina de la ventanilla, se le pegó: de frente salían dos
+    tubos negros del montante al espejo. Cada goma lateral se ajusta a una superficie suave y lo que sobresale vuelve a ella."""
+    o = next((q for q in pieza.objetos if q.type == "MESH" and "_juntas" in q.name), None)
+    if o is None: return 0
+    me = o.data; n = len(me.vertices); P = np.empty(n * 3); me.vertices.foreach_get("co", P); P = P.reshape(-1, 3)
+    E = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", E); E = E.reshape(-1, 2)
+    grupo = np.arange(n)                                     # cada goma es una pieza suelta de la malla
+    while True:
+        m = np.minimum(grupo[E[:, 0]], grupo[E[:, 1]]); antes = grupo.copy()
+        np.minimum.at(grupo, E[:, 0], m); np.minimum.at(grupo, E[:, 1], m); grupo = grupo[grupo]
+        if (grupo == antes).all(): break
+    nuevo = P.copy()
+    for g in np.unique(grupo):
+        i = np.flatnonzero(grupo == g); q = P[i]
+        if abs(q[:, 0].mean()) < .35 or len(i) < 60: continue                                     # solo costados: parabrisas y luneta van centrados
+        lado = np.sign(q[:, 0].mean()); fuera, y, z = q[:, 0] * lado, q[:, 1] - q[:, 1].mean(), q[:, 2] - q[:, 2].mean()
+        A = np.stack([np.ones(len(i)), y, z, y * y, y * z, z * z], 1); buenos = fuera <= np.median(fuera) + .10
+        for _ in range(8):
+            c = np.linalg.lstsq(A[buenos], fuera[buenos], rcond=None)[0]; r = fuera - A @ c
+            buenos = np.abs(r) < max(.02, 2.0 * np.median(np.abs(r[buenos])))
+            if buenos.sum() < 30: break
+        else:
+            nuevo[i, 0] = lado * np.where(r > sobra, A @ c + .012, fuera)
+    movidos = int((np.abs(nuevo - P).max(1) > 1e-6).sum())
+    if movidos:
+        for k in (me.shape_keys.key_blocks if me.shape_keys else ()):
+            K = np.empty(n * 3); k.data.foreach_get("co", K); K = K.reshape(-1, 3); K[:, 0] += nuevo[:, 0] - P[:, 0]; k.data.foreach_set("co", K.ravel())
+        me.vertices.foreach_set("co", nuevo.ravel()); me.update()
+    return movidos
+
+
 def chocar(pieza, cuadro, duracion=2, lado=0.0, cuanto=1.0):
     """Claves del choque: intacto en `cuadro`, aplastado en `cuadro + duracion`. `cuanto` < 1 = golpe flojo."""
     r = pieza.raiz

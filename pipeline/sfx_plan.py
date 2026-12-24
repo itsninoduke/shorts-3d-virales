@@ -26,6 +26,15 @@ REGLAS = RECURSOS / "sfx-reglas.json"
 SFX_DIR = RECURSOS / "sfx-cc0"
 
 
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
+
+
 def cargar_reglas():
     return json.loads(REGLAS.read_text(encoding="utf-8"))
 
@@ -326,7 +335,7 @@ def escribir(dir_short, formato=None, fps=None, voz=None):
     dur = None
     if voz and voz.exists():
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(voz)],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
         try:
             dur = float(r.stdout.strip())
         except ValueError:
@@ -369,7 +378,7 @@ def _fish_sfx(texto, dur, out, api_base, token):
         data=json.dumps({"prompt": texto, "duration_seconds": int(max(1, round(dur)))}).encode(),
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with urllib.request.urlopen(req, timeout=120, context=_tls()) as r:
             datos = r.read()
         if not datos or datos[:1] == b"{":
             return False

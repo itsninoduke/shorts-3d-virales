@@ -27,9 +27,9 @@
     {
       "id": "figura_1",
       "model": "lowpoly",
-      "color": "#ED2028",
+      "color": "#F28C28",
       "pose": "mirando",
-      "rotation": 35,
+      "rotation": 70,
       "bbox": [
         0.31,
         0.26,
@@ -40,55 +40,46 @@
   ],
   "props": [
     {
-      "id": "cajero",
-      "kind": "atm",
+      "id": "celular",
+      "kind": "celular",
+      "rotation": 8,
       "bbox": [
         0.56,
-        0.22,
-        0.22,
-        0.53
-      ]
-    },
-    {
-      "id": "dinero",
-      "kind": "billetes",
-      "bbox": [
-        0.32,
-        0.72,
-        0.34,
-        0.18
+        0.2,
+        0.3,
+        0.66
       ]
     }
   ],
   "labels": [
     {
-      "text": "HACKER",
+      "text": "TÚ",
       "bbox": [
-        0.065,
-        0.14,
-        0.29,
-        0.13
+        0.17,
+        0.11,
+        0.16,
+        0.15
       ],
       "background": "#DF101A",
       "color": "#FFFFFF",
       "target": [
-        0.4,
-        0.4
+        0.36,
+        0.38
       ]
     },
     {
-      "text": "ATM",
+      "text": "ALGORITMO",
       "bbox": [
-        0.73,
-        0.28,
-        0.18,
+        0.6,
+        0.05,
+        0.32,
         0.13
       ],
       "background": "#FFFFFF",
       "color": "#101010",
       "target": [
-        0.68,
-        0.38
+        0.7,
+        0.27
       ]
     }
   ],

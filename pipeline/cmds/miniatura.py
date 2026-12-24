@@ -1,4 +1,5 @@
 """Comando miniatura; registro independiente del núcleo."""
+import os
 import json
 import sys
 
@@ -69,7 +70,7 @@ def run(args, studio):
     if rc == 0:
         pngs = sorted(d.glob("frame_*.png"))
         if pngs:
-            pngs[0].rename(out)
+            os.replace(pngs[0], out)   # en Windows rename falla si ya existe
             for extra in pngs[1:]:
                 extra.unlink()
         studio.mark_time(args.slug, "miniatura_done")

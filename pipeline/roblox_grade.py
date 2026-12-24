@@ -4,6 +4,9 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SATURACION = 1.3
 CURVA = ((0, 0), (0.2, 0.16), (0.42, 0.40), (0.65, 0.66), (0.85, 0.87), (1, 1))
@@ -36,7 +39,7 @@ def aplicar(entrada, salida, audio=None, fps=30):
     cmd += ['-filter_complex', filtro(), '-map', '[out]']
     cmd += ['-map', '1:a:0'] + AUDIO if audio else ['-an']
     cmd += CODEC + ['-r', str(fps), '-movflags', '+faststart', str(salida)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise ValueError('ffmpeg: ' + r.stderr[-1200:])
     return str(salida)

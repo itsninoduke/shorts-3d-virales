@@ -9,7 +9,7 @@ Chequea:
   acepta con --aceptar-critic-manual, y queda como aviso.
 - qa_short pasa: se corre EN LÍNEA sobre el video final (no se fía de un pase viejo)
 - Video final <slug>_final.mp4 con audio + video
-- Duración 20-45 s (Roblox: 45-60 s) y resolución del formato
+- Duración 20-45 s (Roblox: 35-60 s) y resolución del formato
 - Loudness: audio.target_lufs del formato/perfil ± qa.lufs.tol (registro.loudness: la misma diana que mix y qa)
 - Subtítulos, thumbnail (aviso), meta.json completo (título, descripción, tags, cta), frames
 - Render vigente: frames/render.json sella todos los planos, ninguno con --force, todos después

@@ -29,6 +29,9 @@ generados) o `... plan_calco.json` (sobre el plan de un calco).
 
 ## Prepara el short localmente
 
+**Antes de gastar créditos** corre `setup/check.py`. Si sale la fila «mediapipe», instálalo como dice: `qa` y `final` lo usan para
+medir la boca de los personajes, y sin él el video no llega al final. La primera vez se baja solo el modelo de caras (3,8 MB).
+
 Ejecuta desde la raíz del proyecto:
 
 ```bash
@@ -79,7 +82,8 @@ Cada plano tiene:
 - `transicion`: `corte` por defecto o `fundido` **al entrar** desde el plano anterior (solapa 6 cuadros, 0,2 s).
 - Opcionales: `continuidad` (true si sigue la misma toma que el plano anterior), `props` y `extras` (IDs de la biblia),
   `lente`, `actuacion`, `fisica`, `sonido` (afinan el prompt), `fotograma_inicial` (por defecto `imagenes/NN.png`),
-  `modelo_video` por plano, `voz` (WAV local) y `dialogos`.
+  `modelo_video` por plano, `voz` (WAV local), `dialogos` y `narracion` (voz en off que ninguna boca dice:
+  `{"texto":"Nadie contestó.","inicio":0.5,"fin":2.5}`).
 - Generación multi-plano: `generacion` (`G1`, `G2`…), `recorte_inicio` y `duracion_generacion`. Ver más abajo.
 
 Total de **25–60 s**, 8–16 planos y como máximo **3 personajes con diálogo**. Cada diálogo es
@@ -138,8 +142,7 @@ generación), con la escena de prueba (`piloto_con_referencias`) y el `lote_rest
    `generate_video` → `jobs_wait`, conservando las referencias, y guarda `clips/G1.mp4`, `clips/G3.mp4`…
    Un clip más corto que el recorte pedido se rechaza al montar.
 
-Los nombres de herramientas proceden del brief y `nano-banana`, `seedance` o `seedream` son alias locales de
-la tabla: consulta el esquema del conector MCP y los identificadores vigentes. No pegues `prompts.json` como
+`nano-banana`, `seedance` y `seedream` son alias locales de la tabla de precios: consulta el esquema del conector MCP y los identificadores vigentes. No pegues `prompts.json` como
 argumentos sin adaptarlo. El audio original de los clips se descarta en montaje.
 `--sin-aprobacion` existe solo para corridas automáticas explícitas y queda registrado en `.gates/sin_aprobacion.json`.
 
@@ -167,7 +170,15 @@ de diálogo escrito. Fish es opcional: importa sus WAV ya generados con autoriza
 o usa grabaciones propias. `studio.py voz` no llama a Fish para estos formatos.
 La mezcla se normaliza en dos pasadas y el AAC final se vuelve a medir a −14 ±1 LUFS.
 
-El gate `qa_historia.py` devuelve **PASA/FALLA, código 0/1**:
+Primero corre `qa_lipsync.py`, que mide la boca plano por plano. Un plano falla si:
+
+- La boca se mueve cuando nadie habla en el plano, también durante la voz en off.
+- Hay un diálogo con `voz` y no se ve la cara, la boca no se mueve con la voz, va más de 0,12 s adelantada o atrasada, o sigue
+  abierta en una pausa de más de 0,22 s.
+- La cámara se mueve mientras alguien habla.
+
+Vuelve a generar ese plano o pasa la frase a `narracion`. Si el WAV es una risa sin palabras, pon `voz_tipo: "risa"` en el plano.
+Después, el gate `qa_historia.py` devuelve **PASA/FALLA, código 0/1**:
 
 - Duración 25–65 s, 8–18 planos detectados en imagen, ninguno mayor de 6 s.
 - Duración y transiciones concordantes con `planos.json`; 1080×1920 y 30 fps.

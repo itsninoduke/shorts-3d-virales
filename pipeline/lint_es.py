@@ -184,7 +184,7 @@ def main():
     if args.formato == "micro-historia":
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from pipeline.ia_video.guion import lint as lint_historia
-        errors, warnings = lint_historia(text)
+        errors, warnings = lint_historia(path.read_text(encoding="utf-8"))      # con sus «## Plano 01»: `text` va sin ellos
         for message in errors:
             print("ERROR: " + message)
         for message in warnings:

@@ -27,10 +27,11 @@ Fuentes de modelos 3D libres. Lo que ya viene en la skill y su licencia: `LICENC
 - **MPFB add-on**: mpfb.org (integración Blender, GPL)
 - Para 3d-animado y 3d-documental
 
-### Anatomía (BodyParts3D — CC BY-SA 2.1 JP)
-- **URL**: lifesciencedb.jp/bp3d
+### Anatomía (BodyParts3D — CC BY 4.0)
+- **URL**: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
 - Órganos, huesos, sistemas — para videos de anatomía
-- **Crédito obligatorio** en descripción del video
+- **Crédito obligatorio** en la descripción del video: «BodyParts3D, © The Database Center for Life Science, CC BY 4.0»
+  (licencia: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
 
 ### Espacio (NASA — dominio público)
 - **URL**: nasa3d.arc.nasa.gov

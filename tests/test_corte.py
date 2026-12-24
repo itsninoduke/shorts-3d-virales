@@ -73,7 +73,7 @@ class GuionYLint(unittest.TestCase):
             p = Path(t) / "say.txt"
             p.write_text("Hola. " * 5, encoding="utf-8")
             r = subprocess.run([sys.executable, str(ROOT / "pipeline" / "lint_es.py"), str(p), "--formato", "informacional-corte"],
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8", text=True)
             self.assertNotEqual(r.returncode, 0)
 
     def test_lint_cli_bueno(self):
@@ -81,7 +81,7 @@ class GuionYLint(unittest.TestCase):
             p = Path(t) / "say.txt"
             p.write_text(BUENO, encoding="utf-8")
             r = subprocess.run([sys.executable, str(ROOT / "pipeline" / "lint_es.py"), str(p), "--formato", "informacional-corte"],
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8", text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 

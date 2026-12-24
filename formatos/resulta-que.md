@@ -42,14 +42,22 @@ Nunca se acelera: si sobra, quita palabras. Los archivos de `tomas/` no se vuelv
 - Cero clips, memes o gameplay de terceros con derechos. Las reacciones salen de `recursos/resulta-que/reacciones`
   (mascota propia: sorpresa, decepcion, tristeza, confusion, festejo, sarcasmo, miedo, espera) y las tarjetas de tiempo
   se generan con `--tiempo`.
+- **Sin logos, marcas gráficas ni personajes de terceros en las tarjetas**, aunque la foto tenga licencia libre: la
+  licencia de la foto no cubre la marca ni el personaje que salen en ella. Nombrar la marca en el texto sí se puede.
+- Al elegir imágenes, descarta las que los tengan o recórtalos con `foco=`. Antes de publicar, mira `hoja_final.jpg`
+  tarjeta por tarjeta y comprueba que no queda ninguno.
 - Los créditos salen solos en `subida.txt`.
 - `elecciones.txt`: `<tarjeta> <grupo>/<archivo> [segundo] [foco=x0,y0,x1,y1]`.
+- Una MARCA de cualquier juez (nota 1 y MARCA en el motivo, como pide el encargo; también cuenta si el motivo
+  empieza por MARCA) obliga a cambiar la tarjeta (otra imagen o `foco=`), aunque la otra nota sea alta y
+  aunque la nueva no gane el duelo; `qa` falla si sigue igual. No cuenta para el máximo de 5.
 - Si una tarjeta queda por debajo de 6,5 en los dos jueces: nueva caza de 4 minutos y `jurado <slug> duelo <n> ref…`.
   Solo cambia si la nueva gana. Máximo 5 tarjetas. Entre render 1 y 2: `jurado <slug> versus hoja1.jpg hoja2.jpg`.
 
 ## Fondo
-Parkour propio en bloques, en bucle de 36 s. Se renderiza una sola vez con tu Blender (1-3 min) al primer render:
-`blender -b -P blender/parkour_voxel.py -- recursos/resulta-que/fondo/parkour.mp4`. Para usar otro fondo tuyo, pon su
+Parkour propio en bloques, en bucle de 36 s. El zip ya trae el fondo. Si falta, se renderiza una sola vez con tu Blender (1-3 min) al primer render:
+`blender -b -P "<carpeta del skill>/blender/parkour_voxel.py" -- "<carpeta del skill>/recursos/resulta-que/fondo/parkour.mp4"`.
+Para usar otro fondo tuyo, pon su
 ruta en `meta.json` → `fondo` y asegúrate de tener derecho a usarlo.
 
 ## Límites conocidos

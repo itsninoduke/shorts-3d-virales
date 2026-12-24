@@ -92,7 +92,7 @@ class QaMideLaSalidaDelPerfil(unittest.TestCase):
 
 
 class LintDeCalco(unittest.TestCase):
-    TEXTO = "\n".join(["Tus vasos sanguíneos darían dos vueltas a la Tierra."] * 3 + ["Ponlos en fila y llegarías muy lejos."] * 5)
+    TEXTO = "\n".join(["Tu oído guarda los tres huesos más pequeños que tienes."] * 3 + ["Vibran juntos cada vez que suena algo."] * 5)
 
     def _errores(self, texto, **kw):
         errores, _ = lint_es.lint(texto, 30.0, "3d-animado", "actual", **kw)
@@ -118,8 +118,8 @@ class LintDeCalco(unittest.TestCase):
             say = Path(d) / "say.txt"
             say.write_text(self.TEXTO, encoding="utf-8")
             base = [sys.executable, "-I", str(PIPE / "lint_es.py"), str(say), "--formato", "3d-animado", "--duration", "30"]
-            sin = subprocess.run(base, capture_output=True, text=True)
-            con = subprocess.run(base + ["--calco"], capture_output=True, text=True)
+            sin = subprocess.run(base, capture_output=True, encoding="utf-8", text=True)
+            con = subprocess.run(base + ["--calco"], capture_output=True, encoding="utf-8", text=True)
             self.assertIn("¿Qué pasa si", sin.stdout)
             self.assertNotIn("¿Qué pasa si", con.stdout)
 

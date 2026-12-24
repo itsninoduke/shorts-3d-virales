@@ -16,7 +16,8 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-PY = "py" if os.name == "nt" else "python3"   # comando de Python que se muestra en los mensajes
+PY = f'"{sys.executable}"' if os.name == "nt" else "python3"   # en Windows, el Python que está corriendo
+PS = " (en PowerShell, pon & delante)" if os.name == "nt" else ""   # la orden empieza por una ruta entre comillas
 
 CONFIG = Path(__file__).resolve().parent / "config.json"
 
@@ -32,7 +33,7 @@ def upscale_nearest_pil(src_dir: Path, dst_dir: Path, factor: int):
     try:
         from PIL import Image
     except ImportError:
-        sys.exit(f"Pillow no instalado: {PY} -m pip install Pillow")
+        sys.exit(f"Pillow no instalado: {PY} -m pip install Pillow{PS}")
 
     frames = sorted(src_dir.glob("*.png"))
     if not frames:
@@ -118,7 +119,7 @@ def main():
         try:
             from PIL import Image
         except ImportError:
-            sys.exit(f"Pillow necesario con --target: {PY} -m pip install Pillow")
+            sys.exit(f"Pillow necesario con --target: {PY} -m pip install Pillow{PS}")
         first = Image.open(sorted(src.glob("*.png"))[0])
         src_w, src_h = first.size
         first.close()

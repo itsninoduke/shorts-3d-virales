@@ -25,20 +25,20 @@ def hacer_short(t, formato="low-poly", sin_frames=True):
     d.mkdir()
     ff("-f", "lavfi", "-i", "sine=f=200:d=6:r=44100", "-af", "tremolo=f=4:d=0.8,volume=0.3", str(d / "voz_cut.wav"))
     ff("-f", "lavfi", "-i", "sine=f=330:d=6:r=44100", "-af", "volume=0.2", str(d / "musica.wav"))
-    (d / "meta.json").write_text(json.dumps({"formato": formato}))
+    (d / "meta.json").write_text(json.dumps({"formato": formato}), encoding="utf-8")
     hits = [{"file": "transiciones/whoosh_01.wav", "time": 0.5, "gain": -7, "tag": "whoosh", "motivo": "corte"},
             {"file": "ui/pop_01.wav", "time": 2.0, "gain": -8, "tag": "pop", "motivo": "x"},
             {"file": "foley/bonk_01.wav", "time": 3.5, "gain": -6, "tag": "knock", "motivo": "y"}]
-    (d / "sfx_hits.json").write_text(json.dumps(hits))
+    (d / "sfx_hits.json").write_text(json.dumps(hits), encoding="utf-8")
     r = subprocess.run([sys.executable, str(ROOT / "pipeline/mix_audio.py"), str(d / "voz_cut.wav"), "--music", str(d / "musica.wav"),
                         "--sfx", str(d / "sfx_hits.json"), "--perfil", formato, "--stems", str(d / "mix_stems"), "-o", str(d / "mix.wav")],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", text=True)
     assert r.returncode == 0, r.stderr[-400:]
     # video 270x480 a 30 fps con subtítulo quemado simulado, y los cuadros sin subtítulo
     (d / "frames").mkdir()
     ff("-f", "lavfi", "-i", f"testsrc2=s=270x480:r={FPS}:d=6.5", str(d / "frames" / "frame_%04d.png"))
     ff("-framerate", str(FPS), "-i", str(d / "frames" / "frame_%04d.png"), "-i", str(d / "mix.wav"),
-       "-vf", "scale=1080:1920:flags=neighbor,drawtext=text=SUB:fontsize=80:x=100:y=1500:fontcolor=white",
+       "-vf", "scale=1080:1920:flags=neighbor,drawbox=x=100:y=1500:w=240:h=80:color=white:t=fill",
        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(d / "corto_final.mp4"))
     return d
 
@@ -105,7 +105,7 @@ class CapCut(unittest.TestCase):
     def test_video_sin_subs_y_mudo(self):
         self.assertTrue(self.m["media"]["video_sin_subs_real"])
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,r_frame_rate", "-of", "csv=p=0",
-                            str(self.cc / "media/video_sin_subs.mp4")], capture_output=True, text=True)
+                            str(self.cc / "media/video_sin_subs.mp4")], capture_output=True, encoding="utf-8", text=True)
         self.assertNotIn("audio", r.stdout)
         self.assertIn("30/1", r.stdout)
 
@@ -123,13 +123,13 @@ class CapCut(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             carpeta = Path(t) / "drafts"
             (carpeta).mkdir()
-            (carpeta / "root_meta_info.json").write_text(json.dumps({"all_draft_store": [], "draft_ids": 0, "root_path": str(carpeta)}))
+            (carpeta / "root_meta_info.json").write_text(json.dumps({"all_draft_store": [], "draft_ids": 0, "root_path": str(carpeta)}), encoding="utf-8")
             with patch.object(capcut_export, "CAPCUT_DRAFTS", carpeta):
                 class R:   # pgrep: 1 = CapCut cerrado
                     returncode = 1
                 with patch.object(capcut_export.subprocess, "run", return_value=R()):
                     ruta = capcut_export.instalar(self.cc / "draft" / self.nombre, self.nombre, self.m["draft_id"], 6_500_000)
-                idx = json.loads((carpeta / "root_meta_info.json").read_text())
+                idx = json.loads((carpeta / "root_meta_info.json").read_text(encoding="utf-8"))
                 self.assertEqual(idx["all_draft_store"][0]["draft_name"], self.nombre)
                 self.assertEqual(idx["draft_ids"], 1)
                 self.assertTrue((ruta / "draft_info.json").exists())
@@ -201,11 +201,11 @@ class Semilla(unittest.TestCase):
                     "draft_id": "AAAAAAAA-0000-4000-8000-000000000004"}
             (proy / "draft_meta_info.json").write_text(json.dumps(meta), encoding="utf-8")
             (raiz / "root_meta_info.json").write_text(json.dumps({"all_draft_store": [
-                {**self.semilla["entrada_root"], "draft_name": "mi proyecto", "draft_json_file": "/Users/alumno/x/draft_info.json"}]}))
+                {**self.semilla["entrada_root"], "draft_name": "mi proyecto", "draft_json_file": "/Users/alumno/x/draft_info.json"}]}), encoding="utf-8")
             antes = (proy / "draft_info.json").read_bytes()
             out = raiz / "semilla.json"
             r = subprocess.run([sys.executable, str(ROOT / "setup/capcut_semilla.py"), str(proy), "-o", str(out)],
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8", text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual((proy / "draft_info.json").read_bytes(), antes)
             gen = json.loads(out.read_text(encoding="utf-8"))

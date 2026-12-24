@@ -69,7 +69,7 @@ class Grade(unittest.TestCase):
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=108x192:r=30:d=1', str(src)], check=True)
             GR.aplicar(src, out)
             r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height,r_frame_rate', '-of', 'csv=p=0', str(out)],
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8", text=True)
             self.assertIn('108,192,30/1', r.stdout)
 
 
@@ -83,7 +83,7 @@ class Subs(unittest.TestCase):
         self.assertLess(abs(SB.ancho_texto(SB.PATRON, s) - 585), 12)
 
     def test_regla_palabra_corta_y_bro(self):
-        fr = SB.frases(self.w('Bro, ¿por qué al noob lo encuentran en dos segundos'))
+        fr = SB.frases(self.w('Bro, mi casa vale menos que un sombrero de pollo'))
         self.assertEqual(fr[0]['texto'], 'BRO!')
         for f in fr:
             self.assertLessEqual(len(f['texto'].split()), 4)
@@ -169,7 +169,7 @@ class AcabadoPro(unittest.TestCase):
             r = fin.encode_pro(fr, wav, d / 'f.mp4', 30, words, 'roblox')
             self.assertEqual(r['frames'], 30)
             out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height,codec_name', '-of', 'csv=p=0', str(d / 'f.mp4')],
-                                 capture_output=True, text=True).stdout
+                                 capture_output=True, encoding="utf-8", text=True).stdout
             self.assertIn('1080,1920', out)
             self.assertTrue((d / 'trozos_subtitulo.json').is_file())
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(d / 'f.mp4'), '-vf', 'select=eq(n\\,0)', '-vframes', '1', str(d / 'c0.png')], check=True)

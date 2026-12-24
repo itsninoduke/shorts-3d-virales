@@ -93,7 +93,7 @@ ni texturas externas. El constructor parte de la escena base existente y la limp
 - `familia()`: cuatro figuras sentadas, mesa, sillas y platos.
 - `parque()`: disco, columpio con cadenas, tobogán y figuras resaltadas.
 - `ciclo_vida()`: cuna, escritorio y mecedora sobre tres discos y una flecha temporal.
-  Sus etiquetas predeterminadas «1950: 46 años / Hoy: 73 años» reproducen el ejemplo del brief;
+  Sus etiquetas predeterminadas «1950: 46 años / Hoy: 73 años» son un ejemplo visual;
   **no constituyen un dato verificado**. Cambia `etiquetas.before` y `etiquetas.after` en el plano.
 
 La cámara es ortográfica. El tamaño se adapta a la multitud. Revisa iluminación, encuadre y contacto en los stills antes del render.
@@ -155,7 +155,8 @@ Para un documental corto (120–180 s) pon en `meta.json`: `"perfil": "muestra"`
 `franjas_ingreso`, `matriz_paises`, `ranking_nombres`, `enjambre_extremos`, `circulo_escala`, `rejillas_100`) entran en el
 catálogo de `qa_doc` y exigen `titulo` y `nota` (fuente) en el plano. Campos de plano nuevos:
 - `motor: "escenas_doc"` — usa Cycles con `blender/escenas_doc.py` (sala, comedor60, comedorhoy, maternidad, dividida, vida,
-  encuesta, escala van solas; `multitud` y `parque` piden el campo).
+  encuesta, escala van solas; `multitud` y `parque` piden el campo). **`vida`, `encuesta`, `escala` y `parque` traen rótulos fijos
+  sobre envejecimiento** («46 años», «Esperanza de vida al nacer, 2023», «Mayores de 65»…): úsalas solo si tu documental va de eso.
 - `animacion_s` y `desfase_s` — un plano partido en dos mitades comparte la animación; la 2.ª lleva `desfase_s` y `continuidad: true`.
 - `archivo_vf` (cadena ffmpeg: recorte, grado, grano) y `archivo_bucle` (repite un clip corto); `titulo` sobre archivo usa banda blanca.
 - Escenas y gráficos: título ≥ 4 % del alto de tinta; mediana de plano entre 3 y 8 s.

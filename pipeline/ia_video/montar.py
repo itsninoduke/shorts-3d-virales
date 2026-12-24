@@ -11,11 +11,15 @@ import tempfile
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from pipeline import ffmpeg_ruta
 from pipeline.ia_video import aprobacion, variedad_ia
 from pipeline.ia_video.common import (FADE, FPS, ROOT, clip_name, load_project, local_path, loudness, lufs_objetivo,
                                       probe, run, timeline, write_json)
 from pipeline.ia_video.guion import check_sync
 from pipeline.ia_video.musica import ensure_track
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 FONT = ROOT / "recursos/fonts/Montserrat-700.ttf"
 # Estilos de subtítulo: la micro-historia lleva el título-pie en Montserrat bold; el micro-drama, el diálogo en
@@ -206,6 +210,8 @@ def assemble(base, out=None, music_directory=None, sin_aprobacion=False):
         clips.append(clip)
     music = ensure_track(music_directory or ROOT / "recursos/musica-cc0/ia-video", plan.get("musica_emocion", plan["planos"][0]["emocion"]))
     out.parent.mkdir(parents=True, exist_ok=True)
+    if not ffmpeg_ruta.preparar():
+        raise ValueError(ffmpeg_ruta.SIN_SUBTITULOS)
     warnings = [f"Plano {s['plano']}: diálogo subtitulado sin voz local" for s in plan["planos"] if s.get("dialogos") and not s.get("voz")]
     with tempfile.TemporaryDirectory(prefix=".montaje-", dir=base) as tmp:
         work = Path(tmp)

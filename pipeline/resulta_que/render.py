@@ -1,7 +1,9 @@
 """Composición 2D: fondo, sombra, tarjeta y palabra, cuadro a cuadro (PIL) hacia ffmpeg."""
 import json
+import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -110,21 +112,46 @@ class Tarjeta:
         lienzo.paste(self.cuadro(k), (self.x, self.y), self.mascara)
 
 
+def buscar_blender():
+    """El mismo orden que render.find_blender (blender_bin, PATH y carpetas de instalación); None si no está."""
+    from render import find_blender          # pipeline/render.py
+    cfg = leer(SKILL / "pipeline" / "config.local.json", {})
+    try:
+        return find_blender(cfg.get("blender_bin", "blender"))
+    except SystemExit:
+        return None
+
+
+def orden_fondo():
+    """Cómo crear el fondo a mano con el Blender de cada sistema."""
+    args = f"-b -P \"{SKILL / 'blender' / 'parkour_voxel.py'}\" -- \"{FONDO}\""
+    if os.name == "nt":
+        return f"correr (en PowerShell, con & delante): \"ruta/a/Blender\" {args}"
+    blender = "/Applications/Blender.app/Contents/MacOS/Blender" if sys.platform == "darwin" else "ruta/a/Blender"
+    return f"correr: \"{blender}\" {args}"
+
+
 def fondo_de(base, meta):
     """Fondo propio (ficha «propio»); cada short arranca en otro punto."""
     path = Path(meta.get("fondo") or FONDO)
     if not path.is_file():
-        blender = shutil.which("blender") or leer(SKILL / "pipeline" / "config.local.json", {}).get("blender_bin")
-        if not blender or meta.get("fondo"):
-            raise ValueError(f"Falta el fondo {path}. Créalo una vez: blender -b -P blender/parkour_voxel.py -- {FONDO}")
+        blender = buscar_blender()
+        if meta.get("fondo"):
+            raise ValueError(f'Falta tu fondo {path}: revisa "fondo" en meta.json (o quítalo para usar el que trae el zip).')
+        if not blender:
+            sys.path.insert(0, str(SKILL / "setup"))
+            from check import actualizar             # setup/check.py: las mismas órdenes que el chequeo
+            raise ValueError(f"Falta el fondo {path}. Viene en el zip del skill; vuelve a descomprimirlo encima. "
+                             f"{actualizar(SKILL)}. Para crearlo necesitas Blender 5.2 o más nuevo "
+                             f"(blender.org/download) y {orden_fondo()}")
         path.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run([blender, "-b", "-P", str(SKILL / "blender" / "parkour_voxel.py"), "--", str(path)], check=True)
     usado = base / "render" / "fondo_usado.json"
     if usado.is_file() and leer(usado)["archivo"] == str(path):
         return path, leer(usado)["inicio_s"]
     puntero = path.with_suffix(".puntero")
-    inicio = float(puntero.read_text()) % duracion(path) if puntero.is_file() else 0.0
-    puntero.write_text(str(round(inicio + duracion(base / "voz.wav") + 5, 2)))
+    inicio = float(puntero.read_text(encoding="utf-8")) % duracion(path) if puntero.is_file() else 0.0
+    puntero.write_text(str(round(inicio + duracion(base / "voz.wav") + 5, 2)), encoding="utf-8")
     escribir(usado, {"archivo": str(path), "inicio_s": inicio})
     return path, inicio
 

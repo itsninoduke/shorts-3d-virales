@@ -8,6 +8,9 @@ import wave
 from pathlib import Path
 
 import numpy as np
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SR = 32000
 BPM = 96

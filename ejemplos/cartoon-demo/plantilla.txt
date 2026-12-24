@@ -1,5 +1,5 @@
 # Historia cartoon: narrador, español neutro y tuteo.
-# Sustituye estos comentarios por 90–180 palabras. Duración real: 45–70 s.
+# Sustituye estos comentarios por 95–190 palabras. Duración real: 45–70 s.
 # Gancho (0–4 s): alguien quiere resolver un problema concreto.
 # Presentación (4–14 s): muestra su deseo y una regla del mundo.
 # Escalada (14–40 s): tres intentos empeoran el problema; una pista anticipa el giro.

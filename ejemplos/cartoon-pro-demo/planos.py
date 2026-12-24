@@ -1,6 +1,6 @@
 """«El radar»: historia propia de muestra del cartoon pro, atada a los tiempos de la voz (words.json)."""
 import math
-import bpy
+import bmesh, bpy
 import numpy as np
 from mathutils import Matrix, Vector
 import biblioteca as bib
@@ -16,6 +16,9 @@ from rodaje import Coche, andador, aplaude, aqui, bebida, brillo, martilla, mazo
 RX, RY, RE, RG = 4.55, 0.0, 1.25, -12                       # el radar: sitio, escala y giro (cara a los que vienen)
 AMBAR = "#FFA31A"
 PUNO = dict(dD=(1., 1., 0.))
+fg.REPARTO.update(                                          # dos vecinos más: la afición no repite cara
+    vecina={**fg.REPARTO["conductora"], "ropa": "ropa_hawaiana.png", "manga": "#18A79B", "mangaL": .42, "puno": "#FFE066", "pierna": "#6A44A0", "gorro": "rizos"},
+    vecino={**fg.REPARTO["conductor"], "ropa": "ropa_rayas.png", "manga": "#FFF4E2", "mangaL": 1.0, "puno": "#2D4B8E", "pierna": "#38507A", "gorro": "calvo", "bigote": "#4A2A1A"})
 
 
 # ───────────────────────────────────────────────────────────── ayudas
@@ -28,7 +31,12 @@ def suelo(x, y):
 
 
 def radar(t, y=RY, giro=RG, escala=RE, x=RX):
-    return t.pieza("uti_radar", x, y, giro=giro, escala=escala)
+    r = t.pieza("uti_radar", x, y, giro=giro, escala=escala)
+    for pos, x0 in enumerate((-.21, .21)):      # cero sin barra: en un teléfono, el 30 se leía 38
+        o = uti._partes(r).partes[f"cifra{pos}_0"]; o.data = o.data.copy(); b = bmesh.new(); b.from_mesh(o.data)
+        zs = [v.co.z for v in b.verts]; zc = (min(zs) + max(zs)) / 2
+        bmesh.ops.delete(b, geom=[v for v in b.verts if abs(v.co.x - x0) < .100 and abs(v.co.z - zc) < .125], context="VERTS"); b.to_mesh(o.data); b.free()
+    return r
 
 
 def marca(t, r, claves):
@@ -71,6 +79,34 @@ def ralenti(c, fase=0.0, amp=1.0):
         x, y, z, g, cab, ala = f0(s); k = amp * (.55 + .45 * math.sin(s * 9 + fase))
         return x, y, z + .010 * k * abs(math.sin(s * 41 + fase)), g, cab + .8 * k * math.sin(s * 23 + fase), ala + 1.1 * k * math.sin(s * 29 + fase)
     c.f = f; return c
+
+
+def pinta(c, nombre, tono=.14, sat=.62, luz=1.05):
+    """Repinta el coche girando el tono de su chapa: así el cupé de la abuela no es el del chico."""
+    for o in c.v.objetos:
+        for h in getattr(o, "material_slots", ()):
+            m = h.material
+            if not m or not m.name.startswith("veh_") or "_pintura" not in m.name: continue
+            n = bpy.data.materials.get(f"{m.name}_{nombre}")
+            if n is None:
+                n = m.copy(); n.name = f"{m.name}_{nombre}"; l = n.node_tree.links; b = n.node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+                q = n.node_tree.nodes.new("ShaderNodeHueSaturation"); q.inputs["Hue"].default_value = tono; q.inputs["Saturation"].default_value = sat; q.inputs["Value"].default_value = luz
+                if b.links: l.new(b.links[0].from_socket, q.inputs["Color"])
+                else: q.inputs["Color"].default_value = b.default_value
+                l.new(q.outputs[0], b)
+            h.link = "OBJECT"; h.material = n
+    return c
+
+
+def tapado(t, p, cae=None):
+    """Papel con un «?» que tapa el primer puesto de la pizarra; en `cae` se despega de una esquina y se va al suelo."""
+    r, pon = _pieza("pro_papel"); r.parent = p.raiz; x0, z0 = .70, p.z[0] + .10
+    pon("hoja", uti.prisma(uti.rect_redondo(1.42, .215, .012, -.70, -.10), -.004, .004), mat.pbr("pro_papel", "#FFF1C9", rugosidad=.9))
+    pon("duda", uti.texto("¿ ? ? ?", .15, .004, "Rubik-700.ttf", centro=(-.70, -.006, -.10)), uti.esmalte("pro_letrero_rojo", "#C40A10", .3))
+    def f(s):
+        h = max(0., s - cae) if cae is not None else 0.; g = max(0., h - .16)
+        return dict(location=(x0 - .9 * g, -.035 - .5 * g, z0 - 9. * g * g), rotation_euler=(1.2 * g, math.radians(-62 * tramo(h, 0., .16, "entra")) - 3. * g, 0.))
+    t.anima(r, f)
 
 
 def luz_radar(t, y=RY, fuerza=70, blink=None):
@@ -239,7 +275,7 @@ def publico(t, lista, salta=True):
         if i % 3 == 1: f.pon(mI=(.23, -.12, .62), hI=(-.5, -.5, -.4), dI=(1., 1., 0.))                      # un puño arriba y la otra mano en la cadera
         if i % 3 == 2: f.pon(mI=(.16, -.36, 1.02), mD=(-.16, -.36, 1.02), hI=(-.3, -.3, .9), hD=(.3, -.3, .9), pI=(-.8, .5, 0.), pD=(.8, .5, 0.))      # manos de bocina
         def brinca(s, f=f, x=x, y=y, z=z, fase=fase, i=i):
-            a = abs(math.sin(s * 8.2 + fase)); f.base["pos"] = (x, y, z + .20 * a * salta); f.base["estira"] = .97 + .10 * a
+            a = max(0., math.sin(s * 10.4 + fase * 2.1)); f.base["pos"] = (x, y, z + .20 * a * salta); f.base["estira"] = .96 + .11 * a
             f.base["cab"] = (8 * math.sin(s * 4 + fase), 4., 7 * math.sin(s * 8.2 + fase))
             if i % 3 == 1: f.base["mD"] = (-.30, -.14, 1.26 + .16 * a); f.base["hD"] = (-.2, -.2, 1.); f.base["dD"] = (1., 1., 0.)
         t.cada.append(brinca); fs.append(f)
@@ -267,7 +303,7 @@ def sheriff_corre(t, g, t0, t1, desde, hacia, pasos):
        que="El sheriff, de pie encima del radar, lo clava en el arcén a pisotones y las cifras se encienden")
 def p01(t):
     t.luz(az=215, al=42, giro=12)
-    t.camara([(0., (2.62, -5.7, .75), (4.46, 0, 3.10), 27), (.50, (2.70, -5.5, .75), (4.48, 0, 2.66), 33.5, 0, "sale"), (1.25, (2.92, -4.9, .85), (4.50, 0, 2.52), 33.5, 0, "suave")], golpes=[(.20, .14), (.52, .26)])
+    t.camara([(0., (2.62, -5.7, .75), (4.46, 0, 3.05), 32), (.50, (2.70, -5.5, .75), (4.48, 0, 2.66), 33.5, 0, "sale"), (1.25, (2.92, -4.9, .85), (4.50, 0, 2.52), 33.5, 0, "suave")], golpes=[(.20, .14), (.52, .26)])
     t.mundo(arbol=False, evitar=[(RX, RY, .45)], pisada=[(4.6, -.6, 1.5)])
     z0 = suelo(RX, RY); r = radar(t); t.pieza("uti_monton", RX, RY + .1, escala=.8)
     hunde = lambda s: .95 - .45 * tramo(s, .16, .20, "entra") - .50 * tramo(s, .48, .52, "entra")
@@ -275,11 +311,11 @@ def p01(t):
         a = sum(2.6 * k * math.exp(-(s - q) * 6) * math.sin((s - q) * 40) for q, k in ((.20, .7), (.52, 1.)) if s > q)
         return dict(location=(RX, RY, z0 + hunde(s)), rotation_euler=(math.radians(a), math.radians(a * .5), math.radians(RG)))
     t.anima(r.raiz, baja)
-    marca(t, r, [(0, None), (.54, 8), (.61, 31), (.74, 45)])
+    marca(t, r, [(0, None), (.21, 8), (.54, 31), (.74, 45)])
     cima = z0 + 3.50
     g = t.fig("sheriff", RX, RY + .08, z=cima, giro=RG - 8, pose="arriba", cara="grito", fI=(.15, -.06, .22), fD=(-.15, -.02, .32))
     def monta(s):
-        if s < .18: z = .95 + .55 * (1 - s / .18)
+        if s < .18: z = .95 + .22 * (1 - s / .18)
         elif s < .20: z = hunde(s)
         elif s < .50: u = (s - .20) / .30; z = .50 + .62 * 4 * u * (1 - u)
         else: z = hunde(s)
@@ -297,7 +333,7 @@ def p01(t):
        que="Un coche pasa volando junto al radar y las cifras suben hasta setenta y dos; el sheriff, delante, señala el número con el dedo")
 def p02(t):
     t.luz(az=215, al=42, giro=14)
-    t.camara([(1.25, (.80, -7.1, 1.02), (3.66, 0, 1.56), 25.5), (2.55, (1.0, -6.6, 1.04), (3.78, 0, 1.54), 26)], golpes=[(1.62, .07)])
+    t.camara([(1.25, (.55, -6.6, .56), (3.86, 0, 1.80), 28), (2.55, (.62, -6.2, .58), (4.12, 0, 1.80), 28)], golpes=[(1.62, .07)])
     t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.4, -.7, .8)])
     r = radar(t); marca(t, r, [(0, None), (1.34, 38), (1.44, 55), (1.54, 64), (1.64, 72)]); sacude(t, r, [(1.68, 1.)], 2.4)
     uti.parpadear_velocidad(r, t.c(2.05), t.n, 8)
@@ -316,8 +352,10 @@ def p03(t):
     d = c.sube("conductora", "silba", pos=(0., 0., -.05))
     for o in bpy.data.objects:                                           # que no se repita en los cristales
         if o.name.startswith("conductora"): o.visible_glossy = False
-    t.camara([(2.55, (.26, 2.42, 1.62), (-.37, .30, 1.42), 47), (3.45, (.04, 2.10, 1.58), (-.40, .30, 1.42), 52, -4)], sigue=c, apertura=4., golpes=[(2.80, .03)])
+    t.camara([(2.55, (.26, 2.42, 1.62), (-.37, .30, 1.31), 45), (3.45, (.04, 2.10, 1.58), (-.40, .30, 1.31), 49, -4)], sigue=c, apertura=4., golpes=[(2.80, .03)])
     t.mundo(arbol=False); c.hornear()
+    for m, k in (("mI", 1), ("mD", -1)): d.base[m] = tuple(np.array(d.base[m]) + (.07 * k, 0., -.06))      # manos separadas: que el aro se lea
+    l = luz_area("cabina", (-.37, 1.0, 1.75), (-.37, .55, 1.0), .5, 60, "#FFF1D6"); l.parent = c.r; l.visible_camera = l.visible_glossy = False
     d.en(2.66, .10, "rebote", mira=(-.95, .1), cab=(-14., 0., 0.)).en(2.80, .09, "sale", cara="susto", mira=(-.8, .1), estira=.76).en(3.04, .14, "rebote", cara="feliz", cab=(0., 6., -5.), sudor=1., estira=.68); d.parpadea = False
 
 
@@ -325,10 +363,10 @@ def p03(t):
        que="El coche frena de golpe frente al radar, clava el morro con humo en las ruedas y las cifras bajan a veintiocho")
 def p04(t):
     t.luz(az=215, al=42, giro=20)
-    t.camara([(3.45, (6.6, -7.2, .95), (3.30, .3, 1.55), 25), (4.54, (6.2, -6.3, .95), (3.34, .3, 1.50), 25.5)], golpes=[(3.72, .05)])
+    t.camara([(3.45, (6.6, -7.2, .95), (3.02, .3, 1.55), 24), (4.54, (6.2, -6.5, .95), (3.04, .3, 1.50), 24.5)], golpes=[(3.72, .05)])
     t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.6, -.6, .8)])
     r = radar(t); marca(t, r, [(0, 72), (3.72, 64), (3.78, 51), (3.84, 39), (3.90, 33), (3.96, 28)])
-    c = Coche(t, "suv").ruta([(3.3, 1.9, -13), (3.7, 1.9, -3.6), (4.0, 1.9, .2), (4.3, 1.9, 1.3), (4.7, 1.9, 2.0)]); frena(c, 3.70, 6.5, .42).hornear()
+    c = Coche(t, "suv").ruta([(3.3, 1.9, -13), (3.7, 1.9, -3.6), (4.0, 1.9, .2), (4.3, 1.9, 1.3), (4.7, 1.9, 2.0)]); frena(c, 3.70, 4.0, .42).hornear()
     for k in range(0, t.n + 2): veh.encender(c.v, "pilotos", 1.7 if t.seg(k) > 3.68 else .3, k)
     fx.polvo_ruedas(c.r, t.c(3.62), t.c(4.06), color="#ECEAE4", tam=.30)
     g = t.fig("sheriff", 5.60, -.55, giro=2, cara="feliz", cab=(16., 2., 0.)); aplaude(t, g, 3.9, 9, 4.6)
@@ -339,7 +377,7 @@ def p04(t):
        que="En la calle del pueblo la abuela cruza despacio con su andador y los coches esperan sonrientes")
 def p05(t):
     t.luz(az=150, al=46, giro=180)
-    t.camara([(4.54, (.10, -24.5, .78), (.35, -30, 1.42), 28), (6.15, (-.10, -25.0, .80), (.25, -30, 1.36), 30)])
+    t.camara([(4.54, (.10, -24.9, .60), (.42, -30, 1.72), 31), (6.15, (-.05, -25.2, .62), (.25, -30, 1.72), 32)])
     bib.traer("lug_calle").poner(0, 0, 0); mundo.horizonte("dia")
     for n, x, y, ti, ca in (("suv", 1.95, -32.6, "conductora", "feliz"), ("hatch", 1.40, -38.4, "conductor", "sonrie"), ("sedan", 1.10, -44.4, "obrero", "sonrie")):
         c = Coche(t, n, x, y, 0).hornear(); c.luces(faros=.8); c.sube(ti, ca, escala=.92, pos=(0., 0., .06))
@@ -367,19 +405,18 @@ def p06(t):
 
 
 # ─────────────────────────────────────────────── 3. Hasta que un chico pasa a noventa y nueve, y el número parpadea.
-@plano("07", 7.60, 9.05, lugar="carretera", tipo="general", camara="fija",
+@plano("07", 7.60, 9.05, lugar="carretera", tipo="general", camara="fija", foto=8.234,
        que="El chico, al volante de un cupé amarillo, se come la carretera hacia la cámara levantando polvo")
 def p07(t):
     t.luz(az=150, al=40, giro=180)
-    t.camara([(7.6, (.25, 3.2, .86), (1.75, -24, 1.7), 72), (8.20, (.25, 3.2, 1.16), (2.62, -12, 1.12), 68), (8.62, (.18, 3.35, 1.04), (2.30, -8, 1.04), 44), (9.05, (.10, 3.5, .62), (1.8, -4, 1.0), 23)], golpes=[(8.88, .24)], pulso=.5)
+    t.camara([(7.6, (.25, 3.2, .90), (1.95, -24, 1.4), 94), (8.20, (.25, 3.2, 1.22), (2.52, -12, 1.02), 90), (8.62, (.18, 3.35, 1.08), (2.25, -8, 1.06), 44), (9.05, (.10, 3.5, .62), (1.55, -4, 1.08), 22)], golpes=[(8.88, .24)], pulso=.5)
     t.mundo(arbol=False)
     c = Coche(t, "cupe").ruta([(7.3, 1.85, -58), (7.8, 1.85, -26), (8.30, 1.85, -6.6), (8.66, 1.85, -1.9), (8.92, 1.85, 3.5), (9.25, 1.85, 24)]).hornear(); c.luces(faros=3.)
-    g = c.sube("joven", "ilusion", escala=.80, pos=(0., 0., .12))
-    for m in ("mI", "mD"): g.base[m] = tuple(np.array(g.base[m]) - (0., 0., .12 / .80))          # el cuerpo sube; las manos siguen en el aro
-    for q, hacia, w in (((-.37, .80, 1.22), (-.37, -.30, 1.10), 80), ((0., .10, 1.26), (-.2, -1.2, .95), 170)):       # sin esto el pelo negro se pierde en la cabina
+    g = c.sube("joven", "ilusion", escala=.80, pos=(0., 0., .13), ojoE=1.30, cab=(0., 8., 0.)); g.parpadea = False      # el contraluz separa los rizos de la cabina
+    for m in ("mI", "mD"): g.base[m] = tuple(np.array(g.base[m]) - (0., 0., .13 / .80))          # el cuerpo sube; las manos siguen en el aro
+    for q, hacia, w in (((-.37, .80, 1.22), (-.37, -.30, 1.10), 26), ((0., .10, 1.26), (-.2, -1.2, .95), 60), ((-.37, -1.05, 1.34), (-.37, -.20, 1.20), 150)):       # sin esto el pelo negro se pierde en la cabina
         l = luz_area("cabina", q, hacia, .5, w, "#FFF1D6"); l.parent = c.r; l.visible_camera = l.visible_glossy = False
     fx.polvo_ruedas(c.r, 1, t.n, tam=.42)
-    fx.lineas_velocidad(t.cam, t.c(8.62), t.n, cantidad=22)
 
 
 @plano("08", 9.05, 10.55, lugar="radar", tipo="inserto", camara="dolly",
@@ -395,13 +432,13 @@ def p08(t):
     fx.hojas_cayendo((3.6, -1.2, 2.4), t.c(9.34), t.n, cantidad=16, radio=1.2, color="#C9A24A", tam=.13)
 
 
-@plano("09", 10.55, 11.90, lugar="carretera", tipo="general", camara="dolly",
-       que="El noventa y nueve parpadea en primer término y, al fondo, el cupé clava los frenos con las luces rojas encendidas")
+@plano("09", 10.55, 11.90, lugar="radar", tipo="inserto", camara="mano", angulo="cuneta",
+       que="Desde la cuneta, el noventa y nueve parpadea enorme y, detrás del poste, el cupé clava los frenos con las luces rojas encendidas")
 def p09(t):
-    t.luz(az=215, al=42, giro=8)
-    t.camara([(10.55, (3.0, -5.4, 1.12), (3.74, .57, 1.66), 30), (11.90, (3.05, -5.0, 1.18), (3.74, .97, 1.64), 31)], golpes=[(10.80, .04)])
-    t.mundo(arbol=False, evitar=[(RX, RY, .4)])
-    r = radar(t); marca(t, r, [(0, 99)]); uti.parpadear_velocidad(r, 1, t.n, 8)
+    t.luz(az=150, al=42, giro=20)
+    t.camara([(10.55, (6.15, -2.75, 1.42), (4.36, .60, 1.96), 27, 3), (11.90, (5.95, -2.35, 1.46), (4.38, .60, 2.02), 28, 5)], golpes=[(10.72, .06)])
+    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.8, -1.9, .9)])
+    r = radar(t, giro=22); marca(t, r, [(0, 99)]); uti.parpadear_velocidad(r, 1, t.n, 8)
     c = Coche(t, "cupe").ruta([(10.4, 1.85, 1.0, 0), (10.7, 1.85, 6.4, 0), (10.95, 1.75, 8.8, 6), (11.2, 1.55, 9.6, 14), (12.2, 1.55, 9.7, 14)]); frena(c, 10.70, 7, .45).hornear()
     for k in range(0, t.n + 2): veh.encender(c.v, "pilotos", 1.7 if t.seg(k) > 10.68 else .3, k)
     fx.polvo_ruedas(c.r, t.c(10.62), t.c(10.86), color="#ECEAE4", tam=.12)
@@ -417,6 +454,8 @@ def p10(t):
     t.camara([(11.9, (.42, 2.26, 1.58), (-.33, .05, 1.07), 44), (13.25, (.10, 1.92, 1.52), (-.36, .05, 1.09), 50, 5)], sigue=c, apertura=4.)
     t.mundo(arbol=False)
     for m in ("mI", "mD"): d.base[m] = tuple(np.array(d.base[m]) + (.0, .0, -.09))
+    for q, hacia, w in (((-.37, -1.05, 1.34), (-.37, -.20, 1.20), 240), ((.35, .10, 1.42), (-.33, -.1, 1.2), 90)):      # contorno para los rizos
+        l = luz_area("rizos", q, hacia, .5, w, "#CFE3FF"); l.parent = c.r; l.visible_camera = l.visible_glossy = False
     d.pon(cab=(-52., 2., 0.), mira=(-.7, .1)); d.parpadea = False
     d.en(12.18, .14, "rebote", cab=(-6., 4., 0.), mira=(0., 0.), cara="asombro").en(12.42, .16, "muelle", cara="ilusion", ojoE=1.36, estira=.76); d.simbolo(12.42, 99, "brillo", 1.15)
     l = luz_area("ambar", (1.7 + 1.5, 17 + 2.2, 1.7), (1.7 - .35, 17.0, 1.05), .6, 34, AMBAR); l.visible_camera = l.visible_glossy = False
@@ -427,10 +466,11 @@ def p10(t):
        que="Visto desde arriba, el cupé da media vuelta derrapando con las ruedas echando humo")
 def p11(t):
     t.luz(az=230, al=40, giro=0)
-    t.camara([(13.25, (4.6, 9.5, 8.6), (.2, 19.0, 0), 27), (14.15, (4.2, 9.0, 8.2), (-.2, 17.6, 0), 27, 3)], apertura=None, golpes=[(13.80, .05)])
+    t.camara([(13.25, (3.9, 11.2, 5.6), (.7, 19.4, .3), 32), (14.15, (3.5, 10.4, 5.2), (-.3, 18.4, .3), 32, 3)], apertura=None, golpes=[(13.80, .05)])
     t.mundo(arbol=False)
     c = Coche(t, "cupe").ruta([(13.1, 1.9, 14.0, 0), (13.35, 1.9, 19.0, 12), (13.55, 1.1, 21.6, 62), (13.75, -.5, 21.6, 122), (13.95, -1.7, 18.8, 168), (14.25, -1.9, 11.0, 180)]).hornear(); c.luces(faros=3., pilotos=3.)
-    c.sube("joven", "grito", escala=.80)
+    g = c.sube("joven", "grito", escala=.78, pos=(0., 0., .17), ojoE=1.30, cab=(-40., 0., 0.)); g.parpadea = False
+    for m in ("mI", "mD"): g.base[m] = tuple(np.array(g.base[m]) - (0., 0., .17 / .78))
     fx.polvo_ruedas(c.r, t.c(13.32), t.n, color="#ECEAE4", tam=.40)
 
 
@@ -455,7 +495,7 @@ def p12(t):
        que="La cámara sube y descubre una fila larguísima de coches acelerando en parado, esperando su turno")
 def p13(t):
     t.luz(az=140, al=42, giro=180)
-    t.camara([(15.35, (-.65, .8, .85), (1.50, -8, 1.25), 29), (15.80, (-.75, .8, 1.0), (1.60, -9, 1.25), 29), (16.75, (-2.7, 2.6, 5.6), (1.90, -15, .5), 24, 0, "suave"), (17.05, (-2.7, 2.6, 5.8), (1.90, -15.5, .5), 24)])
+    t.camara([(15.35, (.05, -.6, .62), (1.62, -8, 1.50), 27), (15.80, (-.05, -.5, .72), (1.70, -9, 1.55), 27), (16.75, (-.70, .6, 3.5), (2.10, -12, .85), 25, 0, "suave"), (17.05, (-.75, .7, 3.6), (2.10, -12.5, .85), 25)])
     t.mundo(arbol=False)
     gente = (("cupe", "joven", "picaro", .80), ("suv", "conductora", "ilusion", .92), ("hatch", "obrero", "enojo", .92), ("sedan", "ejecutivo", "codicia", .86), ("suv", "mecanico", "concentrado", .92), ("hatch", "conductor", "feliz", .92), ("sedan", None, "", 1), ("cupe", None, "", 1), ("suv", None, "", 1))
     for i, (n, ti, ca, e) in enumerate(gente):
@@ -469,7 +509,7 @@ def p13(t):
        que="El de la grúa sirve un jugo en su puesto, cobra y levanta el billete con los ojos en forma de dólar")
 def p14(t):
     t.luz(az=152, al=42, giro=-4)
-    t.camara([(17.05, (-4.85, -9.2, 1.18), (-5.52, -3.6, 1.32), 30), (18.75, (-5.05, -8.2, 1.15), (-5.58, -3.6, 1.32), 32)])
+    t.camara([(17.05, (-4.80, -9.2, 1.42), (-5.40, -3.6, .62), 31), (18.75, (-4.95, -8.5, 1.45), (-5.44, -3.6, .66), 32)])
     t.mundo(arbol=False, pisada=[(-5.6, -4.2, 2.2), (-5.0, -7.6, 1.6)])
     z = suelo(-5.8, -4.2); puesto().poner(-5.85, -4.35, z)
     t.pieza("uti_sombrilla", -7.05, -3.0, giro=20, escala=1.1); t.pieza("uti_nevera", -7.0, -4.3, giro=14)
@@ -485,10 +525,10 @@ def p14(t):
     bi = t.pieza("uti_billete", 0, 0, 0, escala=1.25)
     for q, o in bi.partes.items():
         if q.startswith("billete") and not q.endswith("1"): o.hide_render = True
-    j.pon(mI=(.28, -.36, .84), hI=(0., -1., 0.), pI=(-1., 0., 0.), dI=(.9, .7, 0.))
+    j.pon(mI=(.32, -.50, .92), hI=(0., -1., 0.), pI=(-1., 0., 0.), dI=(.9, .7, 0.))
     def paga(s):                                      # del chico a la mano del de la grúa, que lo levanta
         u = tramo(s, 17.60, cobra); p = (j.raiz(s) @ Vector(j.valor("mI", s))).lerp(g.raiz(s) @ Vector(g.valor("mD", s)), u); p.z += .30 * 4 * u * (1 - u)
-        bi.raiz.location = p + Vector((-.02, -.05, .14 * u)); bi.raiz.rotation_euler = (.12 * math.sin(s * 9), .10 + 6.2832 * u, .25 * math.sin(s * 7) * u)
+        bi.raiz.location = p + Vector((-.02, -.13 + .08 * u, .05 + .09 * u)); bi.raiz.rotation_euler = (.12 * math.sin(s * 9), .10 + 6.2832 * u, .25 * math.sin(s * 7) * u)
     t.cada.append(paga)
     g.en(17.56, .18, "suave", mD=(-.40, -.26, 1.24), hD=(0., -.2, 1.), pD=(0., -1., -.2), dD=(1., .8, 0.), cab=(-6., 8., 0.)).en(cobra, .16, "muelle", cara="codicia", ojoE=1.38, cab=(-8., 2., 6.), mD=(-.44, -.26, 1.40)); g.simbolo(cobra, 99, "dolar", 1.25)
 
@@ -500,8 +540,7 @@ def p15(t):
     X, Y = -5.4, -3.2; z = suelo(X, Y)
     t.camara([(18.75, (X - .05, Y - 2.5, z + 1.42), (X + .0, Y, z + 1.40), 27), (19.40, (X + .46, Y - 3.55, z + 1.38), (X + .46, Y, z + 1.30), 27, 0, "lineal"), (20.10, (X + .48, Y - 3.65, z + 1.38), (X + .48, Y, z + 1.30), 27)], apertura=4.)
     t.mundo(arbol=False, pisada=[(X + .6, Y - .6, 1.2)])
-    p = pizarra(FILAS[:1] + (("2", "CHICO", "99", "×3"),)); p.poner(X, Y, z)
-    for o in p.letras[0]: o.hide_render = True
+    p = pizarra(); p.poner(X, Y, z); tapado(t, p)
     x = tapa_tiza(t, p, 1, 18.78, 19.52)
     g = t.fig("gruero", X + 1., Y - .56, giro=240, cara="concentrado", cab=(62., 0., 0.), mira=(-.8, .1)); g.parpadea = False
     ti = tiza(); f_, p_ = Vector((-.62, .30, .72)).normalized(), Vector((.10, .90, -.35)).normalized()
@@ -520,17 +559,17 @@ def p15(t):
     g.en(19.56, .14, "rebote", cara="orgullo", cab=(74., 6., 0.), mira=(0., 0.))
 
 
-@plano("16", 20.10, 22.20, lugar="puesto de jugos", tipo="medio", camara="grua",
-       que="La cámara sube por la pizarra de récords hasta el primer puesto: la abuela, noventa y nueve por doce")
+@plano("16", 20.10, 22.20, lugar="puesto de jugos", tipo="medio", camara="grua", foto=22.16,
+       que="Se cae el papel que tapaba el primer puesto de la pizarra de récords: la abuela, noventa y nueve por doce")
 def p16(t):
     t.luz(az=196, al=44, giro=4)
     X, Y = -5.4, -3.2; z = suelo(X, Y)
-    t.camara([(20.10, (X + .55, Y - 4.4, z + 1.20), (X + .38, Y, z + 1.28), 31), (20.95, (X + .50, Y - 4.1, z + 1.22), (X + .34, Y, z + 1.30), 31), (21.80, (X + .08, Y - 2.75, z + 1.56), (X + .05, Y, z + 1.60), 32, 0, "suave"), (22.2, (X + .08, Y - 2.65, z + 1.56), (X + .05, Y, z + 1.60), 32)], apertura=4.5)
+    t.camara([(20.10, (X + .55, Y - 4.4, z + 1.20), (X + .38, Y, z + 1.28), 31), (20.95, (X + .50, Y - 4.1, z + 1.22), (X + .34, Y, z + 1.30), 31), (21.80, (X + .08, Y - 2.75, z + 1.50), (X + .05, Y, z + 1.27), 32, 0, "suave"), (22.2, (X + .08, Y - 2.65, z + 1.50), (X + .05, Y, z + 1.28), 32)], apertura=4.5)
     t.mundo(arbol=False, pisada=[(-5.2, -4.4, 2.0)])
-    p = pizarra(); p.poner(X, Y, z)
+    p = pizarra(); p.poner(X, Y, z); tapado(t, p, 21.60)
     t.pieza("uti_sombrilla", X + 2.2, Y + 1.3, giro=20, escala=1.1)
     g = t.fig("gruero", X + 1.12, Y - .25, giro=-4, cara="orgullo", mI=(.215, -.10, .60), mD=(-.30, -.12, 1.0))
-    g.en(20.30, .16, "rebote", mD=(-.24, -.02, 1.60), hD=(-1., .1, .05), pD=(0., -1., 0.), dD=(.05, 1., 1.), cab=(-26., -6., 5.), cara="feliz", estira=1.03).en(21.15, .18, "rebote", mD=(-.21, -.04, 1.62), cab=(-30., -10., 0.), cara="picaro")
+    g.en(20.30, .16, "rebote", mD=(-.24, -.02, 1.60), hD=(-1., .1, .05), pD=(0., -1., 0.), dD=(.05, 1., 1.), cab=(-26., -6., 5.), cara="feliz", estira=1.03).en(21.15, .18, "rebote", mD=(-.21, -.04, 1.62), cab=(-30., -10., 0.), cara="picaro").en(21.66, .16, "suave", pos=(X + 2.1, Y - .25, suelo(X + 2.1, Y - .25)))
 
 
 # ─────────────────────────────────────────────── 7. Y la que va primera es la abuela.
@@ -538,7 +577,7 @@ def p16(t):
        que="La abuela al volante, con los dientes apretados y mirada de campeona, pisa a fondo")
 def p17(t):
     t.luz(az=250, al=42, giro=180)
-    c = Coche(t, "cupe").ruta([(22.0, 1.9, -60), (22.8, 1.9, -34), (23.5, 1.9, -8)])
+    c = Coche(t, "cupe").ruta([(22.0, 1.9, -60), (22.8, 1.9, -34), (23.5, 1.9, -8)]); pinta(c, "abuela")
     d = c.sube("viejita", "sereno", escala=.84)
     t.camara([(22.2, (.40, 2.20, 1.66), (-.33, .05, 1.12), 44), (23.3, (.02, 1.78, 1.58), (-.36, .05, 1.14), 50, -8)], sigue=c, apertura=4., golpes=[(22.46, .10)], pulso=3.)
     t.mundo(arbol=False); c.hornear(); d.parpadea = False
@@ -579,7 +618,7 @@ def p18(t):
 def p19(t):
     t.luz(az=286, al=40, giro=67)
     X, Y, q0 = 6.35, -2.85, 25.46; z = suelo(X, Y)
-    t.camara([(24.62, (-1.20, -3.3, 2.15), (4.70, -1.80, .95), 30), (25.30, (-1.10, -3.3, 2.20), (4.70, -1.78, .90), 30.5), (25.52, (-1.12, -3.3, 2.36), (4.70, -1.66, -.06), 28, 0, "sale"), (25.84, (-1.08, -3.3, 2.36), (4.70, -1.66, -.02), 28.3), (26.6, (-.95, -3.2, 2.20), (4.70, -1.82, .92), 30)], golpes=[(q0 - .06, .10), (q0 + .36, .14)], apertura=8.)
+    t.camara([(24.62, (-1.20, -3.3, 2.15), (4.70, -1.80, .95), 30), (25.30, (-1.10, -3.3, 2.20), (4.70, -1.78, .90), 30.5), (25.52, (-1.12, -3.3, 2.36), (4.70, -1.66, -.32), 28, 0, "sale"), (25.84, (-1.08, -3.3, 2.36), (4.70, -1.66, -.28), 28.3), (26.6, (-.95, -3.2, 2.20), (4.70, -1.82, .92), 30)], golpes=[(q0 - .06, .10), (q0 + .36, .14)], apertura=8.)
     t.mundo(arbol=False, evitar=[(RX, -.35, .4)], pisada=[(5.2, -2.5, 1.8)])
     r = radar(t, y=-.35, giro=-34); marca(t, r, [(0, None), (q0 - .21, 77), (q0 - .13, 92), (q0 - .05, 99)]); uti.parpadear_velocidad(r, t.c(q0 + .60), t.n, 8); sacude(t, r, [(q0 - .06, .6), (q0 + .36, 1.4)], 7)
     le = letrero(); le.poner(X, Y, z, math.radians(-76)); g0 = le.raiz.rotation_euler.z; b = tuple(le.raiz.location)
@@ -588,10 +627,10 @@ def p19(t):
     g = t.fig("sheriff", 4.74, -1.95, z=suelo(4.74, -1.95) + .84, giro=-72, pose="jarras", cara="enojo", mI=(.40, -.14, .94), hI=(1., -.1, .25), pI=(0., -1., .2), dI=(.5, .3, 0.), cab=(8., 6., 0.)); g.parpadea = False
     g.en(24.86, .12, "rebote", mI=(.42, -.14, 1.04), estira=1.03).en(25.06, .12, "rebote", mI=(.40, -.14, .94), estira=1.0)
     g.en(q0 - .01, .07, "sale", cara="grito", incl=(-16., 12.), cab=(16., -8., 14.), pose="abiertos", mI=(.30, -.22, .74)).en(q0 - .02, .12, "sale", gorro=(.50, -30., 10.)).en(q0 + .10, .26, "lineal", gorro=(.72, -44., 34.)).en(q0 + .36, .74, "suave", gorro=(.95, -400., 130.)).en(q0 + .70, .16, "rebote", cara="boquiabierto", incl=(-4., 0.), cab=(24., 0., 0.))
-    c = Coche(t, "cupe").ruta([(q0 + a, 1.45, y, 0) for a, y in ((-.46, -46), (-.12, -11), (-.06, -5.2), (-.02, -3.5), (.02, -2.84), (.06, -2.63), (.12, -2.55), (.20, -2.48), (.27, -2.38), (.31, -2.1), (.35, -1.3), (.40, .2), (.50, 8.5), (.94, 48))]); c.sin_ventana(); c.hornear(); c.luces(pilotos=1.)      # a cámara lenta justo delante
-    e, fuera = 1.02, np.array((.12, -.10, .40))
-    v = c.sube("viejita", "furia", escala=e, pos=tuple(fuera), incl=(6., 30.), rojo=0., cab=(100., 30., 0.), mira=(.10, .05)); v.parpadea = False
-    for m in ("mI", "mD"): v.base[m] = tuple(np.array(v.base[m]) - fuera / e)          # asomada, pero sin soltar el volante
+    c = Coche(t, "cupe").ruta([(q0 + a, 1.45, y, 0) for a, y in ((-.46, -46), (-.12, -11), (-.06, -5.2), (-.02, -3.5), (.02, -2.84), (.06, -2.63), (.12, -2.55), (.20, -2.48), (.27, -2.38), (.31, -2.1), (.35, -1.3), (.40, .2), (.50, 8.5), (.94, 48))]); c.sin_ventana(); c.hornear(); pinta(c, "abuela"); c.luces(pilotos=1.)      # a cámara lenta justo delante
+    e, fuera = .72, np.array((.08, 0., .17))
+    v = c.sube("viejita", "furia", escala=e, pos=tuple(fuera), incl=(2., 5.), rojo=0., cab=(94., 8., 0.), mira=(.10, .05)); v.parpadea = False
+    for m in ("mI", "mD"): v.base[m] = tuple((.84 * np.array(v.base[m]) - fuera) / e)          # la cabeza, dentro del hueco; las manos, en el volante
     fx.polvo_ruedas(c.r, t.c(q0 + .36), t.c(q0 + .8), tam=.20)
 
 
@@ -600,22 +639,22 @@ def p19(t):
        que="Bajo una pancarta enorme de Gran Premio del Radar llegan coches en caravana entre dos filas de público que salta; el de la grúa agita la bandera")
 def p20(t):
     t.luz(az=120, al=36, giro=0)
-    t.camara([(26.6, (.3, -13.0, 1.1), (.1, 0, 2.7), 22), (28.2, (.2, -11.6, 3.6), (.1, 5, 2.3), 22)])
+    t.camara([(26.6, (.25, -11.9, .50), (.15, 0, 3.55), 23), (28.2, (.15, -11.3, 1.10), (.15, 5, 4.25), 23)])
     t.mundo(arbol=False, evitar=[(RX, RY, .4)])
     pancarta("GRAN PREMIO", "DEL RADAR", z=4.75, alto=2.1).poner(0, 1.2, 0); r = radar(t, y=.3, x=4.85); marca(t, r, [(0, 34), (27.2, 41), (27.35, 37)])
     ln, pon = _pieza("pro_salida"); ne, bl = uti.esmalte("pro_salida_negra", "#15120F", .7), uti.esmalte("pro_salida_blanca", "#F4F0E4", .7)      # línea de salida a cuadros
     for i in range(12):
         for j in range(3):
             x, y = -3.3 + .6 * i, -8.7 + .6 * j
-            pon(f"q{i}_{j}", uti.caja((.6, .6, .01), (x, y, suelo(x, y) + .008)), (ne, bl)[(i + j) % 2])
+            pon(f"q{i}_{j}", uti.caja((.6, .6, .01), (x, y, .045)), (ne, bl)[(i + j) % 2])
     for i, (n, x) in enumerate((("hatch", 1.9), ("suv", -1.9), ("sedan", 1.9), ("cupe", -1.9), ("suv", 1.9), ("hatch", -1.9))):
         y0 = 9 + 7.5 * i; c = Coche(t, n).ruta([(26.4, x, y0, 180), (28.4, x, y0 - 13, 180)]).hornear(); c.luces(faros=2.6)
         if i < 3: c.sube(("obrero", "conductor", "conductora")[i], "ilusion", escala=.9)
-    publico(t, [("obrera", -3.95, -2.3, 30, 0.), ("conductor", -4.45, -1.2, 28, 2.2), ("viejita", -3.95, -.2, 24, .7), ("mecanico", -4.6, 1.0, 20, 1.3), ("obrero", -4.0, 2.2, 18, 1.9), ("conductora", -4.7, 3.4, 16, .4),
-                ("ejecutivo", 3.95, -2.4, -30, 1.1), ("conductora", 4.10, 1.6, -22, 2.7), ("joven", 4.75, 2.6, -20, .3), ("obrera", 4.0, 3.6, -18, 1.6), ("viejita", 4.8, 4.8, -16, 2.4), ("obrero", 4.1, 6.0, -14, .8)])
-    g = t.fig("gruero", -2.15, -4.9, giro=10, cara="feliz"); ba = bandera(); pala_mano(g, ba.raiz, "D")
+    publico(t, [("vecino", 1.22, -8.3, -20, 2.0), ("vecina", -3.05, -5.6, 40, 0.), ("mecanico", -4.10, -3.4, 34, 1.3), ("obrera", -3.95, -1.9, 28, 2.2), ("conductor", -4.55, -.9, 26, .7), ("obrero", -4.0, .4, 20, 1.9), ("conductora", -4.7, 1.6, 18, .4), ("vecino", -4.05, 3.0, 16, 2.6),
+                ("ejecutivo", 3.05, -5.8, -38, 1.1), ("conductora", 4.15, -3.6, -32, 2.7), ("obrero", 3.90, -2.0, -28, .3), ("vecino", 4.10, 1.6, -22, 1.6), ("vecina", 4.75, 2.8, -20, 2.4), ("obrera", 4.05, 4.0, -18, .8), ("mecanico", 4.7, 5.4, -16, 1.4)])
+    g = t.fig("gruero", -.78, -8.2, giro=8, cara="feliz"); ba = bandera(); pala_mano(g, ba.raiz, "D")
     def ondea(s):
-        a = math.sin((s - 26.6) * 9); g.base["mD"] = (-.44 + .16 * a, -.16, 1.40); g.base["hD"] = (-.2, -1., .1); g.base["pD"] = (.9, 0., .3 * a); g.base["dD"] = (1., 1., 0.)
+        a = math.sin((s - 26.6) * 9); g.base["mD"] = (-.28 + .13 * a, -.14, 1.50); g.base["hD"] = (-.2, -1., .1); g.base["pD"] = (.9, 0., .3 * a); g.base["dD"] = (1., 1., 0.)
     t.cada.append(ondea)
 
 
@@ -623,13 +662,19 @@ def p20(t):
        que="La afición de tres pueblos, apretada en unas gradas, salta y grita con los brazos en alto al borde de la carretera")
 def p21(t):
     t.luz(az=215, al=36, giro=60)
-    t.camara([(28.2, (-1.1, -7.2, .95), (5.75, -2.05, 1.22), 46), (30.05, (-.5, -6.1, .95), (5.75, -1.95, 1.22), 48)], golpes=[(29.56, .12)])
+    t.camara([(28.2, (-1.1, -7.2, .95), (5.75, -2.05, .98), 44), (30.05, (-.5, -6.1, .95), (5.75, -1.95, 1.02), 40)], golpes=[(29.56, .12)])
     X, Y, G = 5.15, -2.35, 302; cg, sg = math.cos(math.radians(G)), math.sin(math.radians(G)); z = suelo(X, Y)
     t.mundo(arbol=False, evitar=[(X + .7, Y + .4, 2.2)])
     grada().poner(X, Y, z, math.radians(G))
+    r_, pon = _pieza("pro_pueblos")                                    # la valla dice de dónde vienen: tres pueblos, tres colores
+    for i, (n_, k_) in enumerate((("VILLA SOL", "#C4161C"), ("EL PINAR", "#1F6B3A"), ("LAGUNA", "#174C7E"))):
+        x_ = -.86 + .96 * i
+        pon(f"v{i}", uti.biselar(*uti.prisma(uti.rect_redondo(.91, .46, .05, x_, .25), -.03, .03), .008), uti.esmalte(f"pro_pueblo{i}", k_, .4))
+        pon(f"n{i}", uti.texto(n_, .21, .012, ancho=.78, centro=(x_, -.03, .25)), uti.esmalte("pro_lona", "#FFFDF4", .55))
+    r_.location = (X + 1.05 * sg, Y - 1.05 * cg, suelo(X + 1.05 * sg, Y - 1.05 * cg)); r_.rotation_euler = (0, 0, math.radians(G))
     sitio = lambda u, k: (X + u * cg - (.80 * k - .06) * sg, Y + u * sg + (.80 * k - .06) * cg)
-    gente = [("viejita", -1.05, 0, 0.), ("obrera", .02, 0, 1.1), ("mecanico", 1.06, 0, 2.3), ("ejecutivo", -.46, 1, .5), ("conductora", .54, 1, 1.8),
-             ("obrero", -1.26, 2, 2.9), ("conductor", .0, 2, .9), ("joven", 1.10, 2, 1.5)]
+    gente = [("vecina", -1.24, 0, 0.), ("obrera", -.42, 0, 1.5), ("mecanico", .44, 0, 2.9), ("conductora", 1.26, 0, .7), ("ejecutivo", -.84, 1, 2.2), ("conductor", .02, 1, .4), ("obrero", .86, 1, 1.8),
+             ("vecino", -1.26, 2, 1.1), ("conductora", -.42, 2, 2.6), ("mecanico", .44, 2, .2), ("vecina", 1.26, 2, 1.9)]
     publico(t, [(ti, *sitio(u, k), G + 2 - 5 * u, fa, z + .14 + .46 * k - suelo(*sitio(u, k))) for ti, u, k, fa in gente])
     c = Coche(t, "sedan").ruta([(28.94, 2.0, -34), (29.29, 2.0, -16), (29.565, 2.0, -3.2), (29.84, 2.0, 10), (30.24, 2.0, 30)]).hornear(); c.sube("conductor", "ilusion", escala=.86)
 
@@ -677,18 +722,19 @@ def p24(t):
 
 # ─────────────────────────────────────────────── 11. Se acerca, y el radar le marca un seis.
 @plano("25", 34.75, 36.20, clima="noche", lugar="radar de noche", tipo="medio", camara="dolly",
-       que="De espaldas y agachado, el sheriff acecha al radar con las manos en garra y las cifras le cuentan los pasos: tres, cuatro, cinco")
+       que="Agachado y de perfil, el sheriff acecha al radar por el arcén con las manos en garra y las cifras le cuentan los pasos: tres, cuatro, cinco")
 def p25(t):
     t.luz(az=30, al=34, giro=8)
-    t.camara([(34.75, (3.30, -6.7, 1.15), (5.06, 0, 1.40), 28), (36.20, (3.40, -5.7, 1.25), (5.14, 0, 1.44), 29)])
-    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(4.5, -2.5, 2)])
-    r = radar(t); marca(t, r, [(0, 0), (34.95, 3), (35.35, 4), (35.75, 5)]); luz_radar(t, fuerza=120)
-    g = t.fig("sheriff", 4.6, -3.6, giro=178, cara="furia", incl=(36., 0.), cadera=.30, hI=(-.15, -.55, .82), hD=(.15, -.55, .82), pI=(-.2, -.8, -.5), pD=(.2, -.8, -.5), dI=(.36, .36, 0.), dD=(.36, .36, 0.), cI=(1., .2, -.6), cD=(-1., .2, -.6))
-    g.camina(34.8, 36.4, (4.96, -3.9), (5.04, -1.5), 6, .11, False)
+    t.camara([(34.75, (1.20, -3.60, .70), (4.85, -.95, 1.25), 32), (36.20, (1.35, -3.35, .72), (4.80, -.80, 1.27), 33)])
+    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.0, -1.8, .9)])
+    r = radar(t, giro=-43); marca(t, r, [(0, 0), (34.95, 3), (35.35, 4), (35.75, 5)]); luz_radar(t, fuerza=150)
+    g = t.fig("sheriff", 5.0, -2.2, giro=191, cara="picaro", mira=(-.55, .25), cab=(76., 16., 0.), incl=(32., 0.), cadera=.40, hI=(0., -.72, -.36), hD=(0., -.72, -.36), pI=(0., -.36, -.92), pD=(0., -.36, -.92), dI=(.42, .30, 0.), dD=(.42, .30, 0.), cI=(.5, .2, .6), cD=(-.5, .2, .6))
+    g.camina(34.8, 36.4, (5.00, -2.20, suelo(5.00, -2.20) - .02), (4.80, -1.15, suelo(4.80, -1.15) - .02), 4, .09, False)
     def garra(s):
-        a = math.sin((s - 34.8) * 6 / 1.6 * math.pi); g.base["mI"] = (.46, -.60, .64 + .09 * a); g.base["mD"] = (-.46, -.60, .64 - .09 * a)
+        a = math.sin((s - 34.8) * 6 / 1.6 * math.pi); g.base["mI"] = (.26, -.78, .56 + .13 * a); g.base["mD"] = (-.26, -.86, .66 - .13 * a)
     t.cada.append(garra)
-    l = luz_area("luna", (2.2, -7, 3.2), (4.9, -2.4, .7), 2., 230, "#9FC4FF"); l.visible_camera = l.visible_glossy = False
+    for n_, p_, h_, w in (("luna", (.6, -5.2, 2.4), (4.9, -1.7, .45), 330), ("contra", (7.8, 1.2, 3.0), (4.9, -1.7, .7), 460), ("botas", (3.3, -3.6, .7), (4.9, -1.7, .25), 260)):      # frente azul y contorno por detrás
+        l = luz_area(n_, p_, h_, 2., w, "#9FC4FF"); l.visible_camera = l.visible_glossy = False
 
 
 @plano("26", 36.20, 37.45, clima="noche", lugar="radar de noche", tipo="inserto", camara="dolly",
@@ -705,19 +751,19 @@ def p26(t):
 
 
 # ─────────────────────────────────────────────── 12. Da tres pasos atrás. Y corre.
-@plano("27", 37.45, 38.72, clima="noche", lugar="radar de noche", tipo="general", camara="travelling",
+@plano("27", 37.45, 38.72, clima="noche", lugar="radar de noche", tipo="general", camara="travelling", angulo="perfil",
        que="De perfil, el sheriff retrocede tres pasos de puntillas: se queda congelado con la rodilla en alto y mira a cámara por si alguien lo ve")
 def p27(t):
     t.luz(az=250, al=30, giro=270)
     pasos = ((37.48, 37.56, 37.66, 37.78), (37.86, 37.96, 38.17, 38.29), (38.32, 38.40, 38.46, 38.58))      # sube la rodilla, se congela, planta
     donde = lambda s: -1.5 - .86 * sum(tramo(s, c0, c1) for _, _, c0, c1 in pasos)
-    sigue = lambda s: sum(donde(s - .04 * k) for k in range(3)) / 3                                      # la cámara lo acompaña
-    t.camara([(37.45, lambda s: (.55, sigue(s) - .75, .84), lambda s: (4.75, sigue(s) + .16, .98), 35), (38.72, lambda s: (.80, sigue(s) - .70, .84), lambda s: (4.75, sigue(s) + .12, 1.00), 36)])
+    sigue = lambda s: -1.5 + .9 * (sum(donde(s - .04 * k) for k in range(3)) / 3 + 1.5)                                      # la cámara lo acompaña
+    t.camara([(37.45, lambda s: (.55, sigue(s) - .55, .84), lambda s: (4.75, sigue(s) + .62, 1.10), 29), (37.80, lambda s: (.70, sigue(s) - .35, .84), lambda s: (4.75, sigue(s) - .05, .98), 38), (38.72, lambda s: (.80, sigue(s) - .30, .84), lambda s: (4.75, sigue(s) - .08, .96), 39)])
     t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(4.7, -2.5, 1.4), (4.7, -4.5, 1.4)])
-    r = radar(t); marca(t, r, [(0, 6), (37.6, 0)]); luz_radar(t, fuerza=190)
-    g = t.fig("sheriff", 4.75, -1.5, giro=180, cara="picaro", incl=(-13., 0.), mI=(.20, -.34, .96), mD=(-.12, -.40, 1.00), hI=(0., -.55, -.84), hD=(0., -.55, -.84), pI=(0., .84, -.55), pD=(0., .84, -.55), dI=(.12, .12, 0.), dD=(.12, .12, 0.), cI=(.6, .4, -.6), cD=(-.6, .4, -.6), rI=(.15, -1., .5), rD=(-.15, -1., .5)); g.parpadea = False
+    r = radar(t, giro=-56); marca(t, r, [(0, 6), (37.6, 0)]); luz_radar(t, fuerza=190)
+    g = t.fig("sheriff", 4.75, -1.5, giro=208, cara="susto", incl=(-24., 0.), mI=(.14, -.19, .82), mD=(-.12, -.22, .88), hI=(0., -.55, -.84), hD=(0., -.55, -.84), pI=(0., .84, -.55), pD=(0., .84, -.55), dI=(.12, .12, 0.), dD=(.12, .12, 0.), cI=(.6, .4, -.6), cD=(-.6, .4, -.6), rI=(.15, -1., .5), rD=(-.15, -1., .5)); g.parpadea = False
     def atras(s):
-        y, z, pie = donde(s), .04, {"I": (.10, .10, 0., -24.), "D": (-.10, .10, 0., -24.)}
+        y, z, pie = donde(s), -.01, {"I": (.10, .10, 0., -24.), "D": (-.10, .10, 0., -24.)}
         for i, (a, b, c0, c1) in enumerate(pasos):
             sube, baja = tramo(s, a, b, "sale"), tramo(s, c0, c1)
             if 0 < sube and baja < 1:
@@ -726,11 +772,11 @@ def p27(t):
         g.base["pos"] = (4.75, y, suelo(4.75, y) + z)
         for k, (px, py, pz, pu) in pie.items(): g.base["f" + k] = (px, py, pz); g.base["punta" + k] = pu
     t.cada.append(atras)
-    g.en(37.50, .10, "rebote", cab=(58., 2., 0.), mira=(.4, 0.)).en(37.72, .10, "suave", cab=(12., 2., 0.), mira=(-.5, 0.)).en(37.88, .10, "rebote", cab=(74., 3., 4.), mira=(.55, 0.), cejaH=.25).en(38.20, .10, "suave", cab=(16., 2., 0.)).en(38.46, .12, "anticipa", cab=(10., 6., 0.), cara="codicia", incl=(16., 0.), mira=(0., 0.))
+    g.en(37.50, .10, "rebote", cab=(34., 2., 0.), mira=(.4, 0.)).en(37.72, .10, "suave", cab=(12., 2., 0.), mira=(-.5, 0.)).en(37.88, .10, "rebote", cab=(48., 3., 4.), mira=(.1, 0.), cejaH=.25).en(38.20, .10, "suave", cab=(16., 2., 0.)).en(38.46, .12, "anticipa", cab=(10., 6., 0.), cara="codicia", incl=(16., 0.), mira=(0., 0.))
     luz_area("luna", (1.4, -5.6, 4.2), (4.7, -3, .8), 2., 430, "#9FC4FF").visible_camera = False
 
 
-@plano("28", 38.72, 39.80, clima="noche", lugar="radar de noche", tipo="general", camara="travelling",
+@plano("28", 38.72, 39.80, clima="noche", lugar="radar de noche", tipo="general", camara="travelling", angulo="contrapicado de frente",
        que="El sheriff esprinta feliz como un niño, con los brazos de avión y el sombrero volando")
 def p28(t):
     t.luz(az=20, al=32, giro=190)
@@ -761,15 +807,17 @@ def p29(t):
     r = t.fig("gruero", X + 1.35, Y - .30, giro=-22, cara="duda", mD=(-.12, -.30, .98), hD=(0., -.5, .8), pD=(.8, 0., 0.), dD=(.8, .4, 0.), cab=(-26., 14., 8.))
 
 
-@plano("30", 40.95, 43.05, clima="manana", lugar="puesto de jugos", tipo="medio", camara="dolly",
+@plano("30", 40.95, 43.05, clima="manana", lugar="puesto de jugos", tipo="medio", camara="dolly", foto=42.40,
        que="El ejecutivo, de profesor, golpea con el puntero una pizarra donde la medida se convierte en meta")
 def p30(t):
     t.luz(az=196, al=38, giro=4)
     X, Y = -5.4, -3.2; z = suelo(X, Y)
-    t.camara([(40.95, (X + .50, Y - 5.0, z + 1.20), (X + .36, Y, z + 1.30), 31), (43.05, (X + .42, Y - 4.1, z + 1.24), (X + .30, Y, z + 1.32), 31)], golpes=[(41.40, .03), (41.88, .04)])
+    t.camara([(40.95, (X + .95, Y - 4.3, z + .62), (X + .40, Y, z + 1.38), 31), (43.05, (X + .85, Y - 3.6, z + .62), (X + .46, Y, z + 1.42), 31)], golpes=[(41.40, .04), (41.88, .11)])
     t.mundo(arbol=False, pisada=[(-5.2, -4.4, 2.0)])
     p = pizarra((), "LEY DE GOODHART"); p.poner(X, Y, z)
     ti, am = mat.pbr("pro_tiza", "#FBF7EA"), mat.pbr("pro_tiza_am", "#FFD23A")
+    b_ = tuple(p.raiz.location)
+    t.anima(p.raiz, lambda s: dict(location=b_, rotation_euler=(math.radians(sum(k * math.exp(-(s - q) * 6) * math.sin((s - q) * 32) for q, k in ((41.42, 1.2), (41.88, 4.2)) if s > q)), 0, 0)))
     def pega(n, g_, m):
         o = bib.malla("pro_ley_" + n, g_[0], g_[1], m, t.s.collection); o.parent = p.raiz; return o
     a = pega("a", uti.texto("MEDIDA", .19, .006, "Rubik-700.ttf", centro=(-.16, -.012, 1.52)), ti)
@@ -777,7 +825,7 @@ def p30(t):
     b = pega("b", uti.texto("META", .27, .006, "Rubik-700.ttf", centro=(-.16, -.012, .90)), am)
     for o, s0 in ((a, 41.08), (f, 41.42), (b, 41.86)):
         t.anima(o, lambda s, s0=s0: dict(scale=(1, 1, 1) if s >= s0 else (0.0001,) * 3))
-    g = t.fig("ejecutivo", X + 1.24, Y - .34, giro=-6, cara="concentrado", sudor=0., mI=(.215, -.10, .60)); g.parpadea = False
+    g = t.fig("ejecutivo", X + 1.24, Y - .34, giro=-6, cara="concentrado", sudor=0., mI=(.215, -.10, .60)); g.parpadea = False; g.en(41.76, .10, "entra", incl=(8., -12.)).en(42.40, .20, "rebote", incl=(0., 0.))
     r_, pon = _pieza("pro_puntero"); pon("vara", uti.cilindro((0, 0, -.10), (0, 0, .66), .012, 10, .007), uti.madera(), True); pala_mano(g, r_, "D")
     toca = lambda x, zz: dict(mD=(x, -.08, zz), hD=(0., 0., 1.), pD=(.42, .90, 0.), dD=(1., 1., 0.), cD=(-.8, .1, -.6))      # la vara va hacia la pizarra
     g.pon(**toca(-.40, 1.38)); g.en(41.34, .08, "entra", **toca(-.50, 1.42), cab=(-26., 0., 0.)).en(41.52, .14, "suave", **toca(-.40, 1.16), cab=(-6., 2., 0.), cara="orgullo")
@@ -785,32 +833,34 @@ def p30(t):
 
 
 # ─────────────────────────────────────────────── 14. Cuando una medida se vuelve la meta, deja de servir para medir.
-@plano("31", 43.05, 44.50, clima="manana", lugar="gran premio", tipo="general", camara="dolly",
-       que="Las cifras del radar trepan al paso de un coche y dos aficionados las señalan con la boca abierta")
+@plano("31", 43.05, 44.50, clima="manana", lugar="gran premio", tipo="medio", camara="mano", angulo="por encima del hombro",
+       que="Desde detrás de dos aficionados que saltan y señalan, un coche cruza y las cifras del radar trepan hasta noventa y seis")
 def p31(t):
-    t.luz(az=205, al=38, giro=6)
-    t.camara([(43.05, (2.95, -7.8, .95), (3.92, 0, 1.86), 26), (44.50, (3.05, -6.9, 1.0), (4.10, 0, 1.84), 27)], golpes=[(43.72, .08)])
-    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.6, -1.4, 1.4)])
-    r = radar(t); marca(t, r, [(0, 45), (43.45, 58), (43.62, 71), (43.76, 84), (44.1, 91), (44.3, 96)]); sacude(t, r, [(43.82, .8)], 3.)
+    t.luz(az=205, al=38, giro=30)
+    t.camara([(43.05, (5.95, -5.05, 2.02), (4.44, 0, .92), 28), (44.50, (5.85, -4.70, 2.02), (4.46, 0, .98), 28.5)], golpes=[(43.58, .09)], apertura=8.)
+    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.3, -2.4, 1.8)])
+    r = radar(t, giro=14); marca(t, r, [(0, 45), (43.45, 58), (43.62, 71), (43.76, 84), (44.1, 91), (44.3, 96)]); sacude(t, r, [(43.82, .8)], 3.)
     c = Coche(t, "hatch").ruta([(43.0, 1.9, -19), (43.40, 1.9, -7.5), (43.72, 1.9, 3.2), (44.5, 1.9, 27)]).hornear(); c.sube("obrera", "ilusion", escala=.9)
-    t.pieza("uti_nevera", 6.22, -.42, giro=8, escala=1.3)
-    for i, (ti, x, y, gi, zz) in enumerate((("obrero", 6.22, -.42, -34, .546), ("conductora", 5.40, -1.75, -20, 0.))):
-        f = t.fig(ti, x, y, z=suelo(x, y) + zz, giro=gi, cara="sonrie", cab=(10., 4., 0.)); f.parpadea = False
-        f.en(43.36 + .10 * i, .14, "rebote", cara="boquiabierto", bw=.21, cab=(-34., 12., 0.), mD=(-.44, -.10, 1.24), hD=(-.86, .12, .50), pD=(-.3, -.6, -.7), dD=(1., 1., 1.), estira=1.05)
+    for i, (ti, x, y, gi, ma, l_) in enumerate((("obrero", 5.68, -2.30, 212, "I", 1), ("conductora", 4.60, -2.45, 162, "D", -1))):      # de espaldas; la cara, de perfil hacia el número
+        f = t.fig(ti, x, y, giro=gi, cara="sonrie", cab=(20. * l_, 6., 0.)); f.parpadea = False; z = f.base["pos"][2]
+        f.en(43.34 + .08 * i, .12, "rebote", cara="boquiabierto", cab=(50. * l_, 14., 0.), **{"m" + ma: (l_ * .40, -.24, 1.30), "h" + ma: (l_ * .1, -.55, .80), "p" + ma: (-l_ * .9, 0., 0.), "d" + ma: (1., 1., 1.)})
+        def brinca(q, f=f, x=x, y=y, z=z, i=i):
+            a = tramo(q, 43.52, 43.62) * abs(math.sin((q - 43.55) * 9.4 + i * 1.2)); f.base["pos"] = (x, y, z + .17 * a); f.base["estira"] = .98 + .08 * a
+        t.cada.append(brinca)
 
 
 @plano("32", 44.50, 45.45, clima="manana", lugar="gran premio", tipo="medio", camara="grua",
        que="Una pancarta de META cae desplegada sobre el radar y los dos aficionados saltan de alegría")
 def p32(t):
     t.luz(az=205, al=38, giro=6)
-    t.camara([(44.50, (2.55, -8.5, .70), (4.0, 0, 2.86), 23.5), (45.45, (2.5, -8.0, .70), (4.0, 0, 2.80), 24)], golpes=[(44.80, .14)])
-    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.4, -1.8, 1.6), (3.8, -2.6, 1.0)])
+    t.camara([(44.50, (3.55, -7.3, .55), (4.20, 0, 2.62), 23), (45.45, (3.50, -6.9, .55), (4.20, 0, 2.62), 23)], golpes=[(44.80, .14)])
+    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.5, -3.4, 1.6), (3.8, -2.6, 1.0)])
     r = radar(t); marca(t, r, [(0, 96), (44.80, 99)]); uti.parpadear_velocidad(r, t.c(44.84), t.n, 6)
-    p = pancarta("META", ancho=8.6, z=4.92, alto=1.55); p.poner(4.15, .9, 0)
+    p = pancarta("META", ancho=6.6, z=3.22, alto=1.25); p.poner(4.45, -.55, 0)
     lona = [o for o in p.raiz.children if not any(k in o.name for k in ("poste", "bola"))]
     for o in lona:
-        t.anima(o, lambda s: dict(scale=(1, 1, max(.02, tramo(s, 44.56, 44.80, "rebote"))), location=(0, 0, 5.79 * (1 - max(.02, tramo(s, 44.56, 44.80, "rebote"))))))
-    for i, (ti, x, y, gi, fa) in enumerate((("obrero", 5.62, -1.9, -22, 0.), ("conductora", 2.95, -3.5, -4, 1.6))):
+        t.anima(o, lambda s: dict(scale=(1, 1, max(.02, tramo(s, 44.56, 44.80, "rebote"))), location=(0, 0, 3.92 * (1 - max(.02, tramo(s, 44.56, 44.80, "rebote"))))))
+    for i, (ti, x, y, gi, fa) in enumerate((("obrero", 5.32, -3.0, -26, 0.), ("conductora", 3.05, -3.5, 4, 1.6))):
         f = t.fig(ti, x, y, giro=gi, cara="asombro", cab=(-10., 14., 0.)); z = f.base["pos"][2]
         f.en(44.78, .10, "rebote", pose="arriba", cara=("grito", "ilusion")[i], estira=1.1)
         def brinca(q, f=f, x=x, y=y, z=z, fa=fa):
@@ -836,22 +886,25 @@ def p33(t):
 
 
 # ─────────────────────────────────────────────── 15. El pueblo quería que vieran su velocidad. Ellos vieron un marcador.
-@plano("34", 46.95, 49.40, lugar="cabina", tipo="medio", camara="travelling",
+@plano("34", 46.95, 49.40, lugar="cabina", tipo="medio", camara="travelling", foto=48.90,
        que="Desde el capó de un coche tranquilo, el radar se acerca y marca un sensato treinta; el ejecutivo lo presenta")
 def p34(t):
     t.luz(az=215, al=44, giro=4)
     c = Coche(t, "sedan").ruta([(46.8, 1.9, -13.4), (48.2, 1.9, -7.9), (49.6, 1.9, -4.2)]).hornear(); c.luces()
-    t.camara([(46.95, (-.10, .82, 1.27), (.95, 9.0, 1.42), 30), (49.40, (-.05, .82, 1.27), (2.62, 6.3, 1.60), 33)], sigue=c, apertura=8.)
-    t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(6.0, -.6, 1.2)])
-    r = radar(t, giro=-22); marca(t, r, [(0, 32), (47.4, 31), (47.9, 30)])
-    g = t.fig("ejecutivo", 3.42, -1.0, giro=-6, cara="orgullo", mI=(.46, -.16, 1.16), hI=(1., -.1, .2), pI=(0., -1., .2), dI=(.4, .3, 0.), mD=(-.215, -.10, .60)); g.en(48.66, .16, "rebote", mI=(.46, -.16, 1.34), estira=1.05, cara="feliz")
+    t.camara([(46.95, (-.10, .82, 1.27), (1.20, 9.0, 1.42), 40), (49.40, (-.05, .82, 1.27), (3.15, 6.3, 1.40), 33)], sigue=c, apertura=22.)
+    t.mundo(arbol=False, evitar=[(4.98, RY, .4)], pisada=[(6.0, -.6, 1.2)])
+    ad, pon = _pieza("pro_adorno"); cromo = uti.esmalte("pro_cromo", "#EDF1F4", .22)                        # estrella del capó: así se lee que vamos en coche
+    pon("pie", uti.cilindro((0, 0, -.05), (0, 0, .050), .010, 12), cromo, True); pon("base", uti.cilindro((0, 0, -.05), (0, 0, -.004), .026, 16, .018), cromo, True); pon("estrella", uti.prisma(uti.estrella(.034, 0, .050), -.006, .006), cromo)
+    ad.parent = c.r; ad.location = (.20, 1.70, .90)
+    r = radar(t, giro=-24, x=4.98); marca(t, r, [(0, 32), (47.4, 31), (47.9, 30)])
+    g = t.fig("ejecutivo", 3.60, -1.15, giro=-6, cara="orgullo", mI=(.46, -.16, 1.16), hI=(1., -.1, .2), pI=(0., -1., .2), dI=(.4, .3, 0.), mD=(-.215, -.10, .60)); g.en(48.66, .16, "rebote", mI=(.44, -.16, 1.04), estira=1.05, cara="feliz", incl=(-6., 8.)).en(48.92, .14, "suave", mI=(.44, -.16, .94)).en(49.08, .14, "rebote", mI=(.44, -.16, 1.06))
 
 
 @plano("35", 49.40, 51.10, clima="anochecer", lugar="radar de noche", tipo="general", camara="mano",
        que="El mismo radar, visto como lo ven ellos: una atracción de feria con arco de luces, una flecha de neón que lo señala, un noventa y nueve y lluvia de billetes")
 def p35(t):
     t.luz(az=300, al=14, giro=4)
-    t.camara([(49.4, (2.7, -7.0, .90), (4.7, 0, 2.30), 28), (49.88, (2.7, -6.9, .90), (4.7, 0, 2.30), 28), (50.10, (2.65, -7.7, .85), (5.55, 0, 2.42), 27, 0, "sale"), (51.1, (2.75, -7.2, .85), (5.6, 0, 2.40), 28)], golpes=[(49.92, .16), (50.42, .08)])
+    t.camara([(49.4, (3.1, -6.6, .55), (5.40, 0, 2.62), 26), (49.88, (3.1, -6.5, .55), (5.40, 0, 2.62), 26), (50.10, (3.0, -6.9, .52), (5.62, 0, 2.72), 26, 0, "sale"), (51.1, (3.1, -6.4, .52), (5.66, 0, 2.70), 26)], golpes=[(49.92, .16), (50.42, .08)])
     t.mundo(arbol=False, evitar=[(RX, RY, .4)], pisada=[(5.8, -1.6, 2.4)])
     r = radar(t); marca(t, r, [(0, 30), (49.90, 99)]); uti.parpadear_velocidad(r, t.c(50.30), t.n, 6); luz_radar(t, fuerza=120)
     brota = lambda s: max(.01, tramo(s, 49.86, 50.04, "rebote"))
@@ -870,22 +923,28 @@ def p35(t):
     pon("arco", uti.tubo([(x, .05, z) for x, z in P], .045, 10), ro)
     r0.location = (RX, RY + .02, suelo(RX, RY)); r0.rotation_euler = (0, 0, math.radians(RG))
     t.anima(r0, lambda s: dict(scale=(brota(s),) * 3))
-    publico(t, [("joven", 6.45, -2.0, -166, 0.), ("conductora", 7.55, -1.5, 176, 1.4)])
+    publico(t, [("joven", 6.15, -2.5, -112, 0.), ("conductora", 6.80, -1.0, -128, 1.4)])
+    for i in range(16):                                                # billetes ya caídos: el suelo también cuenta la feria
+        o = fx.billete_simple(); t.s.collection.objects.link(o); x, y = 3.5 + 3.2 * ((i * .618) % 1), -4.6 + 3.4 * ((i * .382 + .13) % 1)
+        o.location = (x, y, suelo(x, y) + .07); o.rotation_euler = (.12 * math.sin(i * 2.3), .10 * math.cos(i * 1.7), i * 2.4)
+        o.hide_render = True; o.keyframe_insert("hide_render", frame=0); o.hide_render = False; o.keyframe_insert("hide_render", frame=t.c(49.98 + .045 * i))
     fx.billetes((RX + .6, -1.5, 4.6), t.c(49.62), t.n + 20, cantidad=120, radio=2.6)
 
 
 # ─────────────────────────────────────────────── 16. Por eso muchos radares se apagan si vas demasiado rápido.
-@plano("36", 51.10, 52.90, lugar="radar", tipo="inserto", camara="dolly",
-       que="Un coche pasa lanzado y, justo a su paso, la pantalla del radar se apaga")
+@plano("36", 51.10, 52.90, lugar="radar", tipo="inserto", camara="dolly", foto=52.64,
+       que="La cifra del radar sube con el coche que se acerca y, justo a su paso, la pantalla se apaga")
 def p36(t):
     t.luz(az=215, al=42, giro=-14)
-    t.camara([(51.1, (5.25, -4.9, .92), (4.30, 0, 1.56), 28), (52.9, (5.05, -4.3, .96), (4.24, 0, 1.58), 29)], golpes=[(51.78, .10), (52.62, .10)])
+    q0 = 52.46
+    t.camara([(51.1, (2.75, -8.6, 1.00), (3.62, 0, 1.86), 46), (52.9, (2.85, -8.0, 1.00), (3.66, 0, 1.86), 46)], golpes=[(q0, .16)])
     t.mundo(arbol=False, evitar=[(RX, RY, .4)])
-    r = radar(t, giro=6); sacude(t, r, [(51.80, 1.2), (52.64, 1.4)], 4)
-    marca(t, r, [(0, 61), (51.25, 74), (51.42, 88), (51.60, 97), (51.80, None), (52.20, 58), (52.32, 76), (52.46, 91), (52.64, None)])      # vuelve a encender y se apaga otra vez: es la regla, no una avería
-    for n, ti, ca, e, s0 in (("cupe", "joven", "ilusion", .80, 51.78), ("sedan", "conductor", "grito", .86, 52.62)):
-        c = Coche(t, n).ruta([(s0 - .70, 1.9, -36), (s0, 1.9, -1.5), (s0 + .22, 1.9, 7.0), (s0 + .8, 1.9, 34)]).hornear(); c.luces(pilotos=2.); c.sube(ti, ca, escala=e)
-        fx.polvo_ruedas(c.r, max(t.c(s0 + .02), 1), min(t.c(s0 + .5), t.n), tam=.36)
+    r = radar(t, giro=-10); sacude(t, r, [(q0 + .02, 1.6)], 4)
+    marca(t, r, [(0, 52), (51.30, 61), (51.55, 70), (51.80, 79), (52.05, 88), (52.28, 97), (q0 + .14, None)])      # sube con el coche, pasa el límite y se apaga: una sola vez
+    led = uti._socket(next(o for k, o in uti._partes(r).partes.items() if k.startswith("cifra")).data.materials[0]); lleno = led.default_value
+    for f in range(t.c(q0) - 1, t.c(q0 + .14) + 1):      # las cifras no saltan a negro: se mueren
+        h = (f - t.c(q0)) / 30; led.default_value = lleno if h < 0 else lleno * .22 * (1 - tramo(h, 0., .14)); led.keyframe_insert("default_value", frame=f)
+    c = Coche(t, "cupe").ruta([(50.7, 1.9, -12.), (51.1, 1.9, -5.6), (51.7, 1.9, -3.4), (52.15, 1.9, -1.6), (52.30, 1.9, -.4), (q0, 1.9, 3.4), (52.62, 1.9, 10.), (53.0, 1.9, 34.)]).hornear(); c.luces(pilotos=2.); c.sube("joven", "ilusion", escala=.80)
 
 
 @plano("37", 52.90, 54.35, lugar="radar", tipo="medio", camara="dolly",
@@ -925,7 +984,7 @@ def p38(t):
        que="La abuela, agarrada al volante del cupé, sonríe con todos los dientes, a punto de arrancar")
 def p39(t):
     t.luz(az=150, al=42, giro=186)
-    c = Coche(t, "cupe").ruta([(55.5, 1.9, -30.0, 0), (56.28, 1.9, -29.6, 0), (56.42, 1.9, -27.4, 0), (56.6, 1.9, -20.0, 0)]); ralenti(c, 0., 1.6)
+    c = Coche(t, "cupe").ruta([(55.5, 1.9, -30.0, 0), (56.28, 1.9, -29.6, 0), (56.42, 1.9, -27.4, 0), (56.6, 1.9, -20.0, 0)]); ralenti(c, 0., 1.6); pinta(c, "abuela")
     t.camara([(55.7, (-.60, 2.15, 1.36), (-.33, .05, 1.13), 35), (56.28, (-.56, 1.92, 1.34), (-.33, .05, 1.13), 38), (56.5, (-.62, 2.25, 1.38), (-.32, .05, 1.10), 30, 5, "sale")], sigue=c, apertura=4.5, golpes=[(56.30, .10)], pulso=2.)
     t.mundo(arbol=False); c.hornear(); c.luces(faros=2.2)
     d = c.sube("viejita", "sereno", escala=.84, pos=(0., 0., .06)); d.parpadea = False
@@ -934,12 +993,12 @@ def p39(t):
 
 
 @plano("40", 56.50, 57.40, lugar="radar", tipo="general", camara="fija", foto=56.934,
-       que="El cupé de la abuela se aleja como un rayo y el radar se queda girando como una peonza")
+       que="El cupé de la abuela se aleja como un rayo y el radar gira como una peonza, con la pantalla apagada")
 def p40(t):
     t.luz(az=215, al=42, giro=10)
-    t.camara([(56.5, (3.20, -6.4, .75), (3.80, 0, 1.78), 26), (57.4, (3.25, -5.8, .75), (3.90, 0, 1.80), 26)], golpes=[(56.62, .26)])
+    t.camara([(56.5, (3.05, -5.6, .48), (3.72, 0, 2.18), 27), (57.4, (3.10, -5.0, .48), (3.82, 0, 2.22), 27)], golpes=[(56.62, .26)])
     t.mundo(arbol=False, evitar=[(RX, RY, .4)])
-    r = radar(t); marca(t, r, [(0, 99)]); b, g0 = tuple(r.raiz.location), r.raiz.rotation_euler.z; q0 = 56.74
+    r = radar(t); marca(t, r, [(0, None), (56.60, 81), (56.67, 99), (56.76, None)]); b, g0 = tuple(r.raiz.location), r.raiz.rotation_euler.z; q0 = 56.74
     h = lambda s: max(s - q0, 0.)
     vuelta = lambda s: 6.22 * math.pi * tramo(s, q0, 57.38, "sale")
     t.anima(r.raiz, lambda s: dict(location=b, rotation_euler=(.12 * math.sin(h(s) * 17) * math.exp(-h(s) * 1.5), .12 * math.sin(h(s) * 17 + 1.2) * math.exp(-h(s) * 1.5) * (h(s) > 0), g0 + vuelta(s))))
@@ -950,6 +1009,6 @@ def p40(t):
             g_ = .034 * math.sin(math.pi * (i + .5) / 22) + .004
             pon(f"r{k}_{i}", uti.cilindro((rad * math.cos(A[i]), rad * math.sin(A[i]), z), (rad * math.cos(A[i + 1]), rad * math.sin(A[i + 1]), z), g_, 8), bl, True)
     t.anima(giros, lambda s: dict(location=b, rotation_euler=(0, 0, g0 + vuelta(s) * .45), scale=(max(.001, tramo(s, 56.76, 56.84, "sale") * (1 - tramo(s, 57.24, 57.38))),) * 3))
-    c = Coche(t, "cupe").ruta([(56.3, 1.9, -26.0), (56.62, 1.9, -7.2), (56.76, 1.9, 1.0), (57.1, 1.9, 19.0), (57.4, 1.9, 36)]).hornear(); c.luces(pilotos=3.); c.sube("viejita", "codicia", escala=.84)
+    c = Coche(t, "cupe").ruta([(56.3, 1.9, -26.0), (56.62, 1.9, -7.2), (56.76, 1.9, 1.0), (57.1, 1.9, 19.0), (57.4, 1.9, 36)]).hornear(); c.luces(pilotos=3.); pinta(c, "abuela"); c.sube("viejita", "codicia", escala=.84)
     fx.hojas_cayendo((4.2, -.6, 2.2), t.c(56.72), t.n, cantidad=26, radio=1.5, color="#C9A24A", tam=.14)
     fx.polvo_ruedas(c.r, t.c(56.6), t.n, tam=.26)

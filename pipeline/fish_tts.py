@@ -4,6 +4,7 @@ import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).r
 import argparse
 import json
 import os
+import ssl
 import sys
 import urllib.request
 import urllib.error
@@ -11,7 +12,8 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-PY = "py" if os.name == "nt" else "python3"   # comando de Python que se muestra en los mensajes
+PY = f'"{sys.executable}"' if os.name == "nt" else "python3"   # en Windows, el Python que está corriendo
+PS = " (en PowerShell, pon & delante)" if os.name == "nt" else ""   # la orden empieza por una ruta entre comillas
 
 CONFIG = Path(__file__).resolve().parent / "config.json"
 
@@ -26,10 +28,10 @@ def load_config():
     """
     if not CONFIG.exists():
         sys.exit(f"Falta {CONFIG}")
-    cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    cfg = json.loads(CONFIG.read_text(encoding="utf-8-sig"))
     local = CONFIG.with_name("config.local.json")
     if local.exists():
-        cfg.update(json.loads(local.read_text(encoding="utf-8")))
+        cfg.update(json.loads(local.read_text(encoding="utf-8-sig")))
     if os.environ.get("FISH_VOICE_ID"):
         cfg["fish_voice_id"] = os.environ["FISH_VOICE_ID"].strip()
     if os.environ.get("FISH_MODEL"):
@@ -71,6 +73,15 @@ def faltan_datos(cfg: dict) -> list[str]:
     return falta
 
 
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
+
+
 def fish_tts(text: str, voice_id: str, out_path: Path, api_base: str, model: str = "",
              speed: float = 1.0):
     """Llama a Fish Audio TTS y guarda el wav."""
@@ -95,7 +106,7 @@ def fish_tts(text: str, voice_id: str, out_path: Path, api_base: str, model: str
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=120, context=_tls()) as resp:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_bytes(resp.read())
     except urllib.error.HTTPError as e:
@@ -108,6 +119,9 @@ def fish_tts(text: str, voice_id: str, out_path: Path, api_base: str, model: str
                      "Revisa tu cuenta en fish.audio.")
         sys.exit(f"Fish TTS error {e.code}: {body}")
     except (urllib.error.URLError, TimeoutError, OSError) as e:
+        if isinstance(getattr(e, "reason", e), ssl.SSLCertVerificationError):
+            sys.exit(f"No pude verificar el certificado de Fish Audio ({api_base}): no es falta de internet. En Mac, corre "
+                     "«Install Certificates.command» (carpeta Python 3.x en Aplicaciones) y repite `voz`.")
         sys.exit(f"No pude conectar con Fish Audio ({api_base}): {getattr(e, 'reason', e)}. "
                  "Revisa tu conexión a internet y vuelve a correr `voz`.")
 
@@ -129,7 +143,7 @@ def voz_propia(archivo, out):
         sys.exit(f"No existe tu grabación: {src}")
     out.parent.mkdir(parents=True, exist_ok=True)
     r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", "44100",
-                        str(out)], capture_output=True, text=True)
+                        str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         sys.exit(f"No pude leer tu grabación con ffmpeg: {r.stderr[-300:]}")
     print(f"voz propia lista: {out} (desde {src.name}; no se gastó Fish)")
@@ -148,7 +162,7 @@ def _voz_sistema(texto: str, out: Path) -> str:
         txt.write_text(texto, encoding="utf-8")
         motor, cmd, env = "", None, None
         if sys.platform == "darwin" and shutil.which("say"):
-            lista = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, errors="replace").stdout
+            lista = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, errors="replace", encoding="utf-8").stdout
             nombres = [l.split("es_")[0].strip() for l in lista.splitlines() if " es_" in l]
             voz = next((v for v in ("Paulina", "Mónica", "Jorge") if v in nombres), nombres[0] if nombres else "")
             motor, cmd = "say", ["say", *(["-v", voz] if voz else []), "-o", str(crudo), "-f", str(txt)]
@@ -229,7 +243,7 @@ def main():
         print("No puedo generar la voz: faltan tus datos privados de Fish Audio.", file=sys.stderr)
         for x in falta:
             print(f"  - {x}", file=sys.stderr)
-        print(f"  Comprueba con: {PY} setup/check.py (no imprime los valores).", file=sys.stderr)
+        print(f"  Comprueba con: {PY} \"{Path(__file__).resolve().parent.parent / 'setup' / 'check.py'}\" (no imprime los valores){PS}", file=sys.stderr)
         sys.exit(2)
     if not text_path.exists():
         sys.exit(f"No existe: {text_path}")
@@ -258,9 +272,15 @@ def main():
         sys.exit(f"{text_path.name} está vacío o solo tiene comentarios (#): escribe el guion primero.")
 
     word_count = len(text.split())
-    max_words = int(cfg["target_duration_s"] * cfg["target_wps"] * 1.15)
-    if word_count > max_words:
-        print(f"AVISO: {word_count} palabras (máximo recomendado ~{max_words} para {cfg['target_duration_s']}s)")
+    max_words, para = int(cfg["target_duration_s"] * cfg["target_wps"] * 1.15), f"para {cfg['target_duration_s']}s"
+    if (text_path.parent / "meta.json").is_file():      # en un short manda el máximo de su formato, el mismo que `lint`
+        import registro
+        lint = registro.project_format(text_path.parent).get("lint", {})
+        max_words, para = (lint.get("words") or {}).get("max"), "en su formato"
+        if lint.get("mode") == "documental":            # dura minutos: el máximo sale de su duración, no de las palabras de un short
+            max_words = int(lint["duration_s"]["max"] * lint["wps"]["target"])
+    if max_words and word_count > max_words:
+        print(f"AVISO: {word_count} palabras (máximo recomendado ~{max_words} {para})")
 
     if args.en_seco:
         print(f"EN SECO OK: {word_count} palabras; no se llamó a Fish (0 créditos).")

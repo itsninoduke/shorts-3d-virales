@@ -88,7 +88,7 @@
     ]
   },
   "variety": {
-    "nota": "Umbrales de variedad para video IA. Calibrados con los calcos medidos (PLAN-MAESTRO 5.3). No los aflojes: la regla existe por el micro-drama del 16-dic.",
+    "nota": "Umbrales de variedad para video IA. Calibrados con calcos medidos. No los aflojes: la regla existe por el micro-drama del 16-dic.",
     "biblia": {
       "lugares_min": 4,
       "angulos_min": 2,

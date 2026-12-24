@@ -18,7 +18,7 @@ HAY_VOZ = bool(shutil.which("ffmpeg") and (shutil.which("say") or shutil.which("
 
 
 def studio(cwd, *a):
-    return subprocess.run([sys.executable, str(STUDIO), *a], cwd=cwd, capture_output=True, text=True, env=SIN_FISH)
+    return subprocess.run([sys.executable, str(STUDIO), *a], cwd=cwd, capture_output=True, encoding="utf-8", text=True, env=SIN_FISH)
 
 
 def _tablero_largo(fuente):
@@ -52,7 +52,7 @@ def test_shot_plan_funciona_en_la_ruta_tablero(tmp_path):
     assert studio(tmp_path, "new", "largo", "cartoon").returncode == 0
     d = tmp_path / "shorts/largo"
     r = subprocess.run([sys.executable, str(SKILL / "pipeline/toon/armar_short.py"), str(fuente), str(d)],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", text=True)
     assert r.returncode == 0, r.stderr
     plan = json.loads((d / "short.json").read_text(encoding="utf-8"))["planos"]
     assert any(x["entrada"]["fundido"] for x in plan), "el tablero de prueba debe traer fundidos"
@@ -73,7 +73,7 @@ def test_en_seco_deja_voz_de_prueba_que_final_rechaza(tmp_path):
     assert r.returncode == 0 and "VOZ DE PRUEBA" in r.stdout, r.stdout + r.stderr
     assert (d / "voz.wav").stat().st_size > 1000 and (d / "voz_prueba.json").exists()
     g = subprocess.run([sys.executable, str(SKILL / "pipeline/finish_gate.py"), str(d), "--skip-prior", "--json"],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", text=True)
     assert g.returncode != 0 and "voz_real" in g.stdout
     # la voz real quita la marca y todo lo derivado de la prueba
     for n in ("voz_cut.wav", "words.json", "mix.wav", "tt_final.mp4"):

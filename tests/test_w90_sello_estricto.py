@@ -60,7 +60,7 @@ class SelloEstricto(unittest.TestCase):
         self.assertEqual([a["plano"] for a in aceptados], [2])
         checks = [{"check": "planos_aceptados", "aceptados_bajo_barra": aceptados}]
         finish_gate.save_gate(d, True, checks)
-        self.assertEqual(json.loads((d / ".gates/finish.json").read_text())["aceptados_bajo_barra"], aceptados)
+        self.assertEqual(json.loads((d / ".gates/finish.json").read_text(encoding="utf-8"))["aceptados_bajo_barra"], aceptados)
         critic.save_gate(d, True, _res((2, 5)), [], "manual")
         R.aceptar_bajo_barra(d, "stills", [2], "Acepto este plano por decisión editorial")
         self.assertEqual(finish_gate.read_aceptados(d), [])
@@ -278,7 +278,7 @@ def test_cli_rehacer_aceptacion_y_motivo(proyecto, tmp_path):
 
     def cli(*args):
         return subprocess.run([sys.executable, str(ROOT / "pipeline/studio.py"), "auditar", "demo", *args],
-                              cwd=tmp_path, capture_output=True, text=True)
+                              cwd=tmp_path, capture_output=True, encoding="utf-8", text=True)
 
     assert cli("--rehacer", "4").returncode == 1
     assert cli("--aceptar-bajo-barra", "4").returncode == 1
@@ -292,7 +292,7 @@ def test_cli_rehacer_aceptacion_y_motivo(proyecto, tmp_path):
     rehecho = cli("--rehacer", "4")
     assert rehecho.returncode == 0, rehecho.stderr
     v = tmp_path / "veredicto.json"
-    v.write_text(json.dumps(veredicto()))
+    v.write_text(json.dumps(veredicto()), encoding="utf-8")
     assert cli("--veredicto", str(v)).returncode == 0
     assert cli("--gate").returncode == 0
     ayuda = cli("--help").stdout
@@ -306,7 +306,7 @@ def test_finish_main_no_sella_o_declara_la_aceptacion(monkeypatch, capsys, acept
     try:
         _tope(d)
         meta = {"formato": "low-poly", "titulo": "Prueba", "descripcion": "Prueba", "tags": ["prueba"], "cta": "Prueba"}
-        (d / "meta.json").write_text(json.dumps(meta))
+        (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
         scores = _res(*[(i, 5 if i == 4 else 8) for i in range(1, 7)])
         critic.save_gate(d, True, scores, [], "auto")  # el sello antiguo mentía
         if aceptar:
@@ -326,7 +326,7 @@ def test_finish_main_no_sella_o_declara_la_aceptacion(monkeypatch, capsys, acept
         with pytest.raises(SystemExit) as salida:
             finish_gate.main()
         assert salida.value.code == (0 if aceptar else 1)
-        sello = json.loads((d / ".gates/finish.json").read_text())
+        sello = json.loads((d / ".gates/finish.json").read_text(encoding="utf-8"))
         assert sello["passed"] is aceptar
         assert bool(sello["aceptados_bajo_barra"]) is aceptar
         texto = capsys.readouterr().out

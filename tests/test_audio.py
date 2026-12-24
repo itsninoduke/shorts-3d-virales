@@ -77,12 +77,12 @@ class PlanSfx(unittest.TestCase):
             d = Path(t)
             tono(d / "voz.wav", 200, 6, 0.3)
             (d / "plan.json").write_text(json.dumps([{"start_s": 0, "end_s": 3, "sfx": [
-                "../sfx-ccby/ui/success_01.mp3"]}, {"start_s": 3, "end_s": 6}]))
-            (d / "meta.json").write_text(json.dumps({"formato": "roblox"}))
+                "../sfx-ccby/ui/success_01.mp3"]}, {"start_s": 3, "end_s": 6}]), encoding="utf-8")
+            (d / "meta.json").write_text(json.dumps({"formato": "roblox"}), encoding="utf-8")
             hits, dur = sfx_plan.escribir(d)
             self.assertTrue((d / "sfx_hits.json").exists())
-            self.assertIn("success_01", (d / "sfx_creditos.txt").read_text())
-            self.assertIn("LittleRobotSoundFactory", (d / "sfx_creditos.txt").read_text())
+            self.assertIn("success_01", (d / "sfx_creditos.txt").read_text(encoding="utf-8"))
+            self.assertIn("LittleRobotSoundFactory", (d / "sfx_creditos.txt").read_text(encoding="utf-8"))
 
     def test_sfx_desde_texto_receta(self):
         with tempfile.TemporaryDirectory() as t:
@@ -103,7 +103,7 @@ class Mezcla(unittest.TestCase):
         (t / "hits.json").write_text(json.dumps([
             {"file": "transiciones/whoosh_01.wav", "time": 0.5, "gain": -7},
             {"file": "ui/pop_01.wav", "time": 2.0, "gain": -8},
-            {"file": "foley/bonk_01.wav", "time": 3.5, "gain": -6}]))
+            {"file": "foley/bonk_01.wav", "time": 3.5, "gain": -6}]), encoding="utf-8")
 
     @classmethod
     def tearDownClass(cls):
@@ -113,7 +113,7 @@ class Mezcla(unittest.TestCase):
         t = Path(self.tmp.name)
         r = subprocess.run([sys.executable, str(ROOT / "pipeline/mix_audio.py"), str(t / "voz.wav"),
                             "--music", str(t / "musica.wav"), "--sfx", str(t / "hits.json"),
-                            "-o", str(t / "mix.wav"), *extra], capture_output=True, text=True)
+                            "-o", str(t / "mix.wav"), *extra], capture_output=True, encoding="utf-8", text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-500:])
         return t / "mix.wav"
 
@@ -128,7 +128,7 @@ class Mezcla(unittest.TestCase):
     def test_informacional_mono_sin_musica(self):
         mix = self.mezclar("--perfil", "informacional-corte")
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=channels", "-of", "csv=p=0", str(mix)],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", text=True)
         self.assertEqual(r.stdout.strip(), "1")
         self.assertAlmostEqual(mix_audio.measure_lufs(mix), -14, delta=0.5)
 
@@ -158,7 +158,7 @@ class Mezcla(unittest.TestCase):
 
         def banda(f):
             r = subprocess.run(["ffmpeg", "-i", str(f), "-af", "highpass=f=4500,lowpass=f=8000,volumedetect",
-                                "-f", "null", "-"], capture_output=True, text=True)
+                                "-f", "null", "-"], capture_output=True, encoding="utf-8", text=True)
             return float(re.search(r"mean_volume:\s*(-?[\d.]+) dB", r.stderr).group(1))
         self.assertGreaterEqual(banda(t / "ruido.wav") - banda(t / "ruido_c.wav"), 20)
 
@@ -172,8 +172,8 @@ class QaAudio(unittest.TestCase):
         ff("-f", "lavfi", "-i", "sine=f=2500:d=4:r=48000", "-af", f"volume={music_vol},pan=stereo|c0=c0|c1=c0", str(d / "mix_stems/music.wav"))
         ff("-i", str(d / "mix_stems/voice.wav"), "-i", str(d / "mix_stems/music.wav"), "-filter_complex",
            "amix=inputs=2:normalize=0", str(d / "mix.wav"))
-        (d / "sfx_hits.json").write_text("[]")
-        (d / "meta.json").write_text(json.dumps({"formato": "cartoon"}))
+        (d / "sfx_hits.json").write_text("[]", encoding="utf-8")
+        (d / "meta.json").write_text(json.dumps({"formato": "cartoon"}), encoding="utf-8")
         return d
 
     def test_musica_baja_pasa_y_musica_fuerte_falla(self):
@@ -253,7 +253,7 @@ class Dialogo(unittest.TestCase):
             segs = guion_dialogo.parsear(self.GUION)
             self.assertEqual(guion_dialogo.personajes(segs), ["MAMA", "NOOB", "HACKER"])
             (d / "voces.json").write_text(json.dumps({
-                "MAMA": {"voice_id": "v1"}, "NOOB": {"voice_id": "v2"}, "HACKER": {"voice_id": "v3", "efecto": "distorsion"}}))
+                "MAMA": {"voice_id": "v1"}, "NOOB": {"voice_id": "v2"}, "HACKER": {"voice_id": "v3", "efecto": "distorsion"}}), encoding="utf-8")
             voces = guion_dialogo.cargar_voces(d, segs, "defecto")
             usadas = []
 
@@ -282,6 +282,18 @@ class Dialogo(unittest.TestCase):
             with patch.object(sys, "argv", ["fish_tts.py", str(d / "say.txt"), "--voz-propia", str(d / "mi.wav")]):
                 fish_tts.main()
             self.assertTrue((d / "voz.wav").exists())
+
+    def test_el_aviso_de_palabras_es_el_de_su_formato(self):
+        """150 palabras: demasiadas para un low-poly (96), bien para un cartoon (190) y para un documental, que dura minutos."""
+        import contextlib, io, fish_tts
+        for formato, avisa in (("low-poly", True), ("cartoon", False), ("3d-documental", False)):
+            with self.subTest(formato=formato), tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()) as salida:
+                d = Path(t)
+                (d / "meta.json").write_text(json.dumps({"formato": formato}), encoding="utf-8")
+                (d / "say.txt").write_text("palabra " * 150, encoding="utf-8")
+                with patch.object(sys, "argv", ["fish_tts.py", str(d / "say.txt"), "--en-seco"]):
+                    fish_tts.main()
+                self.assertEqual("máximo recomendado" in salida.getvalue(), avisa, salida.getvalue())
 
     def test_personaje_con_aire_y_fuerte_mas_2_db(self):
         guion = 'NARRADOR: "Todo estaba muy tranquilo en la casa hoy."\n>> MAMA: "¡A cenar ya!"\n>> NOOB: "Voy despacio mamá."\n'

@@ -16,6 +16,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # También funciona bajo python -I, como lo ejecuta studio.
 if __package__ in (None, ""):
@@ -316,7 +319,7 @@ def grade_at(time_s, ranges):
 
 def audio_duration(path):
     proc = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type",
-                           "-of", "json", str(path)], capture_output=True, text=True)
+                           "-of", "json", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode:
         raise ValueError(f"ffprobe: {proc.stderr[-500:]}")
     data = json.loads(proc.stdout)

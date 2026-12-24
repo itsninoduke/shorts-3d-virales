@@ -545,15 +545,16 @@ Responde SOLO con este JSON (sin texto antes ni después):
 
 def revisor_auto(short, etapa, ronda, final=False):
     """Lanza el revisor fresco (`claude -p`, solo Read). Devuelve el JSON del veredicto o None."""
-    claude = shutil.which("claude")
+    from claude_cli import buscar_claude
+    claude = buscar_claude()
     if not claude:
         raise ValueError("No encuentro `claude` en el PATH; pasa un veredicto con --veredicto archivo.json")
     short = Path(short)
     hoja_numerada(short, etapa)
     p = brief(short, etapa, ronda, final)
-    r = subprocess.run([claude, "-p", p, "--tools", "Read", "--allowedTools", "Read", "--add-dir", str(short.resolve()),
+    r = subprocess.run([claude, "-p", "--tools", "Read", "--allowedTools", "Read", "--add-dir", str(short.resolve()),
                         "--output-format", "text", "--no-session-persistence", "--strict-mcp-config"],
-                       capture_output=True, text=True, timeout=TIMEOUT_S, cwd=str(short.resolve()), encoding="utf-8", errors="replace")
+                       input=p, capture_output=True, text=True, timeout=TIMEOUT_S, cwd=str(short.resolve()), encoding="utf-8", errors="replace")
     if r.returncode:
         raise ValueError("El revisor falló: " + (r.stderr or r.stdout)[:300])
     out = r.stdout.strip()

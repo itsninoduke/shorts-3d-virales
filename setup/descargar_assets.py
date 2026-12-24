@@ -8,6 +8,7 @@
 """
 import argparse
 from contextlib import contextmanager
+from functools import lru_cache
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -32,6 +33,9 @@ if str(ROOT) not in sys.path:
 from pipeline.assets import PACKS, cargar_catalogo, cache_dir, obtener, buscar
 from pipeline.qa_licencias import (LicenseError, contained, safe_relative, validar_ficha,
                                   validar_instalado, escanear, sha256, zip_members)
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 USER_AGENT = 'MaquinaIA-LaFabrica-W03/1.0 (licensed asset library; Powered by Poly Haven)'
 HOSTS = ('polyhaven.com', 'polyhaven.org', 'ambientcg.com', 'kenney.nl', 'quaternius.com',
@@ -59,6 +63,7 @@ class SafeRedirect(HTTPRedirectHandler):
         return redirected
 
 
+@lru_cache(maxsize=1)
 def contexto_tls():
     """Verificación TLS siempre activa. Suma raíces extra (certifi o llavero de macOS) porque algunos
     Python no traen raíces nuevas (p. ej. GlobalSign R46, que usa BodyParts3D)."""
@@ -71,7 +76,7 @@ def contexto_tls():
             try:
                 pem = subprocess.run(['security', 'find-certificate', '-a', '-p',
                                       '/System/Library/Keychains/SystemRootCertificates.keychain'],
-                                     capture_output=True, text=True, timeout=30).stdout
+                                     capture_output=True, text=True, timeout=30, encoding="utf-8", errors="replace").stdout
                 if pem:
                     context.load_verify_locations(cadata=pem)
             except Exception:
@@ -370,15 +375,15 @@ def entrada_de(asset, folder):
     if asset['categoria'] in ('modelo', 'coleccion', 'personaje', 'anatomia'):
         models = [p for ext in MODEL_EXTS for p in files if p.suffix.lower() == ext]
         if models:
-            return str(models[0].relative_to(folder))
+            return models[0].relative_to(folder).as_posix()
         # Packs MPFB se instalan con el complemento; no simular una malla importada.
         if asset.get('requiere_mpfb') and files:
-            return str(files[0].relative_to(folder))
+            return files[0].relative_to(folder).as_posix()
         raise ValueError('El paquete no contiene un modelo importable')
     images = [p for p in files if p.suffix.lower() in ('.hdr','.exr','.jpg','.png','.jpeg','.tif','.tiff')]
     if not images:
         raise ValueError('No hay imagen/HDRI importable')
-    return str(images[0].relative_to(folder))
+    return images[0].relative_to(folder).as_posix()
 
 
 def instalar(asset, files, destination, network, max_bytes=250*1024**2, fichas=None, resolution='1k'):
@@ -419,7 +424,7 @@ def instalar(asset, files, destination, network, max_bytes=250*1024**2, fichas=N
                                  ficha.get('atribucion', ''), ficha.get('compartir_igual', ''),
                                  'Cambios: sin modificaciones al descargar. Anota aquí tus modificaciones posteriores.'))
             (stage / 'ATRIBUCION_W03.txt').write_text(credit + '\n', encoding='utf-8')
-            installed = [{'ruta':str(p.relative_to(stage)), 'bytes':p.stat().st_size, 'sha256':sha256(p)}
+            installed = [{'ruta':p.relative_to(stage).as_posix(), 'bytes':p.stat().st_size, 'sha256':sha256(p)}
                          for p in sorted(stage.rglob('*')) if p.is_file()]
             receipt = {'id':asset['id'], 'licencia':asset['licencia'], 'fuente':asset['url'],
                        'entrada':entry, 'resolucion':resolution, 'descargas':downloads, 'archivos':installed}
@@ -492,8 +497,6 @@ def main(argv=None):
                              'cache':'verificada' if cached else 'pendiente', **estimar(files,args.mbps)}
                             for a,files,cached in plans],
                   'total':estimar(all_files,args.mbps), 'errores':errors}
-        if args.pack:
-            report['filas_4b'] = data['packs'][args.pack]
         print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
         if errors:
             return 1

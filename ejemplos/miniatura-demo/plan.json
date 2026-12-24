@@ -3,7 +3,7 @@
     "start_word": 0,
     "end_word": 3,
     "cam_type": "wide",
-    "description": "Una figura observa dinero",
+    "description": "Alguien mira su celular",
     "still_u": 0.5
   },
   {
@@ -17,14 +17,14 @@
     "start_word": 8,
     "end_word": 11,
     "cam_type": "wide",
-    "description": "El testigo cruza brazos",
+    "description": "Un vecino cruza brazos",
     "still_u": 0.5
   },
   {
     "start_word": 12,
     "end_word": 15,
     "cam_type": "wide",
-    "description": "Tres figuras rodean objetos",
+    "description": "Tres rodean un paquete",
     "still_u": 0.5
   },
   {

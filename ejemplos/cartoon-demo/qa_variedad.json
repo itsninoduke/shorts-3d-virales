@@ -1,12 +1,17 @@
 {
   "gate": "qa_variedad",
   "formato": "cartoon",
-  "passed": false,
-  "errors": [
-    "Planos sin `lugar` o `tipo` válido: [1, 2, 3, 4, 5, 6, 7, 8]. Rellena lugar, tipo y camara en el plan"
-  ],
+  "passed": true,
+  "errors": [],
   "measures": {
     "planos": 8,
+    "lugares": 8,
+    "lugar_mas_usado": "carretera, patrulla",
+    "pct_lugar_mas_usado": 12.5,
+    "tipos": 4,
+    "tipo_mas_usado": "medio",
+    "pct_tipo_mas_usado": 37.5,
+    "pct_fija": 12.5,
     "imagenes": 0
   }
 }

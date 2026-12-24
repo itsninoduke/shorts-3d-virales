@@ -1171,7 +1171,7 @@
       },
       {
         "fila": "A18",
-        "consulta": "Grúa roja con pluma, franjas rojo/blanco y «GRÚA 24 H»",
+        "consulta": "Grúa roja con pluma y franjas rojo/blanco",
         "fuente_plan": "lista de assets de cartoon",
         "linea": 127,
         "nota_plan": "candidato, sin verificar",
@@ -1332,7 +1332,7 @@
       },
       {
         "fila": "A32",
-        "consulta": "Flecha curva de bombillas + cartel «NO CHOQUES CON ESTE ÁRBOL»",
+        "consulta": "Flecha curva de bombillas con rótulo corto",
         "fuente_plan": "lista de assets de cartoon",
         "linea": 141,
         "nota_plan": "kit propio (`flecha_bombillas`, `cartel`); bombillas emisivas",
@@ -1362,7 +1362,7 @@
       },
       {
         "fila": "A35",
-        "consulta": "Cartel verde de carretera «FIJACIÓN DEL OBJETIVO»",
+        "consulta": "Cartel verde de carretera con dos líneas",
         "fuente_plan": "lista de assets de cartoon",
         "linea": 144,
         "nota_plan": "procedural (`cartel`)",
@@ -1372,7 +1372,7 @@
       },
       {
         "fila": "A36",
-        "consulta": "Cartel de madera «GRÚA DEL ÁRBOL · $ SOLO EFECTIVO $»",
+        "consulta": "Cartel de madera con precio",
         "fuente_plan": "lista de assets de cartoon",
         "linea": 145,
         "nota_plan": "procedural (`cartel`)",

@@ -493,7 +493,7 @@ def cargar_humanos():
     if _os.environ.get('SIN_GLB') or not man.is_file():
         return False
     import json
-    info = json.load(open(man))
+    info = json.load(open(man, encoding="utf-8"))
     for hid, it in info.items():
         if hid in _HUM:
             continue

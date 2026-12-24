@@ -44,7 +44,7 @@ def run(args, studio):
         studio.mark_time(args.slug, "guion_start")
         return
     if fmt == "roblox":
-        print("Historia de 70–140 palabras y 45–60 s: noob, pro, hacker, mamá; diálogo y remate.")
+        print("Historia de 100–140 palabras y 35–60 s: noob, pro, hacker, mamá; diálogo y remate.")
         print("Usa «» o MAYÚSCULAS para gritos rojos; 30–60 planos, mediana 0,8–1,6 s.")
         print(f"Guía: {studio.FORMATOS_DIR / 'roblox.md'}")
         studio.mark_time(args.slug, "guion_start")

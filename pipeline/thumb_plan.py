@@ -10,7 +10,8 @@ import re
 POSES_HUMANO = ("relajado", "bolsillos", "espalda", "senalar_R", "empujar", "de_la_mano",
                 "sentado_cruzado", "sentado_bebe", "mirar_abajo")
 MODOS_HUMANO = ("arcilla", "holograma", "real")
-PROPS = ("atm", "maletin", "billetes", "asset", "cajero", "carrito", "monedas", "carton")
+PROPS = ("celular", "paquete", "atm", "maletin", "billetes", "asset", "cajero", "carrito", "monedas", "carton")
+MALETIN = ("billetes", "pistolas", "vacio")
 FONDOS = ("radial", "flat", "vertical", "concreto")
 EDGE_MIN_LUMA = .22  # el borde del degradado radial no puede hundir las esquinas (qa_thumb: esquinas >= 0,15)
 
@@ -52,15 +53,14 @@ def default_plan(panel_count=0):
         "version": 1, "size": [2560, 1440], "variant": "escena",
         "background": {"type": "radial", "center": "#B8BCC6", "edge": "#2F3644"},
         "camera": {"location": [6, -9, 8], "target": [0, 0, 1], "ortho_scale": 9},
-        "figures": [{"id": "figura_1", "model": "lowpoly", "color": "#ED2028",
-                     "pose": "mirando", "rotation": 35, "bbox": [.31, .26, .20, .64]}],
-        "props": [{"id": "cajero", "kind": "atm", "bbox": [.56, .22, .22, .53]},
-                  {"id": "dinero", "kind": "billetes", "bbox": [.32, .72, .34, .18]}],
+        "figures": [{"id": "figura_1", "model": "lowpoly", "color": "#F28C28",
+                     "pose": "mirando", "rotation": 70, "bbox": [.31, .26, .20, .64]}],
+        "props": [{"id": "celular", "kind": "celular", "rotation": 8, "bbox": [.56, .20, .30, .66]}],
         "labels": [
-            {"text": "HACKER", "bbox": [.065, .14, .29, .13], "background": "#DF101A",
-             "color": "#FFFFFF", "target": [.40, .40]},
-            {"text": "ATM", "bbox": [.73, .28, .18, .13], "background": "#FFFFFF",
-             "color": "#101010", "target": [.68, .38]},
+            {"text": "TÚ", "bbox": [.17, .11, .16, .15], "background": "#DF101A",
+             "color": "#FFFFFF", "target": [.36, .38]},
+            {"text": "ALGORITMO", "bbox": [.60, .05, .32, .13], "background": "#FFFFFF",
+             "color": "#101010", "target": [.70, .27]},
         ],
         "panels": [], "font": "recursos/fonts/Anton-400.ttf",
         "notes": ["Geometría propia; sustituye los props por assets CC0 si lo necesitas."],
@@ -70,7 +70,7 @@ def default_plan(panel_count=0):
             raise ValueError("Elige 2 o 3 paneles")
         plan.update(variant="paneles", figures=[], props=[], labels=[])
         for i, (title, color, pose) in enumerate(zip(
-                ("EE. UU.", "UE", "COREA"), ("#AC1825", "#175AB9", "#626772"),
+                ("MAÑANA", "TARDE", "NOCHE"), ("#B4561A", "#1E7A5A", "#5B3E8C"),
                 ("mirando", "cruzados", "senalando"))):
             if i >= panel_count:
                 break
@@ -173,6 +173,8 @@ def validate_plan(plan):
                         raise ValueError("Figura: model=lowpoly (pose=mirando, cruzados o senalando) o model=humano")
                 elif item.get("kind") not in PROPS:
                     raise ValueError("Prop desconocido: usa "+", ".join(PROPS))
+                elif item.get("kind") == "maletin" and item.get("contenido", "billetes") not in MALETIN:
+                    raise ValueError("maletin.contenido: usa "+", ".join(MALETIN))
                 elif item["kind"] == "asset" and not item.get("path"):
                     raise ValueError("Un prop asset requiere path")
     blocks = text_blocks(plan)

@@ -4,6 +4,7 @@ import random
 import sys
 import tempfile
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,19 +24,19 @@ def palabras(texto, paso=0.3):
     return out
 
 
-TEXTO = ("Si plantas un árbol junto a una carretera vacía los coches irán directo contra él. Pero el pueblo le clava una "
-         "flecha gigante. Entonces el sheriff sale en su patrulla a ver qué pasa. Verás, se llama fijación del objetivo "
-         "y los ojos se le clavan sin soltarlo")
+TEXTO = ("Si cuelgas un espejo junto a una curva cerrada los coches pasarán directo sin frenar. Pero el pueblo lo usa para "
+         "peinarse bien. Entonces el sheriff llega en su patrulla y también se peina. Verás, se llama compensación del riesgo "
+         "y los pies se olvidan del freno enseguida")
 
 
 def tablero(n=None):
     return {"semilla": 7, "lugar": "arbol/mediodia_postal", "reparto": {"gruero": {"base": "capataz"}, "sheriff": {"base": "alguacil"}},
             "beats": [
-                {"en": "Si plantas", "receta": "presentacion", "quien": ["gruero"], "clave": "plantas", "gag": True, "muestra": "hoyo", "pos": {"gruero": [3, -1]}},
+                {"en": "Si cuelgas", "receta": "presentacion", "quien": ["gruero"], "clave": "cuelgas", "gag": True, "muestra": "espejo", "pos": {"gruero": [3, -1]}},
                 {"en": "los coches", "receta": "impacto", "quien": ["gruero"], "clave": "directo", "gag": True, "muestra": "choque", "efecto": "humo", "vehiculo": {"tipo": "suv"}},
-                {"en": "Pero el", "receta": "detalle", "quien": [], "muestra": "flecha", "gag": True},
+                {"en": "Pero el", "receta": "detalle", "quien": [], "muestra": "peine", "gag": True},
                 {"en": "Entonces el", "receta": "conducir", "quien": ["sheriff"], "lugar": "pueblo/mediodia_postal", "muestra": "patrulla", "gag": True},
-                {"en": "Verás se", "receta": "pivote", "quien": ["sheriff"], "clave": "fijación", "muestra": "ojos", "gag": True, "cita": False}]}
+                {"en": "Verás se", "receta": "pivote", "quien": ["sheriff"], "clave": "compensación", "muestra": "freno", "gag": True, "cita": False}]}
 
 
 class Tiers(unittest.TestCase):
@@ -100,15 +101,15 @@ class Subtitulos(unittest.TestCase):
         self.assertTrue(subs.FONT.exists())
 
     def test_trozos(self):
-        w = palabras("Si plantas un árbol, los coches irán directo contra el árbol. Mira la ruta")
+        w = palabras("Si cuelgas un espejo, los coches pasarán directo junto al espejo. Mira la ruta")
         tr = subs.trozos(w)
         self.assertEqual(subs.validar(tr), [])
         self.assertTrue(all(len(t["texto"].split()) <= 3 for t in tr))
         for t in tr:  # nunca cruzan coma ni punto
             self.assertFalse(any(c in t["texto"][:-1] for c in ".,"))
-        self.assertTrue(any(t["texto"].endswith("árbol,") for t in tr))
+        self.assertTrue(any(t["texto"].endswith("espejo,") for t in tr))
         self.assertTrue(all(sum(c.isalpha() for c in t["texto"]) <= 15 for t in tr))
-        self.assertIn("Si plantas", [t["texto"] for t in tr])
+        self.assertIn("Si cuelgas", [t["texto"] for t in tr])
 
     def test_capa_baseline_y_contorno(self):
         im = subs.capa((1080, 1920), "Frena ya")
@@ -384,9 +385,9 @@ class Lugares(unittest.TestCase):
         self.assertEqual(lugares.PRESENTACION, {"giro": -38, "inclinacion": 22, "tamano": 0.03})
         with tempfile.TemporaryDirectory() as t:
             c, j = Path(t) / "construir.py", Path(t) / "look.jpg"
-            c.write_text("x")
+            c.write_text("x", encoding="utf-8")
             self.assertTrue(any("sin vista previa" in e for e in lugares.validar(l, c, j)))
-            j.write_text("x")
+            j.write_text("x", encoding="utf-8")
             import os
             os.utime(j, (1, 1))
             self.assertTrue(any("más viejo" in e for e in lugares.validar(l, c, j)))
@@ -445,6 +446,7 @@ class Gates(unittest.TestCase):
         return [{"id": f"S{i + 1:02d}", "set": {"luz": "dia", "receta_luz": "mediodia_postal"}, "actores": [{"id": "a"}],
                  "camara": {"tamano": 0.15}} for i in range(n)]
 
+    @unittest.skipUnless(find_spec("scipy"), "scipy solo hace falta aquí")
     def test_stills_pasan_y_fallan(self):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
@@ -495,6 +497,7 @@ class Gates(unittest.TestCase):
 
 
 class Gradacion(unittest.TestCase):
+    @unittest.skipUnless(find_spec("scipy"), "scipy solo hace falta aquí")
     def test_viñeta_negros_lila(self):
         im = Image.new("RGB", (216, 384), (0, 0, 0))
         out = gradacion.aplicar(im, vineta=0.3, bloom=0)
@@ -549,5 +552,5 @@ class ArmarShort(unittest.TestCase):
             self.assertEqual(len(plan["planos"]), 24)
             for n in ("short.json", "shots.json", "escenas.py", "sonido.json", "gate_plan.json"):
                 self.assertTrue((Path(t) / "s" / n).exists(), n)
-            self.assertEqual(len(json.loads((Path(t) / "s" / "shots.json").read_text())), 24)
+            self.assertEqual(len(json.loads((Path(t) / "s" / "shots.json").read_text(encoding="utf-8"))), 24)
             self.assertEqual(plan["planos"][-1]["b"], plan["cuadros"])

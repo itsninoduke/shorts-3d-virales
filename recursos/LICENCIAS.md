@@ -19,12 +19,13 @@ terceros pueden cambiar: verifica en la web de cada fuente antes de publicar.
 | Familia | Archivos | Origen | Licencia | Uso en tus videos | Redistribuir en zip |
 |---|---|---|---|---|---|
 | Fuentes | `fonts/` 32 TTF, 14 familias: Anton, Archivo Black, DM Mono, DM Sans, Exo 2, Figtree, Inter, JetBrains Mono, Lato, Montserrat, Rubik, Source Sans 3, Source Serif 4, STIX Two Text | Google Fonts (`setup/descargar_recursos.py`), sin modificar | SIL Open Font License 1.1; el texto de la licencia y el copyright de cada familia van en `fonts/OFL.txt` | sí | **OK**, siempre junto con `fonts/OFL.txt` |
-| SFX propios | `sfx-cc0/` 13 WAV: transiciones/whoosh_01, whoosh_02, slide_01; ui/click_01, pop_01, notification_01.wav; musical/stinger_01, impact_01, zap_01, sparkle_01; medico/heartbeat_01, synapse_01; foley/tick_01 | Generados con ffmpeg (tonos y ruido sintetizados) para esta skill | Propios (sin terceros) | sí | **OK** |
-| SFX de Freesound | `sfx-cc0/transiciones/swoosh_01.mp3`, `ui/notification_01.mp3`, `ui/success_01.mp3` | Vistas previas de Freesound: 319590 «Shield Bash Impact» (Hybrid_V), 320655 «Level Up 01» (rhodesmas), 270404 «Jingle_Achievement_00» (LittleRobotSoundFactory) | CC BY 4.0 (pide crédito) | sí, con crédito | **OK**, siempre junto con `sfx-cc0/CREDITOS.txt` |
+| SFX propios | `sfx-cc0/` 32 WAV: 7 en transiciones/, 8 en ui/, 9 en musical/, 2 en medico/ y 6 en foley/ (lista en `sfx-cc0/sfx_list.json`) | Generados con ffmpeg (tonos y ruido sintetizados) para esta skill | Propios (sin terceros) | sí | **OK** |
+| SFX de Freesound | `sfx-ccby/transiciones/swoosh_01.mp3`, `ui/notification_01.mp3`, `ui/success_01.mp3` | Vistas previas de Freesound: 319590 «Shield Bash Impact» (Hybrid_V), 320655 «Level Up 01» (rhodesmas), 270404 «Jingle_Achievement_00» (LittleRobotSoundFactory) | CC BY 4.0 (pide crédito) | sí, con crédito | **OK**, siempre junto con `sfx-ccby/CREDITOS.txt` |
 | Música propia | `musica-cc0/` 4 WAV: curioso/pad_cmajor_30s, tenso/drone_low_30s, epico/fifths_30s, neutro/ambient_soft_30s | Generadas con ffmpeg (acordes de tonos puros) | Propias | sí | **OK** |
 | Música premium propia | `musica-cc0/premium/aldea_curiosa.wav` | Sintetizada por `pipeline/musica_premium.py` (notas, ritmo e instrumentos escritos en ese archivo) | Propia | sí | **OK** |
 | Movimientos premium | `blender/movimientos_premium.py` (52 movimientos base, 312 con variantes) | Escritos por fórmula en el skill; sin capturas ni archivos ajenos | Propios | sí | **OK** |
 | Mundo premium | 12 modelos, 8 texturas PBR y 3 cielos HDRI de Poly Haven (lista en `setup/descargar_mundo.py`); no van en el zip, se bajan al usarlos | polyhaven.com | CC0 1.0 | sí | **OK** |
+| Órganos 3D | BodyParts3D; no van en el zip, se bajan con `setup/descargar_premium.py --organos shorts/<slug>` o con el pack 3d-animado | BodyParts3D, © The Database Center for Life Science, CC BY 4.0: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | CC BY 4.0 (pide crédito) | sí, con crédito | **OK**, citando la atribución |
 | Modelos Kenney | `assets-3d/kenney/` Furniture Kit, Nature Kit, City Kit Suburban (con su `License.txt`) | kenney.nl | CC0 1.0 | sí | **OK** |
 | HDRIs | `assets-3d/polyhaven/hdri/` photo_studio_loft_hall, studio_small_03, studio_small_09 (.hdr) | Poly Haven | CC0 1.0 | sí | **OK** |
 | Catálogo de animaciones | `assets-3d/motions/mixamo_catalog.json`, `index.json`, `INDEX.md` | Propios (solo la lista, sin las animaciones) | Propios | — | **OK** |
@@ -99,7 +100,7 @@ no se incorporan a los shorts ni a los assets redistribuibles.
 - SFX con CC BY 4.0 (crédito obligatorio si los usas): «Shield Bash Impact» de Hybrid_V
   (freesound.org/s/319590), «Level Up 01» de rhodesmas (freesound.org/s/320655),
   «Jingle_Achievement_00» de LittleRobotSoundFactory (freesound.org/s/270404). Detalle en
-  `sfx-cc0/CREDITOS.txt`.
+  `sfx-ccby/CREDITOS.txt`.
 
 ## Regla para añadir recursos
 

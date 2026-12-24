@@ -65,7 +65,7 @@ class RegistryTests(unittest.TestCase):
                        "align_words": False})
         project = self.base / "demo"
         write(project / "meta.json", {"formato": "juguete"})
-        (project / "say.txt").write_text("Una breve frase.")
+        (project / "say.txt").write_text("Una breve frase.", encoding="utf-8")
         write(project / "shots.json", [{"id": 1, "start_s": 0, "end_s": 1, "description": "Prueba"}])
         with self.environment():
             self.assertFalse(lint_es.lint("Una breve frase.", formato="juguete")[0])
@@ -194,7 +194,7 @@ class RegistryTests(unittest.TestCase):
         (commands / "saludo.py").write_text(
             'def register(sub, studio):\n'
             '    parser = sub.add_parser("saludo")\n'
-            '    parser.set_defaults(handler=lambda args: print("extensión local"))\n')
+            '    parser.set_defaults(handler=lambda args: print("extensión local"))\n', encoding="utf-8")
         with patch.dict(os.environ, {"FABRICA_COMANDOS_DIR": str(commands)}), redirect_stdout(io.StringIO()) as output:
             studio.main(["saludo"])
         self.assertEqual(output.getvalue().strip(), "extensión local")
@@ -219,7 +219,7 @@ class RegistryTests(unittest.TestCase):
         with self.environment(), patch.dict(sys.modules, {"fabrica_test_hook": SimpleNamespace(create=create)}), \
              patch.object(studio, "shorts_dir", return_value=self.base):
             studio.cmd_new(SimpleNamespace(slug="hook", formato="juguete"))
-        meta = json.loads((self.base / "hook/meta.json").read_text())
+        meta = json.loads((self.base / "hook/meta.json").read_text(encoding="utf-8"))
         self.assertTrue(meta["propio"])
         self.assertEqual(meta["aprobado"], {})
 
@@ -228,10 +228,10 @@ class RegistryTests(unittest.TestCase):
         # El proceso nuevo importa studio después de descubrir el formato externo.
         with self.environment():
             result = subprocess.run([sys.executable, "-I", str(ROOT / "pipeline/studio.py"), "new", "demo", "juguete"],
-                                    cwd=self.base, capture_output=True, text=True)
+                                    cwd=self.base, capture_output=True, encoding="utf-8", text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             result = subprocess.run([sys.executable, "-I", str(ROOT / "pipeline/studio.py"), "list"],
-                                    cwd=self.base, capture_output=True, text=True)
+                                    cwd=self.base, capture_output=True, encoding="utf-8", text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("1/1", result.stdout)
 
@@ -259,9 +259,9 @@ class RegistryTests(unittest.TestCase):
         self.toy()
         with self.environment():
             result = subprocess.run([sys.executable, "-I", str(ROOT / "pipeline/studio.py"), "new", "demo", "juguete"],
-                                    cwd=self.base, capture_output=True, text=True)
+                                    cwd=self.base, capture_output=True, encoding="utf-8", text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        meta = json.loads((self.base / "shorts/demo/meta.json").read_text())
+        meta = json.loads((self.base / "shorts/demo/meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["formato"], "juguete")
         self.assertEqual(meta["schema_version"], 1)
         self.assertEqual(meta["aprobado"], {})
@@ -272,7 +272,7 @@ class RegistryTests(unittest.TestCase):
     def test_ia_new_includes_schema_and_approval_block(self):
         with patch.object(studio, "shorts_dir", return_value=self.base), redirect_stdout(io.StringIO()):
             studio.cmd_new(SimpleNamespace(slug="ia", formato="micro-historia-3d"))
-        meta = json.loads((self.base / "ia/meta.json").read_text())
+        meta = json.loads((self.base / "ia/meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["aprobado"], {})
         registro.validate_meta(meta)
 
@@ -323,7 +323,7 @@ class RegistryTests(unittest.TestCase):
                              words=[{"word": "Prueba", "start": 0, "end": .9}])
         result = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                  "stream=r_frame_rate,width,height", "-of", "json", str(video)],
-                                check=True, capture_output=True, text=True)
+                                check=True, capture_output=True, encoding="utf-8", text=True)
         stream = json.loads(result.stdout)["streams"][0]
         self.assertEqual(stream["r_frame_rate"], "30/1")
         self.assertEqual((stream["width"], stream["height"]), (1080, 1920))

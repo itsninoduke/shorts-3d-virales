@@ -23,7 +23,7 @@ Formato: miniatura 3D (Cycles, 1280×720) | Tipo: miniatura estática para YouTu
 - Profundidad de campo: f/2.8, foco en el personaje.
 - El texto NO se renderiza en Blender — se superpone en post con Pillow para control tipográfico exacto.
 
-## Principios de diseño (del análisis de 50 outliers)
+## Principios de diseño
 
 1. **Contraste extremo**: fondo oscuro + elemento brillante (ojos rojos, texto blanco).
 2. **Emoción exagerada**: la cara transmite la emoción del video antes de hacer click.

@@ -67,14 +67,14 @@ sus cajas mediante la proyección de la cámara y mantiene sus bases sobre el su
 | `camera` | `location`, `target` y `ortho_scale`; la altura de cámara debe superar la del objetivo |
 | `figures` | `id` único, `model:"lowpoly"`, `color`, `pose`, `rotation` en grados y `bbox` |
 | `pose` | `mirando`, `cruzados`, `senalando` |
-| `props` | `id`, `kind` (`atm`, `maletin`, `billetes` o `asset`), `bbox`, `rotation` opcional |
+| `props` | `id`, `kind` (`celular`, `paquete`, `cajero`, `maletin`, `billetes`, `carrito`, `monedas`, `carton` o `asset`), `bbox`, `rotation` opcional |
 | `labels` | `text`, `bbox`, `background`, `color` y `target:[x,y]` para la cola |
 | `font` | Por defecto `recursos/fonts/Anton-400.ttf`: sans condensada gruesa, con tildes y ñ, OFL |
 
 El cast es el **low-poly propio**, sin ojos ni boca, con material sólido y bordes suavizados.
-El cajero incluye pantalla, teclado, ranuras y biseles; el maletín tiene tapa abierta,
-espuma, asa y cierres; los billetes se distribuyen de forma reproducible. Son geometría
-procedural propia, no descargas presentadas como modelos externos.
+El celular lleva pantalla encendida y aviso rojo; el cajero, pantalla, teclado y ranuras; el maletín abierto
+lleva fajos de billetes (con `"contenido"` puede ir `"vacio"` o con `"pistolas"`; también si lo pides en la instrucción: «un maletín
+vacío»); los billetes sueltos se reparten de forma reproducible. Son geometría procedural propia, no descargas presentadas como modelos externos.
 
 El suelo llena el cuadro, sin horizonte; combina un fondo radial o plano con iluminación
 suave y sombras de contacto. Una luz de contorno separa los sujetos. Las etiquetas se
@@ -161,7 +161,7 @@ no es CC0, así que están en `.gitignore` y cada alumno genera los suyos con es
 En el plan:
 
 ```json
-{"id": "hacker", "model": "glb", "glb": "glb/hacker.glb", "color": "#C90A10",
+{"id": "cocinera", "model": "glb", "glb": "glb/cocinera.glb", "color": "#C90A10",
  "rotation": 232, "bbox": [0.349, 0.25, 0.082, 0.599], "spec": {"material": "mate"}}
 ```
 

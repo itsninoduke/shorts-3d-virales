@@ -24,5 +24,5 @@ ui/success_01.mp3
   Origen: https://freesound.org/s/270404/
   Licencia: CC BY 4.0
 
-Todo lo demás de esta carpeta son efectos propios del skill, generados con ffmpeg: se pueden
-usar y compartir sin crédito. El detalle está en ../LICENCIAS.md.
+Aquí solo están estos 3 efectos CC BY 4.0; los propios del skill (sin crédito) están en
+../sfx-cc0. El detalle está en ../LICENCIAS.md.

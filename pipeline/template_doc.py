@@ -97,7 +97,7 @@ def scaffold(directory,meta,demo=False):
     (directory/'escenas.py').write_text(SCENES.replace('__FPS__',str(registro.get_format('3d-documental')['fps'])),encoding='utf-8')
     (directory/'say.txt').write_text('\n\n'.join(NARRATION)+'\n',encoding='utf-8')
     (directory/'facts.md').write_text('# Datos de demostración\n\nLos datos son sintéticos. No representan países reales.\n'
-        'Las etiquetas 1950: 46 años / Hoy: 73 años son el ejemplo visual del brief, no una afirmación verificada.\n'
+        'Las etiquetas 1950: 46 años / Hoy: 73 años son un ejemplo visual, no una afirmación verificada.\n'
         'Sustituye cada dato y escribe dos fuentes comprobables por afirmación antes de producir.\n',encoding='utf-8')
     (directory/'archivo').mkdir(exist_ok=True)
     (directory/'archivo/README.md').write_text('# Inserto propio\n\nColoca aquí tu clip con derechos de uso y anota autor, origen, licencia y fecha.\n'

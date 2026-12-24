@@ -129,7 +129,7 @@ class Guion(unittest.TestCase):
             p = Path(d) / "say.txt"
             p.write_text(self.texto(), encoding="utf-8")
             r = subprocess.run([sys.executable, "-I", str(ROOT / "pipeline/lint_es.py"), str(p), "--formato", "low-poly",
-                                "--estilo", "psx", "--perfil", "largo"], capture_output=True, text=True)
+                                "--estilo", "psx", "--perfil", "largo"], capture_output=True, encoding="utf-8", text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 

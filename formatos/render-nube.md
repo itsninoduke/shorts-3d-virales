@@ -3,8 +3,8 @@
 Es el camino para quien **no tiene Blender local** (o no tiene una máquina capaz) y para los formatos
 pesados (3D animado fotorreal en Cycles): el render va a una GPU NVIDIA alquilada con el conector de
 Higgsfield. **Gasta créditos de Higgsfield** (L40S ≈ 71 créditos por hora, cobra por segundo), además
-de lo de Fish Audio. Low-poly, roblox y cartoon renderizan bien en tu Mac si tienes Blender; si no, usa esto.
-`setup/check.py` da por válido «sin Blender local, con nube».
+de lo de Fish Audio. Low-poly, roblox y cartoon renderizan bien en tu computadora si tienes Blender; si no, usa esto.
+`setup/check.py` marca «Blender» en AVISO si no lo tienes: puedes seguir con la nube.
 
 Presupuesto de un short low-poly medido por un alumno nuevo: stills ≈ 3-4 cr, clay ≈ 3-4 cr, render final ≈ 5-6 cr
 (cada caja suma ~1 min de arranque). Una caja que falla por un paquete mal armado cuesta ~2-3 cr: revisa el
@@ -17,7 +17,8 @@ corren en la caja con el modo del mismo nombre.
 Medido el 19-dic-2026 con una L40S (71 créditos/hora, cobra por segundo):
 - Cuadro de prueba Cycles 1080x1920, 128 muestras: **5,1 s en la L40S** contra 54,7 s en una MacBook Air M2.
 - Short low-poly completo (676 cuadros a 24 fps en la medida original; a 30 fps son ≈ 850-900, unos 85-120 s de caja): idéntico al render local. Ida y vuelta: 4-6 créditos.
-- Short 3D animado: unas 4-5 h de GPU, unos 300-350 créditos (estimado).
+- Short 3D animado: unas 4-5 h de GPU, unos 300-350 créditos (cálculo de esta guía; `estimar` puede darte menos:
+  198 para uno de 45 s).
 
 ## Pasos (los hace Claude con el conector de Higgsfield)
 1. `python3 pipeline/cloud_pack.py <slug> --etapa stills|clay|frames` desde tu carpeta de trabajo → `<slug>_nube.tar`
@@ -31,10 +32,14 @@ Medido el 19-dic-2026 con una L40S (71 créditos/hora, cobra por segundo):
    venían como `application/x-tar`: si te da 403, repite el mismo `PUT` con el otro tipo (un 403 no gasta el hueco).
    `cloud_box.sh` ya lo hace solo con el resultado: prueba `CLOUD_PUT_CT` (por defecto x-tar) y, si da 403, el otro.
 3. `gpu_rent` L40S tipo `compute` (pide tu aprobación del precio por hora).
-4. Con `gpu_rental_exec`, deja `pipeline/cloud_box.sh` en `/workspace/nube/` y lánzalo con nohup:
-   `bash cloud_box.sh '<url del paquete>' <slug> '<upload_url del resultado>'`. Instala Blender la
+4. Con `gpu_rental_exec`, deja `pipeline/cloud_box.sh` en `/workspace/nube/`, quítale los finales de línea de
+   Windows con `sed -i 's/\r$//' cloud_box.sh` y lánzalo con nohup:
+   `bash cloud_box.sh '<url del paquete>' <slug> '<upload_url del resultado>'`. `cloud_box.sh` instala Blender la
    primera vez (queda guardado en `/workspace`, que persiste entre máquinas). Cada llamada dura 90 s como
    máximo: consulta el log en llamadas cortas.
+   El `sed` hace falta si el skill viene de un clon de git en Windows: deja los `.sh` con CRLF y bash se cae nada más
+   empezar, en el `set` de la línea 21, con `set: pipefail: invalid option name` (por el `\r`); si no los tiene, no
+   cambia nada. Haz lo mismo con cualquier otro `.sh` que copies a la caja.
 5. Cuando el log dice `PUT 200` y `FIN_OK`: `gpu_rental_stop` y `media_confirm` del resultado.
 6. Baja `<slug>_frames.tar` con su URL y **recíbelo con el comando del skill, no lo descomprimas a mano**:
    `python3 pipeline/studio.py recibir <slug> <slug>_frames.tar --final`
@@ -67,8 +72,8 @@ sola tras 10-15 min sin uso; apágala tú al terminar para no gastar.
 ## Cartoon pro en la nube
 `cloud_pack.py <slug> --etapa frames` y `cloud_box.sh … --modo frames`, igual que los demás. Diferencias:
 - La caja instala OpenCV y baja la biblioteca (141 MB + texturas) la primera vez; queda en `/workspace/cache/`.
-- `studio.py render` reparte los planos entre **todas** las GPU de la caja. Medido: 1.955 cuadros a 1440 × 2560 en 11 min con
-  8 L40S (568 créditos por hora entre las ocho: unos 104 de render). Con una L40S, el mismo gasto en hora y media.
+- `studio.py render` reparte los planos entre **todas** las GPU de la caja. Los tiempos y créditos medidos, con varias L40S y con
+  una sola, están en [cartoon-pro.md](cartoon-pro.md), «Tiempo y costo».
 - La película se monta en la caja: el `.tar` trae `<slug>_final.mp4`, `subs.srt`, el sello y un cuadro por plano. Por eso
   `audio` tiene que estar hecho **antes** de empaquetar.
 - Si extraes el paquete a mano, hazlo dentro de la carpeta del trabajo: trae `skill/` y `shorts/` en la raíz.
@@ -100,6 +105,8 @@ critic y el sello «Render vigente», y `final` no podía darlos por buenos). El
 | `--modo clay` | cuadros en arcilla + `clay.mp4` | `<slug>_clay.tar` | 56 s, 648 cuadros |
 | `--modo frames` (por defecto) | cuadros finales | `<slug>_frames.tar` | 8 s para 3 planos |
 
+Antes de lanzarlo, quítale los CRLF en la caja como en el paso 4 (`sed -i 's/\r$//' cloud_box.sh`).
+
 Ejemplo: `bash cloud_box.sh '<url paquete>' <slug> '<url PUT resultado|->' all --modo clay --md5 <md5 del paquete>`.
 - `--md5` guarda el paquete en `/workspace/cache/packs/` y la segunda corrida no lo baja otra vez. Blender y las
   descargas de assets-3d (`ASSETS_3D_CACHE`) también quedan en `/workspace/cache` y `/workspace/blender`.
@@ -108,7 +115,7 @@ Ejemplo: `bash cloud_box.sh '<url paquete>' <slug> '<url PUT resultado|->' all -
 - `--prueba` (solo pruebas) pasa `--sin-aprobacion --force`: esos cuadros no sirven para un final.
 - Cada corrida escribe `tiempos_<modo>.json` dentro del `.tar`.
 - Lanza el script desde el propio paquete: `tar xf paquete.tar skill/pipeline/cloud_box.sh` en la caja; no hace falta
-  pegarlo en base64.
+  pegarlo en base64. Quítale los CRLF como en el paso 4: `sed -i 's/\r$//' skill/pipeline/cloud_box.sh`.
 - Subir el resultado: `media_upload` da una URL de un solo uso por archivo; copia la URL EXACTA en el `curl -X PUT`
   (un carácter mal da 403).
 
@@ -122,13 +129,14 @@ Comandos en orden:
 S=pipeline/studio.py ; cd <tu carpeta de trabajo>
 # 0. Una vez por máquina: los personajes con cara de foto (carpeta con 6 expresiones + mascara.png) y la base MakeHuman
 python3 $S character registrar <carpeta_personaje>        # repetir por personaje: protagonista, amigo, medico, mujer, anciano
-python3 $S character asignar mi-psx-largo prota=protagonista amigo=amigo medico=medico piloto1=anciano piloto2=anciano familia=mujer pulga=- elefante=-
+python3 $S character asignar mi-psx-largo prota=protagonista amigo=amigo medico=medico piloto1=anciano piloto2=anciano familia=mujer
 python3 setup/descargar_psx.py --makehuman                # base.obj (CC0) para los cuerpos
 # 1. Guion y audio (con "calco" en meta.json si sigues un video de referencia: lint no pide la apertura «¿Qué pasa si…?»)
 python3 $S lint mi-psx-largo ; python3 $S audio mi-psx-largo
 # 2. Stills en la nube (Cycles/OptiX; los props de Poly Haven que usa la escena viajan en el paquete, ≤ 256 px)
 python3 pipeline/cloud_pack.py mi-psx-largo --etapa stills        # ≈ 199 MB
 #    media_upload (paquete + hueco resultado), curl PUT (octet-stream), media_confirm, gpu_rent L40S, gpu_rental_exec:
+sed -i 's/\r$//' cloud_box.sh   # en la caja: quita los CRLF (paso 4); si no hay, no cambia nada
 bash cloud_box.sh @url_pack.txt mi-psx-largo @url_put.txt all --modo stills      # 43 planos en 420 s
 python3 $S recibir mi-psx-largo mi-psx-largo_stills.tar --modo stills
 # 3. Gates
@@ -160,6 +168,7 @@ python3 $S new $P --formato 3d-documental          # y en meta.json: "perfil":"m
 python3 $S lint $P ; python3 $S voz $P ; python3 $S cortar $P ; python3 $S shot_plan $P     # plan_check
 # Stills: en la caja (escenas) y en local (gráficos y archivo)
 python3 pipeline/cloud_pack.py $P --etapa stills                                           # incluye GLB de humanos, props de Poly Haven (≤ 1024 px) y clips de archivo/
+sed -i 's/\r$//' cloud_box.sh   # en la caja: quita los CRLF (paso 4); si no hay, no cambia nada
 bash cloud_box.sh @url_pack.txt $P - all --modo stills                                     # PUT=- : subir el .tar con curl PUT + octet-stream
 python3 $S recibir $P ${P}_stills.tar --modo stills
 python3 $S revisar $P                                                                      # stills_check + critic --auto

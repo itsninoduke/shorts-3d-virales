@@ -1,107 +1,23 @@
 [
-  {
-    "word": "Mamá,",
-    "start": 0.0,
-    "end": 0.4571
-  },
-  {
-    "word": "mira",
-    "start": 0.4571,
-    "end": 0.9143
-  },
-  {
-    "word": "esto.",
-    "start": 0.9143,
-    "end": 1.3714
-  },
-  {
-    "word": "El",
-    "start": 1.3714,
-    "end": 1.8286
-  },
-  {
-    "word": "pro",
-    "start": 1.8286,
-    "end": 2.2857
-  },
-  {
-    "word": "salta.",
-    "start": 2.2857,
-    "end": 2.7429
-  },
-  {
-    "word": "Yo",
-    "start": 2.7429,
-    "end": 3.2
-  },
-  {
-    "word": "sigo",
-    "start": 3.2,
-    "end": 3.6571
-  },
-  {
-    "word": "dormido.",
-    "start": 3.6571,
-    "end": 4.1143
-  },
-  {
-    "word": "«LEVÁNTATE",
-    "start": 4.1143,
-    "end": 4.5714
-  },
-  {
-    "word": "YA».",
-    "start": 4.5714,
-    "end": 5.0286
-  },
-  {
-    "word": "Corro",
-    "start": 5.0286,
-    "end": 5.4857
-  },
-  {
-    "word": "al",
-    "start": 5.4857,
-    "end": 5.9429
-  },
-  {
-    "word": "patio.",
-    "start": 5.9429,
-    "end": 6.4
-  },
-  {
-    "word": "Aparece",
-    "start": 6.4,
-    "end": 6.8571
-  },
-  {
-    "word": "el",
-    "start": 6.8571,
-    "end": 7.3143
-  },
-  {
-    "word": "hacker.",
-    "start": 7.3143,
-    "end": 7.7714
-  },
-  {
-    "word": "¡Achís!",
-    "start": 7.7714,
-    "end": 8.2286
-  },
-  {
-    "word": "Mamá",
-    "start": 8.2286,
-    "end": 8.6857
-  },
-  {
-    "word": "desconecta",
-    "start": 8.6857,
-    "end": 9.1429
-  },
-  {
-    "word": "todo.",
-    "start": 9.1429,
-    "end": 9.6
-  }
+ {"word": "El", "start": 0, "end": 0.253},
+ {"word": "noob", "start": 0.253, "end": 0.676},
+ {"word": "aplastó", "start": 0.676, "end": 1.351},
+ {"word": "el", "start": 1.351, "end": 1.604},
+ {"word": "router.", "start": 1.604, "end": 2.28},
+ {"word": "El", "start": 2.4, "end": 2.571},
+ {"word": "pro", "start": 2.571, "end": 2.798},
+ {"word": "lo", "start": 2.798, "end": 2.968},
+ {"word": "examina.", "start": 2.968, "end": 3.48},
+ {"word": "El", "start": 3.6, "end": 3.725},
+ {"word": "hacker", "start": 3.725, "end": 4.015},
+ {"word": "enciende", "start": 4.015, "end": 4.389},
+ {"word": "fuego.", "start": 4.389, "end": 4.68},
+ {"word": "«NO", "start": 4.8, "end": 5.109},
+ {"word": "RESPIRA».", "start": 5.109, "end": 5.88},
+ {"word": "Entra", "start": 6.0, "end": 6.54},
+ {"word": "mamá.", "start": 6.54, "end": 7.08},
+ {"word": "¡Cuarentena!", "start": 7.2, "end": 8.28},
+ {"word": "Ella", "start": 8.4, "end": 8.616},
+ {"word": "duerme", "start": 8.616, "end": 8.918},
+ {"word": "abrazándolo.", "start": 8.918, "end": 9.48}
 ]

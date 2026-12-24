@@ -10,6 +10,9 @@ import os
 import sys
 import urllib.request
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
 API = 'https://api.polyhaven.com/files/'
@@ -23,6 +26,15 @@ CIELOS = {'dia': 'kloofendal_48d_partly_cloudy_puresky', 'atardecer': 'qwantani_
 MAPAS = (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough'))
 
 
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
+
+
 def destino_por_defecto():
     base = os.environ.get('ASSETS_3D_CACHE') or ROOT / 'recursos/assets-3d/cache'
     return Path(base) / 'mundo'
@@ -30,7 +42,7 @@ def destino_por_defecto():
 
 def _leer(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'canal-faceless'})
-    with urllib.request.urlopen(req, timeout=180) as r:
+    with urllib.request.urlopen(req, timeout=180, context=_tls()) as r:
         return r.read()
 
 

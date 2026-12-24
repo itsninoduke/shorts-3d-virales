@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import aprobacion, variedad_ia
+from . import aprobacion, qa_lipsync, variedad_ia
 from .common import generations, load_project, local_path, read_json, write_json
 from .guion import check_sync
 
@@ -60,6 +60,8 @@ def dispatch(studio, args):
     if cmd in ("mark", "times"):
         return False
     try:
+        if cmd in ("estimar", "prueba", "aprobar", "lote") and qa_lipsync.falta_motor():
+            print(f"AVISO: antes de gastar créditos, {qa_lipsync.falta_motor()}. Sin él, `qa` y `final` no terminan.")
         if cmd in ("guion", "planos"):
             print(f"Edita {base / 'guion.md'}, biblia.json y planos.json; conserva los mismos campos en guion y plan.")
             print("8–16 planos de 1,3–5 s; 25–60 s; ≥ 4 lugares; tipo, cámara y ángulo en cada plano; gancho → tensión → [GIRO] → remate.")

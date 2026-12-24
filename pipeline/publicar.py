@@ -10,6 +10,10 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from audiencia import CRITERIO
+from creditos import SIN_REGISTRO, creditos_del_short
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -27,15 +31,15 @@ def load_meta(slug_dir: Path) -> dict:
 
 def load_config() -> dict:
     """config.json y, si existe, config.local.json encima (privado del alumno)."""
-    cfg = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
+    cfg = json.loads(CONFIG.read_text(encoding="utf-8-sig")) if CONFIG.exists() else {}
     local = CONFIG.with_name("config.local.json")
     if local.exists():
-        cfg.update(json.loads(local.read_text(encoding="utf-8")))
+        cfg.update(json.loads(local.read_text(encoding="utf-8-sig")))
     return cfg
 
 
-def build_description(meta: dict) -> str:
-    """Descripción con tu CTA arriba y tu link abajo."""
+def build_description(meta: dict, short: Path | None = None) -> str:
+    """Descripción con tu CTA arriba, tu link y los créditos CC BY del short, y los hashtags al final."""
     cfg = load_config()
     desc = meta.get("descripcion", "")
     cta = meta.get("cta") or cfg.get("cta_default", "")
@@ -45,27 +49,34 @@ def build_description(meta: dict) -> str:
     if isinstance(tags, list):
         tags = " ".join(t if t.startswith("#") else f"#{t}" for t in tags)
 
+    cred = creditos_del_short(short)[0] if short else []
+    bloque = ""
+    if cred:   # «resulta-que» ya trae su bloque «Créditos:»: solo se añade lo que falte
+        nuevos = [c for c in cred if c not in desc]
+        if nuevos:
+            bloque = ("" if "Créditos:" in desc else "Créditos:\n") + "\n".join(f"- {c}" for c in nuevos) + "\n\n"
+
     return f"""{cta}
 
 {desc}
 
 {link}
 
-{tags}"""
+{bloque}{tags}"""
 
 
-def upload_youtube(video_path: Path, meta: dict, privacy: str = "unlisted"):
+def upload_youtube(video_path: Path, meta: dict, privacy: str = "unlisted", short: Path | None = None):
     """Revisa el video y escribe upload_manifest.json (no sube nada)."""
     title = meta.get("titulo", video_path.stem)
-    desc = build_description(meta)
+    desc = build_description(meta, video_path.parent if short is None else short)
     tags = meta.get("tags") or load_config().get("tags_default", ["shorts", "curiosidades"])
 
     print(f"\n  === SUBIDA A YOUTUBE ===")
-    print(f"  Video:    {video_path}")
-    print(f"  Título:   {title}")
-    print(f"  Privacy:  {privacy}")
-    print(f"  Tags:     {', '.join(tags)}")
-    print(f"  CTA:      {desc.splitlines()[0] if desc else '(vacío)'}")
+    print(f"  Video:      {video_path}")
+    print(f"  Título:     {title}")
+    print(f"  Privacidad: {dict(unlisted='no listado', public='público', private='privado').get(privacy, privacy)}")
+    print(f"  Etiquetas:  {', '.join(tags)}")
+    print(f"  CTA:        {desc.splitlines()[0] if desc else '(vacío)'}")
 
     # Check if video exists and has reasonable size
     if not video_path.exists():
@@ -73,7 +84,7 @@ def upload_youtube(video_path: Path, meta: dict, privacy: str = "unlisted"):
     size_mb = video_path.stat().st_size / (1024 * 1024)
     if size_mb < 0.1:
         sys.exit(f"Video muy chico ({size_mb:.1f} MB) — probablemente corrupto")
-    print(f"  Size:     {size_mb:.1f} MB")
+    print(f"  Tamaño:     {size_mb:.1f} MB")
 
     # Duration check
     dur_cmd = subprocess.run(
@@ -83,9 +94,9 @@ def upload_youtube(video_path: Path, meta: dict, privacy: str = "unlisted"):
     )
     if dur_cmd.returncode == 0:
         dur = float(dur_cmd.stdout.strip())
-        print(f"  Duration: {dur:.1f}s")
-        if dur > 60:
-            print("  AVISO: >60s, YouTube no lo clasifica como Short")
+        print(f"  Duración:   {dur:.1f}s")
+        if dur > 180:
+            print("  AVISO: pasa de 180 s (3 minutos): YouTube ya no lo clasifica como Short")
 
     # Write upload manifest for manual or automated upload
     manifest = {
@@ -100,7 +111,10 @@ def upload_youtube(video_path: Path, meta: dict, privacy: str = "unlisted"):
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n  Manifest: {manifest_path}")
     print(f"  Para subir manualmente: abre YouTube Studio y usa este manifest.")
-    print(f"  La subida automática por API no viene incluida: sube a mano y revisa antes de publicar.\n")
+    print(f"  La subida automática por API no viene incluida: sube a mano y revisa antes de publicar.")
+    if not creditos_del_short(video_path.parent if short is None else short)[1]:
+        print(f"  {SIN_REGISTRO}")
+    print(f"  {CRITERIO}\n")
 
     return manifest
 
@@ -127,7 +141,7 @@ def main():
         video = finals[0]
 
     privacy = "public" if args.public else "unlisted"
-    upload_youtube(video, meta, privacy)
+    upload_youtube(video, meta, privacy, slug_dir)
 
 
 if __name__ == "__main__":

@@ -19,11 +19,23 @@ import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HF = "https://huggingface.co/datasets/allenai/objaverse/resolve/main/"
 PH_API = "https://api.polyhaven.com"
 LICENCIAS_OK = {"cc0": "CC0-1.0", "by": "CC-BY-4.0"}   # nada de NC, ND ni SA
 BASURA = re.compile(r"toy|cartoon|chibi|pack|kit|logo|balloon|bank|plush|pillow|skull|skeleton|pokemon|mario|sonic|disney|minecraft|fnaf", re.I)
+
+
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
 
 
 def cache():
@@ -32,7 +44,7 @@ def cache():
 
 def _get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "canal-faceless-setup/1.0"})
-    with urllib.request.urlopen(req, timeout=300) as r:
+    with urllib.request.urlopen(req, timeout=300, context=_tls()) as r:
         return r.read()
 
 

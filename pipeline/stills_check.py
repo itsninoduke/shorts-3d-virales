@@ -22,7 +22,8 @@ from holgura_camara import check_still as _holgura_still
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-PY = "py" if os.name == "nt" else "python3"   # comando de Python que se muestra en los mensajes
+PY = f'"{sys.executable}"' if os.name == "nt" else "python3"   # en Windows, el Python que está corriendo
+PS = " (en PowerShell, pon & delante)" if os.name == "nt" else ""   # la orden empieza por una ruta entre comillas
 
 try:
     from PIL import Image
@@ -166,7 +167,7 @@ def main():
     args = p.parse_args()
 
     if not HAS_PIL:
-        print(f"AVISO: PIL/numpy no instalados. Instalar: {PY} -m pip install pillow numpy", file=sys.stderr)
+        print(f"AVISO: PIL/numpy no instalados. Instalar: {PY} -m pip install pillow numpy{PS}", file=sys.stderr)
         print("Solo se verificara conteo de stills.", file=sys.stderr)
 
     short_dir = Path(args.short_dir)

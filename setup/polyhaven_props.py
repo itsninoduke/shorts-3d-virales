@@ -5,7 +5,7 @@ Reproducible y cacheado: cada modelo va a <cache>/<id>/ (gltf 1k + bin + textura
 No se sube al pack (la caché queda fuera de git). Licencia: CC0-1.0, https://polyhaven.com/license ;
 la lista con id, url y licencia queda en <cache>/LICENCIAS.json.
 
-  python3 setup/polyhaven_props.py                 # los 33 del catálogo
+  python3 setup/polyhaven_props.py                 # todos los del catálogo
   python3 setup/polyhaven_props.py --solo sofa silla
   python3 setup/polyhaven_props.py --cache DIR     # por defecto $POLYHAVEN_CACHE o ~/.cache/canal-faceless/polyhaven
 """
@@ -15,10 +15,22 @@ import os
 import sys
 import urllib.request
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGO = ROOT / "recursos" / "props_largo.json"
 HOSTS = ("api.polyhaven.com", "dl.polyhaven.org")
+
+
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
 
 
 def cache_dir(arg=None):
@@ -29,7 +41,7 @@ def _get(url):
     if urllib.request.urlparse(url).hostname not in HOSTS:
         raise ValueError(f"Host no permitido: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "canal-faceless-setup/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=60, context=_tls()) as r:
         return r.read()
 
 

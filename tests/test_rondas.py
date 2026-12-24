@@ -208,11 +208,11 @@ class Cli(unittest.TestCase):
         (t / "shorts").mkdir()
         shutil.copytree(d, t / "shorts" / "demo")
         v1, v2 = t / "v1.json", t / "v2.json"
-        v1.write_text(json.dumps(veredicto(notas={4: 5.0})))
-        v2.write_text(json.dumps(veredicto(notas={4: 8.0})))
+        v1.write_text(json.dumps(veredicto(notas={4: 5.0})), encoding="utf-8")
+        v2.write_text(json.dumps(veredicto(notas={4: 8.0})), encoding="utf-8")
 
         def s(*a):
-            return subprocess.run([sys.executable, str(STUDIO), "auditar", "demo", *a], capture_output=True, text=True, cwd=t)
+            return subprocess.run([sys.executable, str(STUDIO), "auditar", "demo", *a], capture_output=True, encoding="utf-8", text=True, cwd=t)
         r = s("--veredicto", str(v1))
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         self.assertIn("plano 4", r.stdout)
@@ -223,6 +223,10 @@ class Cli(unittest.TestCase):
         g = s("--gate")
         self.assertEqual(g.returncode, 0, g.stdout + g.stderr)
         (t / "shorts" / "demo" / "qa_rondas.json").unlink()
+        for malo in ("echo {planos} > parche.txt", "mkdir -p sub && touch sub/x", "python3 ~/arreglar.py"):
+            r = s("--rondas", "2", "--veredictos", f"{v1},{v2}", "--parche-cmd", malo)
+            self.assertNotEqual(r.returncode, 0, malo)
+            self.assertIn("no pasa por la shell", r.stdout + r.stderr)
         b = s("--rondas", "2", "--veredictos", f"{v1},{v2}", "--parche-cmd", "true")
         self.assertEqual(b.returncode, 0, b.stdout + b.stderr)
         self.assertIn("Rondas de revisor usadas ahora: 2", b.stdout)

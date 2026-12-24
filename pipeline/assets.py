@@ -11,6 +11,10 @@ try:
     from .qa_licencias import ROOT, LicenseError, contained, validar_ficha, validar_instalado
 except ImportError:
     from qa_licencias import ROOT, LicenseError, contained, validar_ficha, validar_instalado
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 CATALOGO = ROOT / 'recursos/assets-3d/catalogo.json'
 PACKS = ('low-poly', 'roblox', 'cartoon', '3d-documental', 'miniatura', '3d-animado', 'informacional-corte')
@@ -113,6 +117,7 @@ def ruta(identifier, *, cache=None, catalogo=None, fichas=None):
 
 
 def leer_lista_4b(pack, root=ROOT):
+    """Herramienta interna de desarrollo: lee una carpeta que no viaja en el zip del skill."""
     if pack not in PACKS:
         raise ValueError('Pack desconocido')
     path = Path(root) / '_calco_ref/calcos' / pack / 'PLAN-CALCO.md'
@@ -131,7 +136,7 @@ def leer_lista_4b(pack, root=ROOT):
         numbered = bool(re.fullmatch(r'(?:[AR])?\d+[a-z]?', cells[0]))
         rows.append({'fila': cells[0] if numbered else str(len(rows) + 1),
                      'consulta': cells[1] if numbered else cells[0],
-                     'fuente_plan': str(path.relative_to(root)), 'linea': n,
+                     'fuente_plan': path.relative_to(root).as_posix(), 'linea': n,
                      'nota_plan': cells[-1]})
     return rows
 

@@ -16,6 +16,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from toon import subs as estilo
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 FPS = 30
 TINTA = (20, 14, 26)                                # RGB
@@ -167,7 +170,7 @@ def poner_texto(a, tr, seg, cache={}):
 # ------------------------------------------------------------------ montaje
 def guion(carpeta):
     """Lista de cuadros: [(cuadro, id, ruta | [franjas], clima, base)]"""
-    pl = json.loads((carpeta / "planos.json").read_text())
+    pl = json.loads((carpeta / "planos.json").read_text(encoding="utf-8"))
     sueltos = {i: p for i, p in pl.items() if not p.get("franja")}
     tiras = {i: p for i, p in pl.items() if p.get("franja")}
     out, falta = {}, []
@@ -217,12 +220,20 @@ def cuadro(x):
     return (a * 255 + .5).astype(np.uint8).tobytes()
 
 
+def escribir_png(ruta, img):
+    """cv2.imwrite no escribe (y no avisa) si la ruta lleva acentos o ñ en Windows."""
+    ok, buf = cv2.imencode(".png", img)
+    if not ok:
+        raise OSError(f"No pude codificar {ruta}")
+    buf.tofile(str(ruta))
+
+
 def foto(x):
     """El mismo cuadro del montaje, sin subtítulos, para la hoja de revisión."""
     fila, tam, cortes, carpeta = x
     b = np.frombuffer(cuadro((fila, tam, [], True, cortes)), np.uint8).reshape(tam[1], tam[0], 3)
     if tam[0] > 900: b = cv2.resize(b, (900, 1600), interpolation=cv2.INTER_AREA)       # de la caja vuelve uno por plano: que quepa en la subida
-    cv2.imwrite(str(Path(carpeta) / f"frame_{fila[0] + 1:05d}.png"), b[..., ::-1])
+    escribir_png(Path(carpeta) / f"frame_{fila[0] + 1:05d}.png", b[..., ::-1])
 
 
 def srt(palabras, ruta):
@@ -251,7 +262,7 @@ def main():
     lista, falta = guion(a.carpeta)
     if falta and not a.tolera: raise SystemExit(f"Faltan {len(falta)} cuadros: {falta[:5]}")
     if falta: lista = rellenar(lista)
-    ws = json.loads(a.palabras.read_text()); ws = ws.get("words", ws) if isinstance(ws, dict) else ws
+    ws = json.loads(a.palabras.read_text(encoding="utf-8")); ws = ws.get("words", ws) if isinstance(ws, dict) else ws
     tr = grupos(ws, a.resalta); er = estilo.validar(tr)
     if er: print("AVISO subtítulos:", er[:4])
     w = a.ancho; h = w * 16 // 9

@@ -26,7 +26,7 @@ spec.loader.exec_module(downloader)
 
 
 def run(*args, expected=0, **kw):
-    proc = subprocess.run([str(a) for a in args], capture_output=True, text=True, **kw)
+    proc = subprocess.run([str(a) for a in args], capture_output=True, encoding="utf-8", text=True, **kw)
     if proc.returncode != expected:
         raise AssertionError(f"Código {proc.returncode}, esperado {expected}: {proc.stdout[-1500:]} {proc.stderr[-1500:]}")
     return proc
@@ -132,11 +132,11 @@ assert hasattr(kit_cartoon, 'camara')
                 with contextlib.redirect_stdout(io.StringIO()):
                     studio.cmd_new(SimpleNamespace(slug="nuevo", formato=None, format_option="cartoon", resolution="2k"))
                     studio.cmd_new(SimpleNamespace(slug="clasico", formato=None))
-            meta = json.loads((Path(tmp)/"nuevo/meta.json").read_text())
+            meta = json.loads((Path(tmp)/"nuevo/meta.json").read_text(encoding="utf-8"))
             self.assertEqual((meta["formato"], meta["estilo"], meta["resolution"]), ("cartoon", "cartoon", "2k"))
             self.assertTrue((Path(tmp)/"nuevo/escenas.py").exists())
-            self.assertIn("90–180", (Path(tmp)/"nuevo/say.txt").read_text())
-            self.assertEqual(json.loads((Path(tmp)/"clasico/meta.json").read_text())["formato"], "low-poly")
+            self.assertIn("95–190", (Path(tmp)/"nuevo/say.txt").read_text(encoding="utf-8"))
+            self.assertEqual(json.loads((Path(tmp)/"clasico/meta.json").read_text(encoding="utf-8"))["formato"], "low-poly")
 
     def test_render_launches_factory_scene_and_cartoon_kit(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
@@ -153,7 +153,7 @@ assert hasattr(kit_cartoon, 'camara')
 
     def test_lint_examples_and_full_cartoon_plan(self):
         for path in (ROOT/"ejemplos/cartoon-demo/guiones").glob("*.txt"):
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             self.assertFalse(lint_es.lint(text, formato="cartoon")[0])
             self.assertTrue(lint_es.lint(text)[0])
             self.assertTrue(lint_es.lint(text, 30, "cartoon")[0])
@@ -164,9 +164,9 @@ assert hasattr(kit_cartoon, 'camara')
             write_json(d/"shots.json", [{"id": i+1, "start_s": i*1.5, "end_s": (i+1)*1.5,
                                          "description": "Ejemplo"} for i in range(40)])
             self.assertEqual(plan_check.check_shots(d, 60), [])
-            (d/"facts.md").write_text("# Ficción\nHistoria inventada.")
+            (d/"facts.md").write_text("# Ficción\nHistoria inventada.", encoding="utf-8")
             self.assertEqual(plan_check.check_facts(d), [])
-            (d/"facts.md").write_text("# Ficción\n- Un dato real sin fuentes.")
+            (d/"facts.md").write_text("# Ficción\n- Un dato real sin fuentes.", encoding="utf-8")
             self.assertTrue(plan_check.check_facts(d))
 
     def test_finish_gate_runs_cartoon_in_addition_to_audio_qa(self):
@@ -227,7 +227,7 @@ class VideoTests(unittest.TestCase):
         run("ffmpeg", "-v", "error", "-y", "-framerate", 1, "-start_number", 1, "-i", refs/"ref_%02d.png",
             "-c:v", "libx264", "-crf", 18, "-pix_fmt", "yuv420p", video)
         proc = run(sys.executable, "-I", ROOT/"pipeline/qa_cartoon.py", video, "--json")
-        (self.artifacts/"references.qa.json").write_text(proc.stdout)
+        (self.artifacts/"references.qa.json").write_text(proc.stdout, encoding="utf-8")
         result = json.loads(proc.stdout)
         self.assertTrue(result["passed"], result["reasons"])
         self.assertEqual(result["frames"], 58)
@@ -257,7 +257,7 @@ class VideoTests(unittest.TestCase):
             "-t", 50, "-c:v", "libx264", "-pix_fmt", "yuv420p", video)
         write_json(d/"words.json", [{"word": "texto", "start": 0, "end": 50}])
         proc = run(sys.executable, "-I", ROOT/"pipeline/qa_cartoon.py", video, "--json", expected=1)
-        (self.artifacts/"negative.qa.json").write_text(proc.stdout)
+        (self.artifacts/"negative.qa.json").write_text(proc.stdout, encoding="utf-8")
         result = json.loads(proc.stdout)
         self.assertEqual(result["metrics"]["head_shots_ratio"], 0)
         self.assertEqual(result["metrics"]["subtitle_frames_ratio"], 0)
@@ -281,7 +281,7 @@ class VideoTests(unittest.TestCase):
         decoded = extract_frame(video, .25)
         self.assertTrue(qa.subtitles_present(decoded))
         self.assertEqual(probe(video)["duration"], 1)
-        self.assertIn("Mira delante", (d/"subs.srt").read_text())
+        self.assertIn("Mira delante", (d/"subs.srt").read_text(encoding="utf-8"))
         data = json.loads(run("ffprobe", "-v", "error", "-show_streams", "-of", "json", video).stdout)
         self.assertTrue(any(s["codec_type"] == "audio" for s in data["streams"]))
 

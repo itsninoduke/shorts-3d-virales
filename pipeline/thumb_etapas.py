@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageStat
 
 ETAPAS = ("arcilla", "color", "final")
-SATURACION_ARCILLA_MAX = .05  # en las del original mide 0,010-0,015
+SATURACION_ARCILLA_MAX = .05  # una arcilla limpia mide 0,010-0,015
 TOLERANCIA_CAJA = .05
 
 

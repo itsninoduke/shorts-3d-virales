@@ -583,7 +583,7 @@ def horizonte(clima="dia", radio=880.0, alto=205.0, base=-114.0, tramo=150.0, gi
         for lp in o.data.loops:
             i = lp.vertex_index
             u = (i // 2) / (len(a) - 1)
-            u = .5 + (u - .5) * (90 / tramo) * (1 if k % 2 == 0 else -1) + (.0, .14, -.12, .2)[k % 4]
+            u = .5 + (u - .5) * (90 / tramo) * (1 if k % 2 == 0 else -1)       # un tramo sí y otro no van en espejo: así casan en las esquinas
             uvl.data[lp.index].uv = (u, i % 2)
         o.visible_shadow = o.visible_diffuse = False
         objs.append(o)

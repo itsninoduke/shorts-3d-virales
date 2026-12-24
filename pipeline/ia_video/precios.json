@@ -1,7 +1,7 @@
 {
   "moneda": "creditos",
   "verificado_en": "2026-12-19",
-  "fuente": "Tarifas leídas en Higgsfield el 19-dic-2026 (Seedance 2.5, Nano Banana 3, Seedream 5.5) y recogidas en los PLAN-CALCO de micro-historia-3d y micro-drama-cine. Vuelve a comprobarlas en tu cuenta antes de aprobar: cambian sin aviso.",
+  "fuente": "Tarifas leídas en Higgsfield el 19-dic-2026 (Seedance 2.5, Nano Banana 3, Seedream 5.5). Vuelve a comprobarlas en tu cuenta antes de aprobar: cambian sin aviso.",
   "nota": "null significa desconocido, nunca gratis. Los nombres son alias locales (ver `alias`), no identificadores MCP verificados: consulta el esquema del conector. Ninguna cifra incluye reintentos (cuenta ~30 % más).",
   "resolucion_video_defecto": "720p",
   "alias": {

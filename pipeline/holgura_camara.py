@@ -12,6 +12,9 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 UMBRAL = 0.8
 TOL = 40

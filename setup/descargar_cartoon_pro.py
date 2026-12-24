@@ -26,6 +26,15 @@ FICHA = RAIZ / "recursos" / "cartoon-pro.json"
 TEXTURAS = ("asphalt_02", "leafy_grass", "grass_ground", "grass_path_2", "gravel_road", "dry_mud_field_001")
 
 
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
+
+
 def huella(ruta):
     h = hashlib.sha256()
     with open(ruta, "rb") as f:
@@ -46,7 +55,7 @@ def lista(destino, ficha):
 def bajar(url, ruta):
     if not url.startswith("https://"):
         raise ValueError("la dirección de la biblioteca debe ser https")
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "canal-faceless/1.0"}), timeout=120) as r, open(ruta, "wb") as f:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "canal-faceless/1.0"}), timeout=120, context=_tls()) as r, open(ruta, "wb") as f:
         shutil.copyfileobj(r, f, 1 << 20)
 
 
@@ -111,7 +120,12 @@ def main(argv=None):
     ficha = json.loads(FICHA.read_text(encoding="utf-8"))
     if a.comprobar:
         ok = lista(a.out, ficha)
-        print("PASA biblioteca completa" if ok else "FALTA la biblioteca: python3 setup/descargar_cartoon_pro.py")
+        if ok:
+            print("PASA biblioteca completa")
+        else:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from check import orden
+            print(f"FALTA la biblioteca: {orden('setup/descargar_cartoon_pro.py')}")
         return 0 if ok else 1
     try:
         instalar(a.out, ficha, a.archivo)

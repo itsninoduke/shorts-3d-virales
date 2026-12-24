@@ -99,8 +99,8 @@ def importar(args, studio):
     print(f"Importados {len(shots)} planos de {plan.get('duracion', '?')} s en {d}")
     if args.sin_check:
         return
-    r = subprocess.run([sys.executable, "-I", str(studio.PIPELINE_DIR / "plan_check.py"), str(d), "--no-color", "--json"],
-                       capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-EXutf8", str(studio.PIPELINE_DIR / "plan_check.py"), str(d), "--no-color", "--json"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     try:
         res = json.loads(r.stdout[r.stdout.index("{"):])
     except ValueError:
@@ -239,7 +239,7 @@ def _apilar(ref_video, nuestro, fuente, out, fps):
     cmd = [A._bin("ffmpeg"), "-v", "error", "-y", *pre, "-i", str(ref_video), "-i", str(nuestro),
            "-filter_complex", f"[0:v]{vf_ref};[1:v]fps={fps},scale=540:-2,setsar=1[b];[a][b]vstack=inputs=2:shortest=1[v]",
            "-map", "[v]", "-an", "-c:v", "libx264", "-crf", "26", "-pix_fmt", "yuv420p", str(out)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         print("Aviso: no pude apilar el video: " + r.stderr[-200:])
         return None

@@ -11,6 +11,9 @@ import struct
 import sys
 from urllib.parse import unquote, urlsplit
 import zipfile
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
 LICENSES = ROOT / 'recursos/licencias.d/W03.json'
@@ -324,7 +327,7 @@ def validar_instalado(asset, folder, fichas=None):
         p = contained(folder, name)
         if not p.is_file() or p.stat().st_size != item['bytes'] or sha256(p) != item['sha256']:
             raise LicenseError('Integridad incorrecta: ' + name)
-    actual = {str(p.relative_to(folder)) for p in folder.rglob('*') if p.is_file()}
+    actual = {p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file()}
     if actual != names | {'asset.json'}:
         raise LicenseError('Archivos fuera del recibo')
     escanear(folder)

@@ -133,7 +133,7 @@ class Acabado(unittest.TestCase):
     def test_sin_quemados_y_esquinas_mas_oscuras(self):
         im = self._escena()
         im[150:170, 80:100] = 250                          # una luz fuerte
-        out = F.aplicar(im, 3, F.perfil_plano(2), ancho_ref=180)
+        out = F.aplicar(im, 3, F.perfil_plano({"expo": -.2}), ancho_ref=180)
         quemado = (out.max(axis=2) >= 250).mean()
         self.assertLess(quemado, .005)
         centro = out[130:190, 60:120].mean()
@@ -150,8 +150,8 @@ class Acabado(unittest.TestCase):
         self.assertTrue(np.array_equal(a, F.aplicar(im, 1, None, 180)))
 
     def test_perfil_por_plano(self):
-        self.assertEqual(F.perfil_plano(1)["expo"], -.55)
-        self.assertEqual(F.perfil_plano(5)["bloom"], .30)
+        self.assertEqual(F.perfil_plano(), F.PERFIL_BASE)                    # ningún plano trae ajustes de otro video
+        self.assertEqual(F.perfil_plano({"bloom": .3})["bloom"], .30)
 
 
 class GateRitmo(unittest.TestCase):

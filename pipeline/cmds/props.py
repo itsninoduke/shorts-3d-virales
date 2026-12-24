@@ -28,4 +28,4 @@ def run(args, studio):
             arguments.append("--json")
     else:
         arguments.extend(["--res", args.res])
-    sys.exit(subprocess.run([sys.executable, "-I", str(script)] + arguments).returncode)
+    sys.exit(subprocess.run([sys.executable, "-EXutf8", str(script)] + arguments).returncode)

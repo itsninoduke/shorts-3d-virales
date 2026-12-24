@@ -315,7 +315,11 @@ def prop(item, base):
     elif kind == "cajero":
         PT.cajero()
     elif kind == "maletin":
-        PT.maletin()
+        PT.maletin(item.get("contenido", "billetes"))
+    elif kind == "celular":
+        PT.celular()
+    elif kind == "paquete":
+        PT.paquete()
     elif kind == "billetes":
         PT.billetes(item.get("n", 190), tuple(item.get("radio", (.85, .62))), item.get("sueltos", 14), solo=item.get("solo"))
     elif kind == "carrito":

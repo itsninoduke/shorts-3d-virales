@@ -9,6 +9,10 @@ import argparse
 import json
 import random
 from pathlib import Path
+import sys
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 COLS, ROWS, CELDA, SS = 6, 5, 512, 4
 OJOS_Y, BOCA_Y = 0.44, 0.685

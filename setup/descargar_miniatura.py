@@ -16,6 +16,9 @@ import time
 import unicodedata
 from urllib.parse import unquote, urlparse
 from urllib.request import Request, urlopen
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT/"recursos/assets-3d/thumb"
@@ -25,6 +28,15 @@ ALIASES = {"cajero": ["atm", "cash machine"], "maletin": ["briefcase", "suitcase
            "billetes": ["money", "cash", "banknote"], "mesa": ["table", "desk"],
            "silla": ["chair"], "caja": ["box", "crate"], "ordenador": ["computer"],
            "computadora": ["computer"], "jarron": ["vase"], "telefono": ["phone"]}
+
+
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
 
 
 def public_url(url):
@@ -38,7 +50,7 @@ def public_url(url):
 
 def fetch_json(url):
     request = Request(public_url(url), headers={"User-Agent": USER_AGENT})
-    with urlopen(request, timeout=30) as response:
+    with urlopen(request, timeout=30, context=_tls()) as response:
         public_url(response.geturl())
         data = response.read(12*1024*1024+1)
     if len(data) > 12*1024*1024:
@@ -106,7 +118,7 @@ def download_file(details, target, limit):
     request = Request(public_url(details["url"]), headers={"User-Agent": USER_AGENT})
     md5, sha256, count = hashlib.md5(), hashlib.sha256(), 0
     target.parent.mkdir(parents=True, exist_ok=True)
-    with urlopen(request, timeout=60) as response, target.open("xb") as output:
+    with urlopen(request, timeout=60, context=_tls()) as response, target.open("xb") as output:
         public_url(response.geturl())
         while chunk := response.read(1024*1024):
             count += len(chunk)
@@ -165,7 +177,7 @@ def descargar_humano(destino=HUMANO_DESTINO, max_mb=8):
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
     request = Request(HUMANO_URL, headers={"User-Agent": USER_AGENT})
-    with urlopen(request, timeout=60) as response:
+    with urlopen(request, timeout=60, context=_tls()) as response:
         datos = response.read(max_mb*1024*1024+1)
     if len(datos) > max_mb*1024*1024:
         raise ValueError("base.obj mayor de lo esperado")

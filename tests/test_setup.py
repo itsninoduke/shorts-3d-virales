@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "setup"))
@@ -16,10 +16,10 @@ import instalar  # noqa: E402
 class Setup(unittest.TestCase):
     def test_json_da_las_filas(self):
         r = subprocess.run([sys.executable, str(ROOT / "setup" / "check.py"), "--json", "--sin-red"],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", text=True)
         data = json.loads(r.stdout)
         nombres = {f["nombre"] for f in data["filas"]}
-        for n in ("Sistema operativo", "Python ≥3.10", "ffmpeg", "Blender ≥5.2", "Fuentes", "GPU", "RAM", "Disco libre",
+        for n in ("Sistema operativo", "Python 3.10-3.13", "ffmpeg", "Blender ≥5.2", "Fuentes", "GPU", "RAM", "Disco libre",
                   "Personajes", "Sonidos (SFX y música)", "Fish API key"):
             self.assertIn(n, nombres)
         self.assertTrue(all(f["estado"] in ("OK", "FALTA", "AVISO") for f in data["filas"]))
@@ -37,9 +37,18 @@ class Setup(unittest.TestCase):
     def test_blender_ausente_es_aviso(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "pipeline").mkdir()
-            (Path(d) / "pipeline" / "config.json").write_text('{"blender_bin": "no-existe-blender"}')
+            (Path(d) / "pipeline" / "config.json").write_text('{"blender_bin": "no-existe-blender"}', encoding="utf-8")
             fila = [f for f in check.comprobar(Path(d), red=False) if f["nombre"].startswith("Blender")][0]
         self.assertIn(fila["estado"], ("AVISO", "OK"))
+
+    def test_mediapipe_se_avisa_y_se_instala_solo_si_lo_pides(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(check, "py_import", lambda mod: mod != "mediapipe"), \
+                patch.object(check, "gestionado_por_el_sistema", lambda: False), patch.object(check, "sin_ruedas", lambda v=None: False):
+            fila = [f for f in check.comprobar(Path(d), red=False) if f["nombre"] == "mediapipe"][0]
+            self.assertNotIn("mediapipe", instalar.pendientes(Path(d)))      # pesa: `--instalar` a secas no lo pone
+        self.assertEqual(fila["estado"], "AVISO")
+        self.assertIn("pip install mediapipe", fila["detalle"])
+        self.assertEqual(instalar.comando("mediapipe")[-1], "mediapipe")
 
     def test_assets_cuentan_n_de_n(self):
         with tempfile.TemporaryDirectory() as d:

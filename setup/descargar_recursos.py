@@ -29,6 +29,15 @@ MUSIC_DIRS = ["curioso", "tenso", "epico", "neutro"]
 ASSETS_DIRS = ["polyhaven", "kenney", "cast-lowpoly", "mpfb-presets", "nasa", "motions"]
 
 
+def _tls():
+    """Raíces TLS extra (certifi o llavero de macOS): el Python de python.org no trae ninguna."""
+    ruta = str(Path(__file__).resolve().parents[1] / "setup")
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
+
+
 def download_font(family: str, fonts_dir: Path):
     slug = family.replace(" ", "+")
     prefix = family.split()[0].lower()
@@ -41,7 +50,7 @@ def download_font(family: str, fonts_dir: Path):
     url = f"https://fonts.google.com/download?family={slug}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/4.0"})
-        resp = urllib.request.urlopen(req, timeout=30)
+        resp = urllib.request.urlopen(req, timeout=30, context=_tls())
         data = resp.read()
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
             for name in zf.namelist():
@@ -98,7 +107,9 @@ def main():
     print(f"  SFX:        {sfx_count} clips")
     print(f"  Música:     {music_count} tracks")
     print(f"  Assets 3D:  estructura creada")
-    print(f"\nSiguiente: python3 setup/check.py")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from check import orden
+    print(f"\nSiguiente: {orden('setup/check.py')}")
 
 
 if __name__ == "__main__":

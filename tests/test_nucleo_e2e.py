@@ -68,7 +68,7 @@ class FormatoExternoDeExtremoAExtremoTests(unittest.TestCase):
 
     def run_cli(self, script, *args):
         result = subprocess.run([sys.executable, "-I", str(PIPELINE / script), *map(str, args)],
-                                env=self.env, capture_output=True, text=True, cwd=self.base)
+                                env=self.env, capture_output=True, encoding="utf-8", text=True, cwd=self.base)
         self.assertEqual(result.returncode, 0, f"{script}: {result.stdout}\n{result.stderr}")
         return result
 
@@ -112,7 +112,7 @@ class FormatoExternoDeExtremoAExtremoTests(unittest.TestCase):
         stream = json.loads(subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
              "stream=r_frame_rate,width,height", "-of", "json", str(video)],
-            check=True, capture_output=True, text=True).stdout)["streams"][0]
+            check=True, capture_output=True, encoding="utf-8", text=True).stdout)["streams"][0]
         self.assertEqual(stream["r_frame_rate"], f"{self.FPS}/1")
         self.assertEqual([stream["width"], stream["height"]], self.RES)
 
@@ -133,7 +133,7 @@ class FormatoExternoDeExtremoAExtremoTests(unittest.TestCase):
         d = self.project
         write(d / "words.json", [{"word": "hola", "start": 0, "end": .5}])
         result = subprocess.run([sys.executable, "-I", str(PIPELINE / "subs_es.py"), str(d / "words.json"),
-                                 "--formato", "no-existe"], env=self.env, capture_output=True, text=True)
+                                 "--formato", "no-existe"], env=self.env, capture_output=True, encoding="utf-8", text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Formato desconocido", result.stderr)
 

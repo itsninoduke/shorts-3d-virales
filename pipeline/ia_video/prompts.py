@@ -255,8 +255,8 @@ def run_qa_prompt(path, seconds, minimum):
         return {"estado": "NO_DISPONIBLE",
                 "aviso": f"qa_prompt.py no está instalado ({script}). Instala la skill director-cinematico y vuelve a ejecutar "
                          "prompts; mientras tanto revisa a mano las 16 secciones y ACTION TIMING."}
-    proc = subprocess.run([sys.executable, str(script), str(path), "--dur", f"{seconds:g}", "--min", str(minimum)],
-                          capture_output=True, text=True, timeout=120)
+    proc = subprocess.run([sys.executable, "-X", "utf8", str(script), str(path), "--dur", f"{seconds:g}", "--min", str(minimum)],
+                          capture_output=True, text=True, timeout=120, encoding="utf-8", errors="replace")
     return {"estado": "PASA" if proc.returncode == 0 else "FALLA", "salida": proc.stdout.strip()}
 
 

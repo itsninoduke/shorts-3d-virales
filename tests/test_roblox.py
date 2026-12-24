@@ -1,6 +1,8 @@
 """Verificación local Roblox: sintéticos PIL, ffmpeg real y bpy simulado."""
 import importlib.util
 import json
+import math
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,11 +18,11 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from pipeline import finish_roblox as finish, qa_roblox as qa, roblox_textures as textures
-from pipeline import lint_es, studio, finish_gate, plan_check
+from pipeline import lint_es, studio, finish_gate, plan_check, qa_variedad
 
 
 def run(*args,expected=0):
-    r=subprocess.run([str(x) for x in args],capture_output=True,text=True)
+    r=subprocess.run([str(x) for x in args],capture_output=True,encoding="utf-8", text=True)
     if r.returncode!=expected:
         raise AssertionError(f'{args}: código {r.returncode}\n{r.stderr[-1800:]}\n{r.stdout[-1800:]}')
     return r
@@ -121,9 +123,17 @@ class GateTests(unittest.TestCase):
             with self.assertRaises(ValueError): qa.shot_durations(shots,info)
 
 
+def girar(euler,v=(0,0,-1)):
+    """Euler XYZ de Blender aplicado a un vector; por defecto, un brazo que cuelga."""
+    (x,y,z),(a,b,c)=v,euler
+    y,z=y*math.cos(a)-z*math.sin(a),y*math.sin(a)+z*math.cos(a)
+    x,z=x*math.cos(b)+z*math.sin(b),-x*math.sin(b)+z*math.cos(b)
+    return x*math.cos(c)-y*math.sin(c),x*math.sin(c)+y*math.cos(c),z
+
+
 class IntegrationTests(unittest.TestCase):
     def test_lint_dialogue_and_legacy_limits(self):
-        text=(ROOT/'ejemplos/roblox-demo/guion-completo.txt').read_text()
+        text=(ROOT/'ejemplos/roblox-demo/guion-completo.txt').read_text(encoding="utf-8")
         self.assertEqual(lint_es.lint(text,48,'roblox'),([],[]))
         self.assertTrue(lint_es.lint(text)[0])
         for n in (69,141): self.assertTrue(lint_es.lint(' '.join(['¡Achís!']*n),formato='roblox')[0])
@@ -137,23 +147,37 @@ class IntegrationTests(unittest.TestCase):
                     studio.main()
             for slug in ('uno','dos'):
                 d=Path(t)/slug
-                meta=json.loads((d/'meta.json').read_text());self.assertEqual(meta['formato'],'roblox')
+                meta=json.loads((d/'meta.json').read_text(encoding="utf-8"));self.assertEqual(meta['formato'],'roblox')
                 self.assertEqual(meta['estilo'],'roblox')
                 self.assertTrue((d/'escenas.py').exists())
-                plan=json.loads((d/'plan.json').read_text());self.assertEqual(len(plan),40)
+                plan=json.loads((d/'plan.json').read_text(encoding="utf-8"));self.assertEqual(len(plan),40)
                 self.assertEqual(plan_check.check_say(d),[])
                 self.assertEqual(plan_check.check_facts(d),[])
                 shots=[dict(s,id=i+1) for i,s in enumerate(plan)]
                 save(d/'shots.json',shots)
                 self.assertEqual(plan_check.check_shots(d,48),[])
+                for ritmo in (2.1,2.8,3.2):      # palabras por segundo: el plan se cuadra solo con cualquier voz
+                    texto=(d/'say.txt').read_text(encoding="utf-8").split()
+                    words=[dict(word=w,start=k/ritmo,end=(k+.9)/ritmo) for k,w in enumerate(texto)];save(d/'words.json',words)
+                    subprocess.run([sys.executable,str(ROOT/'pipeline/shot_plan.py'),str(d/'words.json'),str(d/'plan.json'),'--format','roblox'],check=True,capture_output=True)
+                    self.assertEqual(plan_check.check_shots(d,words[-1]['end']),[])
+                    self.assertEqual(qa_variedad.evaluar(d,escribir=False)['errors'],[])
                 save(d/'shots.json',[dict(s,start_s=s['start_s']+2,end_s=s['end_s']+2) for s in shots])
                 self.assertTrue(plan_check.check_shots(d,48))
-            self.assertEqual(json.loads((Path(t)/'tres/meta.json').read_text())['formato'],'low-poly')
+            self.assertEqual(json.loads((Path(t)/'tres/meta.json').read_text(encoding="utf-8"))['formato'],'low-poly')
+
+    def test_demo_plan_is_varied(self):      # que cada ficha se dibuje lo comprueba test_w93_ejemplos.py
+        for nombre in ('plan-completo.json','plan.json'):
+            plan=json.loads((ROOT/'ejemplos/roblox-demo'/nombre).read_text(encoding="utf-8"))
+            with tempfile.TemporaryDirectory(dir=ROOT,prefix='.roblox-test-') as t:
+                d=Path(t);save(d/'meta.json',dict(formato='roblox',estilo='roblox'))
+                save(d/'shots.json',[dict(s,id=i+1) for i,s in enumerate(plan)])
+                self.assertEqual(qa_variedad.evaluar(d,escribir=False)['errors'],[])
 
     def test_studio_routes_assembly_lint_and_qa(self):
         with tempfile.TemporaryDirectory(dir=ROOT,prefix='.roblox-test-') as t:
             d=Path(t);save(d/'meta.json',dict(formato='roblox',estilo='roblox'))
-            (d/'say.txt').write_text('Texto')
+            (d/'say.txt').write_text('Texto', encoding="utf-8")
             save(d/'shots.json',[])
             args=SimpleNamespace(slug='test')
             with patch.object(studio,'slug_dir',return_value=d),patch.object(studio,'check_prereqs'),patch.object(studio,'exigir_aprobacion'),patch.object(studio,'mark_time'),patch.object(studio,'load_config',return_value={}),patch.object(studio,'run_script',return_value=0) as runner:
@@ -222,6 +246,17 @@ class IntegrationTests(unittest.TestCase):
                     kit.pose(doll,'tumbarse',cuadros=0,altura_mueble=2)
                     self.assertEqual(doll['root'].location[2],2.525)
                     self.assertEqual(doll['cabeza'].location[1],-.1)
+                    # Boca arriba: el frente del cuerpo (-Y) queda mirando al techo; al revés, el primer plano
+                    # mete la cámara dentro del mueble y sale una mancha de color.
+                    self.assertGreater(girar(doll['root'].rotation_euler,(0,-1,0))[2],.99)
+                    kit.pose(doll,'tumbarse',cuadros=0,altura_mueble=2,brazos='abrazar')
+                    self.assertLess(girar(doll['miembros']['brazo_i'].rotation_euler)[1],-.5)
+                    kit.pose(doll,'brazos_arriba',cuadros=0)
+                    for brazo,lado in (('brazo_i',-1),('brazo_d',1)):
+                        mano=girar(doll['miembros'][brazo].rotation_euler)
+                        self.assertGreater(mano[2],.9); self.assertGreater(mano[0]*lado,0)
+                    kit.pose(doll,'senalar',cuadros=0)
+                    self.assertLess(girar(doll['miembros']['brazo_d'].rotation_euler)[1],-.99)
                     kit.pose(doll,'neutra',cuadros=0)
                     self.assertEqual(doll['root'].location[2],2)
                     self.assertEqual(doll['cabeza'].location[1],0)
@@ -229,6 +264,7 @@ class IntegrationTests(unittest.TestCase):
                     self.assertEqual(doll['root'].location[2],2)
 
 
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "sin ffmpeg")
 class VideoTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -254,7 +290,7 @@ class VideoTests(unittest.TestCase):
             self.assertGreater(int(((red[:,:,0]>200)&(red[:,:,1]<80)&(red[:,:,2]<80)).sum()),100)
             streams=json.loads(run('ffprobe','-v','error','-show_streams','-of','json',video).stdout)['streams']
             self.assertTrue(any(s['codec_name']=='aac' for s in streams))
-            self.assertIn('MAMÁ',(d/'subs.srt').read_text())
+            self.assertIn('MAMÁ',(d/'subs.srt').read_text(encoding="utf-8"))
             # Audio largo obliga a renderizar más, no congela la acción.
             with self.assertRaises(ValueError): finish.encode(frames,d/'mix.wav',d/'fail.mp4',fps=24,words=word_list('Hola'))
 
@@ -265,14 +301,14 @@ class VideoTests(unittest.TestCase):
         run('ffmpeg','-v','error','-y','-framerate',1,'-start_number',1,'-i',refs/'ref_%02d.png',
             '-vf','scale=1080:1920,setsar=1','-c:v','libx264','-crf',18,'-preset','fast','-pix_fmt','yuv420p',video)
         r=run(sys.executable,'-I',ROOT/'pipeline/qa_roblox.py',video,'--json')
-        (self.artifacts/'references.qa.json').write_text(r.stdout)
+        (self.artifacts/'references.qa.json').write_text(r.stdout, encoding="utf-8")
         result=json.loads(r.stdout)
         self.assertTrue(result['passed']);self.assertEqual(result['frames_analyzed'],50)
         negative=self.artifacts/'negative_dark.mp4'
         run('ffmpeg','-v','error','-y','-f','lavfi','-i','color=black:s=1080x1920:r=1:d=50',
             '-c:v','libx264','-preset','fast','-pix_fmt','yuv420p',negative)
         r=run(sys.executable,'-I',ROOT/'pipeline/qa_roblox.py',negative,'--json',expected=1)
-        (self.artifacts/'negative_dark.qa.json').write_text(r.stdout)
+        (self.artifacts/'negative_dark.qa.json').write_text(r.stdout, encoding="utf-8")
         result=json.loads(r.stdout);self.assertFalse(result['passed'])
         self.assertTrue(any(c['check']=='subtitle_ratio' and not c['passed'] for c in result['checks']))
 

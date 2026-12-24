@@ -44,7 +44,7 @@ def validar_toma(meta):
 
 def medir_lufs(wav):
     r = subprocess.run(["ffmpeg", "-nostats", "-i", str(wav), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
-                        "-f", "null", "-"], capture_output=True, text=True)
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = re.search(r"\{[^{}]*input_i[^{}]*\}", r.stderr, re.S)
     return float(json.loads(m.group(0))["input_i"]) if m else None
 
@@ -59,7 +59,7 @@ def procesar(entrada, salida, lufs=LUFS_VOZ):
     tmp = Path(str(salida) + ".tmp.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(entrada), "-af", filtro, str(tmp)], check=True)
     r = subprocess.run(["ffmpeg", "-nostats", "-i", str(tmp), "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11:print_format=json",
-                        "-f", "null", "-"], capture_output=True, text=True)
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     d = json.loads(re.search(r"\{[^{}]*input_i[^{}]*\}", r.stderr, re.S).group(0))
     ln = (f"loudnorm=I={lufs}:TP=-1.5:LRA=11:measured_I={d['input_i']}:measured_TP={d['input_tp']}:"
           f"measured_LRA={d['input_lra']}:measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true")

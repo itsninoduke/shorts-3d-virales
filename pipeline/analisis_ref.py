@@ -23,7 +23,7 @@ def _bin(nombre):
 def info(path):
     """Duración, fps, ancho, alto y si tiene audio."""
     r = subprocess.run([_bin("ffprobe"), "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration",
-                        "-of", "json", str(path)], capture_output=True, text=True)
+                        "-of", "json", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise ValueError(f"ffprobe no pudo leer {path}: {r.stderr[-200:]}")
     d = json.loads(r.stdout)
@@ -211,7 +211,7 @@ def lufs(path, ini=None, fin=None):
     if fin is not None:
         cmd += ["-t", str(fin - (ini or 0))]
     cmd += ["-vn", "-af", "ebur128=peak=true", "-f", "null", "-"]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = re.findall(r"I:\s+(-?[\d.]+)\s+LUFS", r.stderr)
     return float(m[-1]) if m else None
 
@@ -222,7 +222,7 @@ def extraer_cuadro(path, t, destino, crop=None, alto_max=960):
     destino.parent.mkdir(parents=True, exist_ok=True)
     filtros = ([f"crop={crop}"] if crop else []) + [f"scale=-2:'min({alto_max},ih)'"]
     r = subprocess.run([_bin("ffmpeg"), "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(path), "-frames:v", "1",
-                        "-vf", ",".join(filtros), "-q:v", "3", str(destino)], capture_output=True, text=True)
+                        "-vf", ",".join(filtros), "-q:v", "3", str(destino)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode or not destino.is_file():
         raise ValueError(f"No pude sacar el cuadro en t={t:.2f}: {r.stderr[-200:]}")
     return destino
@@ -271,7 +271,7 @@ def bajar(url, destino_dir):
     destino_dir = Path(destino_dir)
     destino_dir.mkdir(parents=True, exist_ok=True)
     r = subprocess.run([yt, "-f", "bv*[vcodec^=avc1][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b", "--merge-output-format", "mp4",
-                        "-o", str(destino_dir / "ref.%(ext)s"), url], capture_output=True, text=True)
+                        "-o", str(destino_dir / "ref.%(ext)s"), url], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise ValueError("yt-dlp falló: " + r.stderr[-300:])
     return next(iter(sorted(destino_dir.glob("ref.*"))))

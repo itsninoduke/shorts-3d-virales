@@ -204,7 +204,7 @@ def personaje(nombre="Nico", loc=(0, 0, 0), expresion="neutral", accesorio="repa
     if accesorio == "gorra":
         esfera("Gorra blanca", (0, .01, 2.31), (.64, .52, .22))
         caja("Banda roja", (1.05, .055, .08), (0, -.44, 2.29), "#CB303D")
-        esfera("Visera", (0, -.39, 2.27), (.59, .36, .045))
+        esfera("Visera", (0, -.39, 2.27), (.59, .36, .045), "#CB303D")
     elif accesorio == "sheriff":
         esfera("Ala sheriff", (0, 0, 2.30), (.83, .65, .055), "#79512F")
         esfera("Copa sheriff", (0, .03, 2.44), (.46, .39, .30), "#79512F")
@@ -441,21 +441,25 @@ def cartel(texto_cartel, loc=(4, 0, 2.5), color="#225A3A", tam=.27):
         for child in root.children:
             if child.type == "MESH":
                 child.scale.y = tam*(texto_cartel.count("\n")+1.5)
-    barra("Poste", (loc[0], loc[1]+.08, 0), (loc[0], loc[1]+.08, loc[2]), .055, "#AEB1AB", lados=16)
+    poste = barra("Poste", (loc[0], loc[1]+.08, 0), (loc[0], loc[1]+.08, loc[2]), .055, "#AEB1AB", lados=16)
+    # Gira con el cartel (suelto, al darle la vuelta quedaba delante del texto), pero colgado de un eje propio: como hijo
+    # directo contaría como parte del cartel y los subtítulos lo esquivarían.
+    eje = vacio("Eje poste", loc)
+    base.emparentar(eje, root); base.emparentar(poste, eje)
     return root
 
 
-def contador(dias=0, loc=(4, 0, 2)):
-    if not 0 <= dias <= 7:
-        raise ValueError("El contador va de 0 a 7")
-    return cartel(f"DÍAS SIN CHOQUE\n{dias}/7", loc, "#393D3E", .28)
+def contador(dias=0, loc=(4, 0, 2), texto_contador="DÍAS SEGUIDOS", total=7):
+    if not 0 <= dias <= total:
+        raise ValueError(f"El contador va de 0 a {total}")
+    return cartel(f"{texto_contador}\n{dias}/{total}", loc, "#393D3E", .28)
 
 
 def velocidad(kmh=25, loc=(3.7, 2, 2.5)):
     return cartel(f"MÁXIMA\n{kmh}", loc, "#333A3F", .32)
 
 
-def flecha_bombillas(loc=(3.8, 0, 2.0)):
+def flecha_bombillas(loc=(3.8, 0, 2.0), texto_flecha="MIRA\nAQUÍ"):
     root = vacio("Flecha curva")
     before = set(bpy.data.objects)
     pts = [(math.cos(a)*1.2, 0, math.sin(a)*1.2) for a in [i*math.pi*1.6/48 for i in range(49)]]
@@ -467,7 +471,7 @@ def flecha_bombillas(loc=(3.8, 0, 2.0)):
         tubo("Punta flecha", [end-tangent*.45+normal*.38*side, end], .10, "#CB2833", brillo=.5)
     for p in pts[::2]:
         esfera("Bombilla", (p[0], -.10, p[2]), (.046,)*3, mat=base.material("#FFF3B5", brillo=4))
-    cartel("NO CHOQUES\nCON ESTE ÁRBOL", (0, -.03, .12), "#AD2932", .20)
+    cartel(texto_flecha, (0, -.03, .12), "#AD2932", .20)
     for obj in set(bpy.data.objects)-before:
         if obj.parent is None:
             obj.parent = root

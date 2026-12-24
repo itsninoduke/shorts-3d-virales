@@ -15,7 +15,8 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-PY = "py" if os.name == "nt" else "python3"   # comando de Python que se muestra en los mensajes
+PY = f'"{sys.executable}"' if os.name == "nt" else "python3"   # en Windows, el Python que está corriendo
+PS = " (en PowerShell, pon & delante)" if os.name == "nt" else ""   # la orden empieza por una ruta entre comillas
 
 CONFIG = Path(__file__).resolve().parent / "config.json"
 
@@ -31,7 +32,7 @@ def transcribe(wav: Path, model: str, lang: str) -> list[dict]:
     try:
         from faster_whisper import WhisperModel
     except ImportError:
-        sys.exit(f"faster-whisper no instalado: {PY} -m pip install faster-whisper")
+        sys.exit(f"faster-whisper no instalado: {PY} -m pip install faster-whisper{PS}")
 
     m = WhisperModel(model, device="cpu", compute_type="int8")
     segments, _ = m.transcribe(str(wav), language=lang, word_timestamps=True)
@@ -83,7 +84,7 @@ def detect_silences(wav, total, ruido="-40dB", d="0.04"):
     """Silencio acústico real; los timestamps por sí solos no autorizan un corte."""
     result = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af",
                              f"silencedetect=noise={ruido}:d={d}", "-f", "null", "-"],
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode:
         raise ValueError("No se pudo medir el silencio del audio")
     intervals, start = [], None
@@ -214,7 +215,7 @@ def normalizar_voz(wav, lufs=LUFS_VOZ):
     tmp = Path(wav).with_suffix(".norm.wav")
     af = f"loudnorm=I={lufs}:TP=-2:LRA=11"
     r = subprocess.run(["ffmpeg", "-y", "-i", str(wav), "-af", af, "-ar", "48000", "-ac", "1", str(tmp)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise ValueError("loudnorm falló: " + r.stderr[-300:])
     tmp.replace(wav)

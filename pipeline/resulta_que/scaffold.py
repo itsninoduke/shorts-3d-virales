@@ -13,7 +13,7 @@ def create(studio, args, profile):
     d.mkdir(parents=True)
     (d / "medios").mkdir()
     escribir(d / "meta.json", {"slug": args.slug, "formato": profile["id"], "titulo": "", "descripcion": "",
-                              "tags": ["shorts", "datoscuriosos", "tecnologia"], "cta": "", "hashtag": "#gaming",
+                              "tags": ["shorts", "datoscuriosos"], "cta": "", "hashtag": "",   # el tema del short, p. ej. #historia
                               "created": datetime.now(timezone.utc).isoformat()})
     escribir(d / "guion.json", {
         "titulo": "", "diana_s": 33,

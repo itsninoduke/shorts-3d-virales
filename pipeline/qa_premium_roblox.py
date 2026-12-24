@@ -12,6 +12,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'blender'))
 import camara_mundo as cm  # noqa: E402
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HEROE_MIN = .12
 RESOLUCION = (1080, 1440)
@@ -79,7 +82,7 @@ def leer_video(video, fps=2, ancho=270, alto=360):
 
 def resolucion(video):
     r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
-                        '-of', 'json', str(video)], capture_output=True, text=True)
+                        '-of', 'json', str(video)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     s = json.loads(r.stdout)['streams'][0]
     return s['width'], s['height']
 

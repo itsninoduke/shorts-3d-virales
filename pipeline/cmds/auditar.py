@@ -10,7 +10,7 @@ def register(sub, studio):
     p.add_argument("--etapa", choices=["stills", "review"], default="stills",
                    help="stills = previews (nota >= 7); review = cuadros reales del render (plano y película >= 8)")
     p.add_argument("--rondas", type=int, help="máximo de rondas de revisor que quieres usar ahora (tope de la regla: 2)")
-    p.add_argument("--parche-cmd", help="con --rondas: comando que arregla SOLO los planos marcados; recibe {planos} y {fixes}")
+    p.add_argument("--parche-cmd", help="con --rondas: comando que arregla SOLO los planos marcados; recibe {planos} y {fixes} (un programa y sus argumentos, sin tuberías ni &&; un argumento o ruta con espacios va ENTERO entre comillas dobles: \"--nota=dos palabras\")")
     p.add_argument("--veredictos", help="con --rondas: JSON de revisor por ronda, separados por coma (para pruebas sin claude)")
     p.add_argument("--final", action="store_true", help="veredicto final sin ronda de arreglos (junto con --revisor o --veredicto)")
     g = p.add_mutually_exclusive_group()
@@ -102,6 +102,7 @@ def run(args, studio):
 
 
 def _bucle(args, studio, R, d, et):
+    import os
     import shlex
     import subprocess
     if args.rondas > R.RONDAS_REVISOR:
@@ -117,11 +118,17 @@ def _bucle(args, studio, R, d, et):
 
     parche = None
     if args.parche_cmd:
+        sueltas = [x for x in shlex.split(args.parche_cmd, posix=os.name != "nt")
+                   if x in ("&&", "||", "|", ";", "&") or x.startswith((">", "<", "2>", "~", "$"))]
+        if sueltas:
+            raise ValueError(f"--parche-cmd no pasa por la shell ({' '.join(sueltas)} no funciona): usa un solo programa "
+                             "con sus argumentos o un script .py")
         def parche(abiertos):
             planos = ",".join(str(x["plano"]) for x in abiertos)
             fixes = json.dumps({x["plano"]: x["fix"] for x in abiertos}, ensure_ascii=False)
-            cmd = args.parche_cmd.replace("{planos}", planos).replace("{fixes}", shlex.quote(fixes))
-            r = subprocess.run(cmd, shell=True)
+            # Sin shell: en cmd.exe las comillas de shlex.quote no protegen nada y las rutas con espacios se parten.
+            partes = [x.strip('"') for x in shlex.split(args.parche_cmd, posix=os.name != "nt")]
+            r = subprocess.run([x.replace("{planos}", planos).replace("{fixes}", fixes) for x in partes])
             if r.returncode:
                 raise ValueError(f"El parche falló (código {r.returncode})")
 

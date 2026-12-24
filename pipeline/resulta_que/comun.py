@@ -24,7 +24,7 @@ def leer(path, defecto=None):
         if defecto is not None:
             return defecto
         raise ValueError(f"Falta {path}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def escribir(path, data):
@@ -51,14 +51,14 @@ def correr(cmd, **kw):
 
 
 def duracion(path):
-    r = correr(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], text=True)
+    r = correr(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path], text=True, encoding="utf-8", errors="replace")
     return float(r.stdout.strip())
 
 
 def lufs(path, segundos=60):
     """LUFS integrados del primer minuto."""
     r = correr(["ffmpeg", "-hide_banner", "-t", segundos, "-i", path, "-af", "loudnorm=print_format=json",
-                "-f", "null", "-"], text=True)
+                "-f", "null", "-"], text=True, encoding="utf-8", errors="replace")
     return float(json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])["input_i"])
 
 
@@ -67,7 +67,7 @@ def normalizar(entrada, salida, target=-17.0, tp=-1.5, lra=3.0, antes="", extra=
     pre = antes + "," if antes else ""
     base = f"loudnorm=I={target}:TP={tp}:LRA={lra}"
     r = correr(["ffmpeg", "-hide_banner", "-i", entrada, "-af", pre + base + ":print_format=json", "-f", "null", "-"],
-               text=True)
+               text=True, encoding="utf-8", errors="replace")
     m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
     segunda = (f"{base}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
                f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")

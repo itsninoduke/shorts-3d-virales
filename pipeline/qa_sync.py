@@ -8,6 +8,9 @@ Uso: qa_sync.py plan.json words.json [--video clay.mp4] [--tol 0.08]
 """
 import argparse, json, re, subprocess, sys
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 TOL = 0.08
 
@@ -35,7 +38,7 @@ def revisar(plan, palabras, tol=TOL):
 
 def cuadros_negros(video, umbral=.05):
     r = subprocess.run(['ffmpeg', '-v', 'info', '-i', str(video), '-vf', f'blackdetect=d=0.04:pic_th=0.98:pix_th={umbral}', '-an', '-f', 'null', '-'],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return re.findall(r'black_start:([\d.]+) black_end:([\d.]+)', r.stderr)
 
 

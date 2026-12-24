@@ -45,7 +45,7 @@ def test_premium_es_capa_opcional_sobre_psx(tmp_path):
 def test_new_premium_y_formato_equivocado(tmp_path):
     def new(*args):
         return subprocess.run([sys.executable, str(ROOT / "pipeline/studio.py"), "new", *args], cwd=tmp_path,
-                              capture_output=True, text=True)
+                              capture_output=True, encoding="utf-8", text=True)
 
     assert new("y", "low-poly", "--premium").returncode == 0
     meta = json.loads((tmp_path / "shorts/y/meta.json").read_text(encoding="utf-8"))
@@ -93,7 +93,7 @@ def test_buscador_solo_acepta_licencias_que_permiten_video(tmp_path, monkeypatch
         buscar_modelo.bajar({"licencia": "by-nc", "uid": "u", "fuente": "objaverse"}, "x", 1, "alto")
     d = tmp_path / "s/assets/modelos/cerdo"
     d.mkdir(parents=True)
-    (d / "licencia.json").write_text(json.dumps({"licencia": "CC-BY-4.0", "nombre": "Pig", "autor": "A", "url": "u"}))
+    (d / "licencia.json").write_text(json.dumps({"licencia": "CC-BY-4.0", "nombre": "Pig", "autor": "A", "url": "u"}), encoding="utf-8")
     assert "Pig" in buscar_modelo.creditos(tmp_path / "s")[0]
 
 

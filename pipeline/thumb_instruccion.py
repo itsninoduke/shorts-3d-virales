@@ -21,9 +21,15 @@ PERSONAS = {"hacker": {"capucha": True, "sexo": "m"}, "ladron": {"capucha": True
             "niña": {"sexo": "f", "edad": "nino", "altura": 1.0, "pelo": "largo"}, "anciano": {"sexo": "m", "pelo": "canoso"},
             "bebé": {"edad": "bebe", "altura": .62}, "persona": {"sexo": "m"}, "fumón": {"sexo": "m", "pelo": "corto"},
             "fumon": {"sexo": "m", "pelo": "corto"}, "agente": {"sexo": "m"}, "testigo": {"sexo": "m"}}
-PROPS = {"cajero": "cajero", "atm": "cajero", "maletín": "maletin", "maletin": "maletin", "billetes": "billetes",
+PROPS = {"celular": "celular", "teléfono": "celular", "telefono": "celular", "móvil": "celular", "movil": "celular",
+         "paquete": "paquete", "envío": "paquete", "cajero": "cajero", "atm": "cajero", "maletín": "maletin", "maletin": "maletin", "billetes": "billetes",
          "dinero": "billetes", "carrito": "carrito", "cochecito": "carrito", "monedas": "monedas", "cartón": "carton",
          "carton": "carton"}
+ALTOS = ("cajero", "carrito", "celular")          # se ajustan por alto; el resto, por ancho
+MALETIN = r"\bmalet[ií]n(?:\s+(?:abierto|negro|grande|viejo|est[aá]|y|lleno|cargado|repleto))*\s+"
+CONTENIDO = (("vacio", MALETIN + r"vac[ií]o\b"),        # lo que se dice del maletín, no de lo que tiene al lado
+             ("pistolas", MALETIN + r"(?:de|con|que (?:lleva|trae|tiene))\s+(?:\w+\s+){0,2}(?:pistolas?|armas?)\b"),
+             ("pistolas", r"\b(?:pistolas?|armas?)\s+(?:dentro\s+de|en)\s+(?:un|el|su)\s+malet[ií]n\b"))
 MODOS = {"holograma": "holograma", "translúcido": "holograma", "translucido": "holograma", "arcilla": "arcilla",
          "realista": "real", "texturado": "real"}
 SLOTS = {1: [[.34, .24, .16, .66]], 2: [[.22, .24, .13, .66], [.62, .24, .13, .66]],
@@ -49,6 +55,9 @@ def entender(instruccion):
             personas.append({"palabra": w, "color": color, "pos": m.start()})
         elif w in PROPS and PROPS[w] not in [p["kind"] for p in props]:
             props.append({"kind": PROPS[w], "pos": m.start()})
+            contenido = next((c for c, patron in CONTENIDO if re.search(patron, low)), None) if PROPS[w] == "maletin" else None
+            if contenido:
+                props[-1]["contenido"] = contenido
     modo = next((v for k, v in MODOS.items() if k in low), "arcilla")
     paneles = re.search(r"(\d)\s*paneles", low)
     fondo = "concreto" if re.search(r"sala|habitaci[oó]n|esquina", low) else "radial"
@@ -93,9 +102,10 @@ def plan_desde_instruccion(instruccion, observaciones=None, referencia=None):
     plan["props"] = []
     for i, p in enumerate(ent["props"][:3]):
         o = obs_props[i] if i < len(obs_props) else {}
-        defecto = [.56, .22, .22, .53] if p["kind"] in ("cajero", "carrito") else [.34, .62, .30, .30]
+        defecto = [.56, .22, .22, .53] if p["kind"] in ALTOS else [.34, .62, .30, .30]
         plan["props"].append({"id": p["kind"], "kind": p["kind"], "rotation": o.get("rotation", 0),
-                              "bbox": o.get("bbox") or defecto, **({"fit": "w"} if p["kind"] not in ("cajero", "carrito") else {})})
+                              "bbox": o.get("bbox") or defecto, **({"fit": "w"} if p["kind"] not in ALTOS else {}),
+                              **({"contenido": p["contenido"]} if "contenido" in p else {})})
     plan["labels"] = []
     for i, texto in enumerate(ent["etiquetas"][:3]):
         o = obs_et[i] if i < len(obs_et) else {}

@@ -353,7 +353,7 @@ def main():
         amb = out.parent / "_ambiente.wav"
         subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"anoisesrc=d={total:.3f}:c=brown:r=48000:seed=7",
                         "-af", "lowpass=f=140:poles=2,highpass=f=28,tremolo=f=2.2:d=.25", "-ar", "48000", str(amb)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
         if amb.exists():
             amb_db = (measure_lufs(voice) + float(prof["ambiente_db"])) - measure_lufs(amb)
             inputs.extend(["-i", str(amb)])

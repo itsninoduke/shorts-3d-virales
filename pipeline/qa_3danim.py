@@ -70,7 +70,7 @@ def detect_intervals(video, info):
     """Sin plan, detecta cortes. Un vídeo estático largo no recibe tiempos inventados."""
     proc = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-an", "-vf",
                            "scale=160:284,select='gt(scene,0.20)',showinfo", "-f", "null", "-"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode:
         raise ValueError("ffmpeg no pudo detectar los cortes")
     cuts = sorted({float(t) for t in re.findall(r"pts_time:([\d.]+)", proc.stderr)})

@@ -13,6 +13,10 @@ class EtiquetasSay(unittest.TestCase):
         self.assertEqual([t for t, _ in FR.script_tokens(s)],
                          ['Hola', 'mundo.', 'Diez,', 'nueve.', 'Y', 'corren.'])
 
+    def test_etiquetas_de_dos_palabras_y_pegadas(self):
+        s = '>> EL NOOB: "Hola."\n>>PRO:Vete ya.\n'
+        self.assertEqual([t for t, _ in FR.script_tokens(s)], ['Hola.', 'Vete', 'ya.'])
+
     def test_mayuscula_real_sigue_siendo_grito(self):
         toks = FR.script_tokens('>> PRO: ¡NO! ahora\n')
         self.assertEqual(toks, [('¡NO!', True), ('ahora', False)])

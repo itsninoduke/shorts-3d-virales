@@ -211,6 +211,14 @@ def metal(rng, f=620, seg=.7, brillo=1.0, tau=.14):
     return norma(satura(suma((norma(m), 1, 0), (norma(k), .7, 0)), 1.4))
 
 
+def resorte(rng, f=165, seg=.75, vaiven=11, hondo=.42, tau=.22):
+    """Muelle: el «boing» de lo que se dobla y vuelve. `vaiven` = oscilaciones por segundo; `hondo` = cuánto baila el tono."""
+    t = _t(seg)
+    w = 1 + hondo * np.sin(2 * math.pi * vaiven * t + 1.2) * np.exp(-t / (tau * 1.4))
+    a = sum(barrido(f * k * w) * g for k, g in ((1, 1), (2.01, .62), (3.02, .42), (4.05, .24), (5.4, .14)))
+    return norma(suma((norma(a * cae(seg, tau, .003)), 1, 0), (metal(rng, f * 3.4, .25, .5, .04), .30, 0)))
+
+
 def ting(rng, f=2350, seg=.8, tau=.22):
     """Destello."""
     m = modos(seg, [f, f * 2.01, f * 2.99, f * 4.21], [1, .55, .32, .18], [tau, tau * .7, tau * .5, tau * .3], rng)
@@ -234,6 +242,12 @@ def billetes(rng, seg=.9, ritmo=26):
 def _aleteo(r):
     d = r.uniform(.012, .032)
     return filtro(r.standard_normal(_n(d)), r.uniform(500, 1100), r.uniform(3000, 7500), 2) * np.hanning(_n(d)) * r.uniform(.25, 1)
+
+
+def palmada(rng, f=1250):
+    """Una sola palmada, seca."""
+    g = filtro(rng.standard_normal(_n(.035)), f * .6, f * 2.4, 2) * cae(.035, .0065, .0006)
+    return norma(suma((g, 1, 0), (g, .5, .004), (filtro(ruido(.05, rng, 1), 250, 900) * cae(.05, .012), .12, 0)))
 
 
 def aplauso(rng, seg=1.0, gente=9):
@@ -494,7 +508,8 @@ RECETAS = {
     "crujido": lambda r: crujido(r), "limpia": lambda r: limpia(r), "tierra": lambda r: tierra(r), "escombros": lambda r: escombros(r),
     "salto": lambda r: norma(suma((fiu(r, .22, 500, 1900, 1100), .7, 0), (tumbo(r, 130, 60, .06, .25), .8, .16))),
     "bip": lambda r: bip(r), "paso": lambda r: paso(r), "ronquido": lambda r: ronquido(r), "tiza": lambda r: tiza(r), "coctelera": lambda r: coctelera(r),
-    "vapor": lambda r: vapor(r), "apagado": lambda r: apagado(r), "andador": lambda r: andador(r), "bandera": lambda r: bandera(r),
+    "vapor": lambda r: vapor(r), "apagado": lambda r: apagado(r), "andador": lambda r: andador(r), "bandera": lambda r: bandera(r), "resorte": lambda r: resorte(r),
+    "palmada": lambda r: palmada(r),
 }
 GOLPE = {"brota": .43, "caja": .10, "pasada": .65, "fiu": .19, "tela": .10, "crujido": 1.2, "salto": .16}
 

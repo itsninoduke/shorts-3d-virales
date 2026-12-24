@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import registro
+from ffmpeg_ruta import SIN_SUBTITULOS, preparar, ruta_filtro
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -116,12 +117,12 @@ def main():
         subs = Path(args.subs)
         if not subs.exists():
             print(f"AVISO: subs no encontrado: {subs}", file=sys.stderr)
+        elif not preparar():
+            sys.exit("FALTA: " + SIN_SUBTITULOS)
         else:
             fonts = (CONFIG.parent / cfg.get("subtitle_font_path", "../recursos/fonts/x.ttf")).resolve().parent
 
-            def esc(p: Path) -> str:
-                return str(p).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
-            vf.append(f"ass={esc(subs)}:fontsdir={esc(fonts)}")
+            vf.append(f"ass={ruta_filtro(subs)}:fontsdir={ruta_filtro(fonts)}")
             print(f"Subtítulos: {subs}", file=sys.stderr)
     if vf:
         cmd.extend(["-vf", ",".join(vf)])

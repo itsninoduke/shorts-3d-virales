@@ -32,7 +32,10 @@ def run(args, studio):
     medido = args.medicion or (d / "benchmark" / "medicion.json").exists()
     if meta.get("formato") != "3d-animado" or not medido:
         import estimador
-        e = estimador.estimar(d, meta.get("formato", "low-poly"), args.segundos, args.modo, args.gpu, max(1, args.jobs))
+        import registro
+        formato = meta.get("formato", "low-poly")
+        e = estimador.estimar(d, formato, args.segundos, args.modo, args.gpu, max(1, args.jobs),
+                              perfil=registro.project_format(d, formato=formato))
         (d / "estimacion.json").write_text(json.dumps(e, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(e, ensure_ascii=False) if args.json else estimador.mensaje(e))
         return

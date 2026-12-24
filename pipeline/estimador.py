@@ -75,7 +75,7 @@ def estimar(d, formato, segundos=None, modo="calidad", gpu="media", jobs=1, perf
     nube_render = (cuadros * SEG_CUADRO.get(formato, 3.0) * (1 if modo == "rapido" else 1.4) / 60 / JOBS_NUBE
                    + planos * 13 * RONDAS_STILLS[modo] / 60 / JOBS_NUBE)
     nube = nube_render + acabado
-    return {"formato": formato, "modo": modo, "segundos": round(seg, 1), "planos": planos, "lugares": lugares,
+    return {"formato": formato, "modo": modo, "pro": perfil.get("kit") == "pro", "segundos": round(seg, 1), "planos": planos, "lugares": lugares,
             "cuadros": cuadros, "gpu": gpu, "jobs": jobs,
             "minutos_claude": round(claude), "piso_minutos": round(piso),
             "minutos_local": {"stills": round(stills, 1), "prueba": round(prueba, 1), "arreglos": round(fixes, 1),
@@ -84,15 +84,30 @@ def estimar(d, formato, segundos=None, modo="calidad", gpu="media", jobs=1, perf
             "nota": "Estimación con tarifas medidas el 19-dic; los reintentos y la cola van aparte."}
 
 
+# Cartoon pro: la película se dibuja en una caja con varias GPU y se cobra la caja entera (arranque, montaje y esperas).
+# Cifras de «Tiempo y costo» en formatos/cartoon-pro.md: tests/test_w94_bajos.py falla si dejan de coincidir.
+PRO_MEDIDO = {"segundos": 57.4, "creditos": 153}
+
+
+def _n(x):
+    """Número con coma decimal, como se escribe en español (57,4)."""
+    return f"{x:g}".replace(".", ",")
+
+
 def mensaje(e):
     """Texto para el alumno (SKILL.md): trabajo de Claude con piso, render local y nube."""
     cal = e["modo"] == "calidad"
+    pro = ["Cartoon pro: sin una GPU potente la película conviene hacerla en la nube (un portátil sirve para stills y "
+           "pruebas), y la cifra de créditos de arriba es un mínimo: en un short de "
+           f"{_n(PRO_MEDIDO['segundos'])} s, la caja que dibujó la película entera costó {PRO_MEDIDO['creditos']} créditos en total, con el "
+           "arranque, el montaje y las esperas. Mira formatos/cartoon-pro.md antes de decidir."] if e.get("pro") else []
     return "\n".join([
-        f"Plan: unos {e['planos']} planos y {e['segundos']:g} s. Verás dos tiempos distintos.",
+        f"Plan: unos {e['planos']} planos y {_n(e['segundos'])} s. Verás dos tiempos distintos.",
         f"**Trabajo de Claude: mínimo {e['piso_minutos']} min, calculo unos {e['minutos_claude']}** (no tiene tope: dura lo que pida la pieza).",
-        f"**Render en tu equipo: unos {e['minutos_local']['total']:g} min**" +
+        f"**Render en tu equipo: unos {_n(e['minutos_local']['total'])} min**" +
         (" (cada plano sale en calidad completa para poder revisarlo; solo se repiten los que se corrigen)."
          if cal else " (un solo render por plano, sin revisar los cuadros)."),
-        f"En la nube: unos {e['minutos_nube']:g} min, alrededor de {e['creditos']} créditos.",
+        f"En la nube: unos {_n(e['minutos_nube'])} min, alrededor de {e['creditos']} créditos.",
+        *pro,
         f"Cálculo para tu tarjeta gráfica ({e['gpu']}); en un equipo nuevo el primer short puede desviarse. "
         "Lo que tardes en contestar se suma aparte."])

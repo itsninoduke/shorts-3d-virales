@@ -66,7 +66,7 @@ class FaceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             root = Path(tmp); src = root / "p.jpg"; portrait().save(src)
             dest = cp.create_character("ana", src, root, points=(1/3, .375, 2/3, .375, .5, .65))
-            meta = json.loads((dest / "character.json").read_text())
+            meta = json.loads((dest / "character.json").read_text(encoding="utf-8"))
             self.assertIn("foto", meta["face_source"])
             self.assertTrue(meta["piel"].startswith("#") and meta["pelo"].startswith("#"))
             self.assertEqual(cp.gate_cara(["ana"], root), [])
@@ -96,7 +96,7 @@ class FaceTests(unittest.TestCase):
             self.assertEqual(cp.gate_cara(["real", "plano"], root), [])
             err = cp.gate_cara(["dibu"], root)
             self.assertTrue(err and "caricatura" in err[0])
-            self.assertEqual(json.loads((root / "real/character.json").read_text())["estilo"], "fotos reales")
+            self.assertEqual(json.loads((root / "real/character.json").read_text(encoding="utf-8"))["estilo"], "fotos reales")
 
     def test_edit_prompt_keeps_person_and_forbids_drawings(self):
         for n in cp.EXPRESSIONS[1:]:
@@ -127,7 +127,7 @@ class RopaTests(unittest.TestCase):
             after = cp.color_medio(Image.open(dest / "camisa.png"))
             self.assertGreater(before[0] - after[0], 60)
             self.assertLess(max(after), 60)
-            self.assertEqual(json.loads((dest / "character.json").read_text())["ropa"]["prenda"], "traje")
+            self.assertEqual(json.loads((dest / "character.json").read_text(encoding="utf-8"))["ropa"]["prenda"], "traje")
             with self.assertRaises(ValueError):
                 cp.ropa("nadie", "traje negro", root)
 
@@ -193,8 +193,8 @@ if __name__ == "__main__":
 class FinishGateFaceTests(unittest.TestCase):
     def _short(self, tmp, calco=True):
         d = Path(tmp) / "corto"; d.mkdir()
-        (d / "meta.json").write_text(json.dumps({"formato": "low-poly", **({"calco": {"plan": "x"}} if calco else {})}))
-        (d / "plan.json").write_text(json.dumps({"planos": [], "personajes": ["ana", "bea"]}))
+        (d / "meta.json").write_text(json.dumps({"formato": "low-poly", **({"calco": {"plan": "x"}} if calco else {})}), encoding="utf-8")
+        (d / "plan.json").write_text(json.dumps({"planos": [], "personajes": ["ana", "bea"]}), encoding="utf-8")
         return d
 
     def test_calco_without_photo_faces_fails_and_with_photos_passes(self):

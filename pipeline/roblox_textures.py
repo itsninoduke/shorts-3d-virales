@@ -16,8 +16,11 @@ def face(expression):
     im = Image.new('RGBA',(512,512),(0,0,0,0)); d = ImageDraw.Draw(im)
     black = '#17151B'
     for x in (165,347):
-        if expression in ('dormido','estornudo'):
-            d.line([(x-34,180),(x+25,205),(x-34,222)],fill=black,width=15)
+        if expression == 'dormido':                          # párpados cerrados
+            d.arc((x-38,150,x+38,222),15,165,fill=black,width=15)
+        elif expression == 'estornudo':                      # ojos apretados: > <
+            s = 1 if x<256 else -1
+            d.line([(x-34*s,180),(x+25*s,205),(x-34*s,222)],fill=black,width=15)
         elif expression == 'malvada':
             d.ellipse((x-42,149,x+42,241),fill=(0,235,255,90))
             d.ellipse((x-26,163,x+26,224),fill='#32F4FF')
@@ -36,8 +39,8 @@ def face(expression):
             d.line((x-38,141-tilt,x+38,141+tilt),fill=black,width=13)
         if expression == 'llanto':
             d.rounded_rectangle((x-14,229,x+14,335),radius=14,fill='#32B9FF')
-    if expression in ('sorpresa','grito','asustado','dormido'):
-        w,h = (38,45) if expression in ('sorpresa','dormido') else (62,77)
+    if expression in ('sorpresa','grito','asustado'):
+        w,h = (38,45) if expression == 'sorpresa' else (62,77)
         d.ellipse((256-w,340-h,256+w,340+h),fill=black)
         if expression == 'grito':
             d.ellipse((218,363,290,406),fill='#EF677D')

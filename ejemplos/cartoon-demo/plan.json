@@ -3,56 +3,80 @@
     "start_s": 0.0,
     "end_s": 1.5,
     "cam_type": "dolly",
-    "description": "Nico puso un cartel.",
-    "props": []
+    "description": "Nico rayó la patrulla.",
+    "props": [],
+    "lugar": "carretera, patrulla",
+    "tipo": "medio",
+    "camara": "dolly"
   },
   {
     "start_s": 1.5,
     "end_s": 3.0,
     "cam_type": "cara",
-    "description": "Nadie miró la carretera.",
-    "props": []
+    "description": "Culpó a un oso.",
+    "props": [],
+    "lugar": "carretera, retrato",
+    "tipo": "primer_plano",
+    "camara": "dolly"
   },
   {
     "start_s": 3.0,
     "end_s": 4.5,
     "cam_type": "seguimiento",
-    "description": "Lola frenó demasiado tarde.",
-    "props": []
+    "description": "Lola frenó a mirar.",
+    "props": [],
+    "lugar": "carretera, pueblo",
+    "tipo": "general",
+    "camara": "seguimiento"
   },
   {
     "start_s": 4.5,
     "end_s": 6.0,
     "cam_type": "orbita",
-    "description": "Bruno vino a investigar.",
-    "props": []
+    "description": "Bruno cerró la carretera.",
+    "props": [],
+    "lugar": "carretera, corte",
+    "tipo": "medio",
+    "camara": "orbita"
   },
   {
     "start_s": 6.0,
     "end_s": 7.5,
     "cam_type": "cenital",
-    "description": "La grúa cobró primero.",
-    "props": []
+    "description": "Teo vendió trampas gigantes.",
+    "props": [],
+    "lugar": "carretera, trampas",
+    "tipo": "general",
+    "camara": "cenital"
   },
   {
     "start_s": 7.5,
     "end_s": 9.0,
     "cam_type": "dolly",
-    "description": "El taller siguió creciendo.",
-    "props": []
+    "description": "El taller quedó vacío.",
+    "props": [],
+    "lugar": "taller",
+    "tipo": "general",
+    "camara": "dolly"
   },
   {
     "start_s": 9.0,
     "end_s": 10.5,
     "cam_type": "dolly",
-    "description": "Vera descubrió el negocio.",
-    "props": []
+    "description": "Vera contó las rayas.",
+    "props": [],
+    "lugar": "carretera, puerta rayada",
+    "tipo": "medio",
+    "camara": "dolly"
   },
   {
     "start_s": 10.5,
     "end_s": 12.0,
     "cam_type": "pov",
-    "description": "Ahora todos miran delante.",
-    "props": []
+    "description": "Nadie encontró al oso.",
+    "props": [],
+    "lugar": "carretera de noche",
+    "tipo": "pov",
+    "camara": "seguimiento"
   }
 ]

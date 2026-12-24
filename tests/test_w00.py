@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 
 
 def run(*args, expected=0):
-    r = subprocess.run([str(a) for a in args], capture_output=True, text=True)
+    r = subprocess.run([str(a) for a in args], capture_output=True, encoding="utf-8", text=True)
     if r.returncode != expected:
         raise AssertionError(r.stdout[-1500:] + r.stderr[-1500:])
     return r
@@ -25,14 +25,14 @@ class ShotPlanTailTests(unittest.TestCase):
                  for i in range(int(duration * 3.4))]
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             path = Path(tmp)
-            (path / "words.json").write_text(json.dumps(words))
+            (path / "words.json").write_text(json.dumps(words), encoding="utf-8")
             run(sys.executable, "-I", ROOT / "pipeline/shot_plan.py", path / "words.json", "--estilo", "psx",
                 "--plan-out", path / "plan.json", "-o", path / "s0.json")
             run("ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "27.9",
                 path / "voz_cut.wav")
             run(sys.executable, "-I", ROOT / "pipeline/shot_plan.py", path / "words.json", path / "plan.json",
                 "--estilo", "psx", "-o", path / "shots.json", "--audio", path / "voz_cut.wav")
-            shots = json.loads((path / "shots.json").read_text())
+            shots = json.loads((path / "shots.json").read_text(encoding="utf-8"))
             self.assertTrue(all(.6 - 1e-6 <= s["end_s"] - s["start_s"] <= 2.5 + 1e-6 for s in shots))
             self.assertAlmostEqual(shots[-1]["end_s"], 28.4, places=2)
 
@@ -176,7 +176,7 @@ class MiniaturaRunnerTests(unittest.TestCase):
                 rc = demo.main(["--out", str(Path(tmp) / "out"), "--blender", "blender"])
             out = Path(tmp) / "out"
             self.assertEqual(rc, 1)  # hay un fallo y se informa
-            self.assertEqual(json.loads((out / "resumen.json").read_text())["fallan"], [4])
+            self.assertEqual(json.loads((out / "resumen.json").read_text(encoding="utf-8"))["fallan"], [4])
             self.assertTrue((out / "miniatura-demo.mp4").exists())
             self.assertEqual(len(list((out / "stills").glob("shot_*.png"))), 5)
 
@@ -191,11 +191,11 @@ class PsxDemoVarietyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             out = Path(tmp) / "completo"
             count, _ = demo.build(out, True)
-            plan = json.loads((out / "plan.json").read_text())
+            plan = json.loads((out / "plan.json").read_text(encoding="utf-8"))
         self.assertEqual(count, 18)
         self.assertEqual(len({s["demo_scene"] for s in plan}), 18)  # 18 composiciones, no 8 en ciclo
         self.assertEqual(len({(s["set"], s["cam_type"]) for s in plan}), 18)
-        escenas = (ROOT / "ejemplos/psx-demo/escenas.py").read_text()
+        escenas = (ROOT / "ejemplos/psx-demo/escenas.py").read_text(encoding="utf-8")
         self.assertTrue(all(f"scene=={i}" in escenas for i in range(18)))
 
     def test_short_demo_keeps_8_scenes(self):

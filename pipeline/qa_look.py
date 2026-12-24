@@ -21,6 +21,9 @@ from PIL import Image, ImageStat
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import registro
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 BLOQUE_TOL_LOSSY = 12
 BASE = (270, 480)   # resolución de render PSX; la entrega es un múltiplo entero (×4 corto, ×6 perfil «largo»)
@@ -61,7 +64,7 @@ def perfil_del_proyecto(video):
 def probe(video):
     result = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
                              "-show_entries", "stream=width,height,avg_frame_rate,duration:format=duration",
-                             "-of", "json", str(video)], capture_output=True, text=True)
+                             "-of", "json", str(video)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode:
         raise ValueError(f"ffprobe: {result.stderr[-500:]}")
     data = json.loads(result.stdout)

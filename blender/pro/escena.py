@@ -81,10 +81,11 @@ def motor(res=(1080, 1920), muestras=64, fps=30, gpu=None, borroso=True):
     return s
 
 
-def cielo(clima="dia", giro=0.0, alto=66.0, ancho=150.0, fuerza=None, otro=None):
+def cielo(clima="dia", giro=0.0, alto=66.0, ancho=150.0, fuerza=None, otro=None, base=.012):
     """Panorama pintado para cámara y reflejos; luz difusa lisa del mismo tono para iluminar sin ruido.
 
-    `giro`: grados de azimut que quedan en el centro de la imagen (0 = +Y). `ancho`/`alto`: grados que cubre.
+    `giro`: grados de azimut que quedan en el centro de la imagen (0 = +Y). `ancho`/`alto`: grados que cubre. `base`: a qué
+    altura de la imagen (0 a 1) cae el horizonte; con lente larga solo se ve la bruma de abajo, y subirla trae el azul.
     `otro`: segundo clima al que se pasa animando el nodo `cambio` de 0 a 1.
     """
     k = CLIMAS[clima]
@@ -107,8 +108,8 @@ def cielo(clima="dia", giro=0.0, alto=66.0, ancho=150.0, fuerza=None, otro=None)
     cl = n.new("ShaderNodeClamp"); cl.inputs[1].default_value = -1; cl.inputs[2].default_value = 1
     l.new(sep.outputs[2], cl.inputs[0])
     el = n.new("ShaderNodeMath"); el.operation = "ARCSINE"; l.new(cl.outputs[0], el.inputs[0])
-    v = n.new("ShaderNodeMath"); v.operation = "MULTIPLY_ADD"
-    l.new(el.outputs[0], v.inputs[0]); v.inputs[1].default_value = 1 / math.radians(alto); v.inputs[2].default_value = .012
+    v = n.new("ShaderNodeMath"); v.operation = "MULTIPLY_ADD"; v.name = "v"
+    l.new(el.outputs[0], v.inputs[0]); v.inputs[1].default_value = 1 / math.radians(alto); v.inputs[2].default_value = base
     mx = n.new("ShaderNodeMath"); mx.operation = "MAXIMUM"; mx.inputs[1].default_value = .012; l.new(v.outputs[0], mx.inputs[0])
     uv = n.new("ShaderNodeCombineXYZ"); l.new(u.outputs[0], uv.inputs[0]); l.new(mx.outputs[0], uv.inputs[1])
 

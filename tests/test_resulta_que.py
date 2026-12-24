@@ -111,9 +111,9 @@ def _proyecto(tmp_path, colores):
     base = tmp_path / "demo"
     base.mkdir()
     g = {"clausulas": [{"texto": "a b"} for _ in colores]}
-    (base / "guion.json").write_text(json.dumps(g))
+    (base / "guion.json").write_text(json.dumps(g), encoding="utf-8")
     (base / "tarjetas.json").write_text(json.dumps(
-        [{"n": i, "clausula": i, "t0": i - 1, "t1": i, "texto": "a b"} for i in range(1, len(colores) + 1)]))
+        [{"n": i, "clausula": i, "t0": i - 1, "t1": i, "texto": "a b"} for i in range(1, len(colores) + 1)]), encoding="utf-8")
     lineas = []
     rng = np.random.default_rng(1)
     for i, c in enumerate(colores, 1):
@@ -124,7 +124,7 @@ def _proyecto(tmp_path, colores):
         caza.guardar(base, "h1", f"c{i}_a", str(img), datos={"licencia": "propio", "autor": "test", "clase": "foto",
                      "tema": f"tema {i}", "verificado": "test", "url_fuente": "propio", "url_licencia": "propio"})
         lineas.append(f"{i} h1/c{i}_a.png")
-    (base / "elecciones.txt").write_text("\n".join(lineas))
+    (base / "elecciones.txt").write_text("\n".join(lineas), encoding="utf-8")
     return base
 
 
@@ -144,9 +144,21 @@ def test_chequeo_bloquea_oscuras(tmp_path):
 
 def test_jurado_clasifica(tmp_path):
     for k, t in enumerate(("1 9 bien\n2 5 no se entiende\n3 7 ok", "1 8 bien\n2 6 flojo\n3 7 ok"), 1):
-        (tmp_path / f"p{k}.txt").write_text(t)
+        (tmp_path / f"p{k}.txt").write_text(t, encoding="utf-8")
     r = jurado.notas(tmp_path, [tmp_path / "p1.txt", tmp_path / "p2.txt"])
     assert r["recazar"] == [2] and r["mirar"] == [3]
+
+
+def test_marca_de_un_juez_obliga_a_cambiar(tmp_path):
+    (tmp_path / "elecciones.txt").write_text("1 h1/a.png\n2 h1/b.png\n", encoding="utf-8")
+    (tmp_path / "p1.txt").write_text("1 9 bien\n2 1 MARCA", encoding="utf-8")
+    (tmp_path / "p2.txt").write_text("1 9 bien\n2 8 bien", encoding="utf-8")
+    (tmp_path / "jurado").mkdir()
+    r = jurado.notas(tmp_path, [tmp_path / "p1.txt", tmp_path / "p2.txt"])
+    assert r["recazar"] == [2] and r["mirar"] == []
+    assert jurado.marcas_sin_cambiar(tmp_path) == [2]
+    (tmp_path / "elecciones.txt").write_text("1 h1/a.png\n2 h1/b.png foco=0,0,0.5,0.5\n", encoding="utf-8")
+    assert jurado.marcas_sin_cambiar(tmp_path) == []
 
 
 def test_tarjeta_va_centrada_con_el_borde_en_1280(tmp_path):
@@ -164,7 +176,7 @@ def test_tarjeta_va_centrada_con_el_borde_en_1280(tmp_path):
 
 def test_new_y_lint_por_studio(tmp_path):
     def studio(*a):
-        return subprocess.run([sys.executable, str(STUDIO), *a], cwd=tmp_path, capture_output=True, text=True)
+        return subprocess.run([sys.executable, str(STUDIO), *a], cwd=tmp_path, capture_output=True, encoding="utf-8", text=True)
     assert studio("new", "d", "resulta-que").returncode == 0
     d = tmp_path / "shorts/d"
     assert studio("lint", "d").returncode == 1

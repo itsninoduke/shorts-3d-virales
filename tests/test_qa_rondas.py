@@ -39,7 +39,7 @@ class QaRondas(unittest.TestCase):
         R.registrar(self.d, "review", veredicto("review"))
         spec = next(g for g in registro.get_format("low-poly")["gates"]["qa"] if g["id"] == "qa_rondas")
         cmd = registro.gate_command(spec, self.d)
-        out = subprocess.run(cmd, capture_output=True, text=True)
+        out = subprocess.run(cmd, capture_output=True, encoding="utf-8", text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertTrue(json.loads(out.stdout)["passed"])
 

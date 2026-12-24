@@ -18,7 +18,7 @@ from pipeline.thumb_plan import validate_plan
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT/"_thumb_validation/air")
+    parser.add_argument("--out", type=Path, default=ROOT/"_thumb_validation/demo")
     parser.add_argument("--blender", default="blender")
     parser.add_argument("--preview", action="store_true")
     parser.add_argument("--solo-plan", action="store_true")

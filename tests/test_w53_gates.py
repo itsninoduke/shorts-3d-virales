@@ -89,7 +89,7 @@ class ScriptsConPythonI(unittest.TestCase):
         malos = []
         for f, hermanos in scripts_lanzables():
             r = subprocess.run(["nice", "-n", "10", sys.executable, "-I", "-c", PROBE, str(f), *hermanos],
-                               cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=120,
+                               cwd=tempfile.gettempdir(), capture_output=True, encoding="utf-8", text=True, timeout=120,
                                env=SIN_FISH, stdin=subprocess.DEVNULL)
             if r.returncode != 0:
                 malos.append(f"{f.relative_to(PIPE)}: {(r.stdout + r.stderr).strip()[-300:]}")
@@ -163,7 +163,7 @@ class DuracionPorPerfil(unittest.TestCase):
     def test_los_gates_de_qa_pasan_el_perfil(self):
         gates = registro.get_format("low-poly", perfil="largo")["gates"]["qa"]
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "meta.json").write_text(json.dumps({"formato": "low-poly", "perfil": "largo"}))
+            (Path(d) / "meta.json").write_text(json.dumps({"formato": "low-poly", "perfil": "largo"}), encoding="utf-8")
             cmd = registro.gate_command(gates[0], d)
         self.assertIn("--perfil", cmd)
         self.assertEqual(cmd[cmd.index("--perfil") + 1], "largo")
@@ -226,7 +226,7 @@ class LufsUnico(unittest.TestCase):
             for formato, esperado in (("roblox", -14.0), ("low-poly", -15.0)):
                 out = d / f"{formato}.wav"
                 r = subprocess.run(["nice", "-n", "10", sys.executable, "-I", str(PIPE / "mix_audio.py"), str(wav), "--perfil", formato,
-                                    "-o", str(out)], capture_output=True, text=True, cwd=d, env=SIN_FISH)
+                                    "-o", str(out)], capture_output=True, encoding="utf-8", text=True, cwd=d, env=SIN_FISH)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertAlmostEqual(mix_audio.measure_lufs(out), esperado, delta=0.5)
 
@@ -255,8 +255,11 @@ class LufsUnico(unittest.TestCase):
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
+CON_FIXTURES = unittest.skipUnless((FIXTURES / "m03_final_1280.jpg").exists(), "material interno: no viaja en el zip")
+
+
 class QaThumbViñeta(unittest.TestCase):
-    """m03 (EE. UU. / UE / COREA): la viñeta y el grano partían el suelo en franjas de color y las zapatillas
+    """Miniatura de tres paneles: la viñeta y el grano partían el suelo en franjas de color y las zapatillas
     claras pasaban por «letras»: 4-5 bloques de texto donde hay 3 títulos."""
 
     def _check(self, nombre):
@@ -265,17 +268,20 @@ class QaThumbViñeta(unittest.TestCase):
         with Image.open(FIXTURES / nombre) as im:
             return qa_thumb.check_image(im.convert("RGB"))
 
+    @CON_FIXTURES
     def test_final_m03_pasa_y_cuenta_tres_titulos(self):
         r = self._check("m03_final_1280.jpg")
         self.assertEqual(r["status"], "PASA", r["reasons"])
         self.assertEqual(r["metrics"]["text_blocks"], 3)
 
+    @CON_FIXTURES
     def test_viñeta_y_grano_no_cuentan_como_bloques(self):
         r = self._check("m03_vineta_grano_1280.jpg")
         self.assertEqual(r["status"], "PASA", r["reasons"])
         self.assertEqual(r["metrics"]["text_blocks"], 3)
         self.assertGreaterEqual(r["metrics"]["text_area"], .03)
 
+    @CON_FIXTURES
     def test_postproceso_vineta_y_grano_sobre_el_final(self):
         import qa_thumb
         import thumbnail
@@ -298,7 +304,7 @@ class QaThumbViñeta(unittest.TestCase):
             fuente = ImageFont.truetype(str(ROOT / "recursos" / "fonts" / "Anton-400.ttf"), 90)
         except OSError:
             fuente = ImageFont.load_default()
-        d.text((130, 90), "HACKER", font=fuente, fill=(255, 255, 255))
+        d.text((130, 90), "AHORRO", font=fuente, fill=(255, 255, 255))
         self.assertGreaterEqual(len(thumb_vision.text_regions(im)), 1)
 
 
@@ -306,7 +312,7 @@ STUDIO = PIPE / "studio.py"
 
 
 def studio(cwd, *a):
-    return subprocess.run([sys.executable, str(STUDIO), *a], cwd=cwd, capture_output=True, text=True, env=SIN_FISH)
+    return subprocess.run([sys.executable, str(STUDIO), *a], cwd=cwd, capture_output=True, encoding="utf-8", text=True, env=SIN_FISH)
 
 
 def hacer_tar(destino, miembros):
@@ -349,7 +355,7 @@ class NubeTerminaEnElMismoFinishGate(unittest.TestCase):
             self.assertEqual(len(list((corto / "frames").glob("*.png"))), 3)
             import finish_gate
             self.assertEqual(finish_gate.check_render(corto, None), [])   # el check de «Render vigente» de finish_gate
-            marca = json.loads((corto / "frames" / "render.json").read_text())
+            marca = json.loads((corto / "frames" / "render.json").read_text(encoding="utf-8"))
             self.assertEqual(marca["shots"]["1"]["nube"]["tar"], "tt_frames.tar")
 
     def test_sin_sello_se_rechaza(self):
@@ -391,7 +397,7 @@ class NubeTerminaEnElMismoFinishGate(unittest.TestCase):
             self.assertIn("faltan 2, 3", r1.stdout)
             r2 = studio(d, "recibir", "tt", "b.tar")
             self.assertIn("3/3", r2.stdout, r2.stdout + r2.stderr)
-            self.assertEqual(sorted(json.loads((corto / "frames" / "render.json").read_text())["shots"]), ["1", "2", "3"])
+            self.assertEqual(sorted(json.loads((corto / "frames" / "render.json").read_text(encoding="utf-8"))["shots"]), ["1", "2", "3"])
 
     def test_final_encadenado_pide_audio_y_no_salta_pasos(self):
         with tempfile.TemporaryDirectory() as d:
@@ -429,10 +435,10 @@ def palabras(texto, inicio=0.0, paso=0.3, pausas=None):
 
 
 class SubtitulosNoCruzanFrases(unittest.TestCase):
-    """FINAL_3danimado: «de fútbol americano Ni», «huesos Ponlos en fila»."""
+    """El final de una frase y el principio de la otra no comparten subtítulo: «ajedrez mundial Nadie», «sal Échala»."""
 
-    CASOS = [("Es el campeón de fútbol americano Nadie lo sabe", 3, "Es el campeón de fútbol americano. Nadie lo sabe."),
-             ("Cuenta cuántos huesos Ponlos en fila hoy", 3, "Cuenta cuántos huesos. Ponlos en fila hoy.")]
+    CASOS = [("Es la campeona de ajedrez mundial Nadie lo sabe", 3, "Es la campeona de ajedrez mundial. Nadie lo sabe."),
+             ("Mide cuánta sal Échala toda junta hoy", 3, "Mide cuánta sal. Échala toda junta hoy.")]
 
     def textos(self, subs):
         return [s["text"] for s in subs]
@@ -440,16 +446,16 @@ class SubtitulosNoCruzanFrases(unittest.TestCase):
     def test_pausa_de_whisper_separa_frases(self):
         import subs_es
         for texto, idx, _ in self.CASOS:
-            inicio = texto.split().index("Nadie" if "Nadie" in texto else "Ponlos")
+            inicio = texto.split().index("Nadie" if "Nadie" in texto else "Échala")
             w = palabras(texto, pausas={inicio: .5})
             ts = self.textos(subs_es.group_words(w, {"max_words": 4, "max_chars": 40}))
-            self.assertFalse(any(("americano Nadie" in t) or ("huesos Ponlos" in t) for t in ts), ts)
+            self.assertFalse(any(("mundial Nadie" in t) or ("sal Échala" in t) for t in ts), ts)
 
     def test_el_guion_corta_aunque_whisper_no_traiga_puntuacion_ni_pausa(self):
         import subs_es
         for texto, _, guion in self.CASOS:
             ts = self.textos(subs_es.group_words(palabras(texto), {"max_words": 4, "max_chars": 40}, guion))
-            self.assertFalse(any(("americano Nadie" in t) or ("huesos Ponlos" in t) for t in ts), ts)
+            self.assertFalse(any(("mundial Nadie" in t) or ("sal Échala" in t) for t in ts), ts)
 
     def test_punto_con_comillas_o_signo_de_cierre(self):
         import subs_es
@@ -459,9 +465,9 @@ class SubtitulosNoCruzanFrases(unittest.TestCase):
 
     def test_agrupar_comun_tambien_corta(self):
         import subtitulos
-        w = palabras("de fútbol americano Nadie lo sabe", pausas={3: .5})
+        w = palabras("de ajedrez mundial Nadie lo sabe", pausas={3: .5})
         g = subtitulos.agrupar(w, {"max_words": 4})
-        self.assertEqual(self.textos(g)[0], "de fútbol americano")
+        self.assertEqual(self.textos(g)[0], "de ajedrez mundial")
 
     def test_perfiles_sin_pausas_agrupan_igual_que_antes(self):
         """Sin pausas largas ni fin de frase en medio, roblox/low-poly/cartoon dan los mismos grupos."""
@@ -492,7 +498,7 @@ class SilencioFinalDeLaVoz(unittest.TestCase):
             self.assertAlmostEqual(mix_audio.silencio_final(wav), 3.0, delta=0.15)
             out = d / "mix.wav"
             r = subprocess.run([sys.executable, "-I", str(PIPE / "mix_audio.py"), str(wav), "--perfil", "roblox", "-o", str(out)],
-                               capture_output=True, text=True, cwd=d, env=SIN_FISH)
+                               capture_output=True, encoding="utf-8", text=True, cwd=d, env=SIN_FISH)
             self.assertEqual(r.returncode, 0, r.stderr)
             # 2 s de voz + 0,3 s de silencio conservado + 0,5 s de cola = 2,8 s (no 5,5 s)
             self.assertAlmostEqual(mix_audio.get_duration(out), 2.8, delta=0.2)

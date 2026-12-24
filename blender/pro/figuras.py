@@ -4,6 +4,7 @@ Cada figura es una sola malla de topología fija que se recoloca por cuadro desd
 (`fig.en(segundo, dur, 'rebote', mD=(...), cara='susto')`). El contorno es un casco invertido: solo se ven sus caras
 traseras. Frente local -Y; izquierda del personaje +X (a la derecha de quien lo mira de frente).
 """
+import functools
 import math
 import random
 import zlib
@@ -42,7 +43,7 @@ _N = dict(ojo=1.0, lid=0.0, lidA=0.0, bajo=0.0, feliz=0.0, pup=1.0, mira=(0., 0.
 CARAS = {
     "neutral": {}, "sonrie": dict(bc=.34, bw=.27, cejaH=.05), "feliz": dict(feliz=1., bc=.42, bw=.32, ba=.34, bd=1., bl=.8, cejaH=.12),
     "orgullo": dict(lid=.36, bc=.36, bw=.25, bt=.12, cejaH=.14, cejaC=.5), "ilusion": dict(ojoE=1.12, pup=1.35, bc=.44, bw=.30, ba=.40, bd=1., bl=.9, cejaH=.2),
-    "susto": dict(ojoE=1.28, pup=.55, bw=.16, bo=1., ba=.46, bc=-.02, cejaH=.30, cejaA=-.22, tiembla=.4), "grito": dict(ojoE=1.32, pup=.42, bw=.25, bo=.7, ba=.78, bc=-.08, bl=.8, bd=1., cejaH=.34, cejaA=-.25, tiembla=1.),
+    "susto": dict(ojoE=1.28, pup=.55, bw=.16, bo=1., ba=.46, bc=-.02, cejaH=.30, cejaA=-.22, tiembla=.4), "grito": dict(ojoE=1.32, pup=.42, bw=.25, bo=.7, ba=.72, by=-.05, bc=-.08, bl=.8, bd=1., cejaH=.34, cejaA=-.25, tiembla=1.),
     "asombro": dict(ojoE=1.2, pup=.9, bw=.11, bo=1., ba=.24, bc=0., cejaH=.26), "furia": dict(lid=.26, lidA=.55, bajo=.14, pup=.62, cejaA=.62, cejaH=-.10, cejaC=.1, bw=.30, ba=.30, bg=1., bd=1., bc=-.10, rojo=1., tiembla=.8),
     "enojo": dict(lid=.22, lidA=.42, pup=.8, cejaA=.46, cejaH=-.05, cejaC=.1, bw=.22, bc=-.26), "codicia": dict(lid=.10, bajo=.12, bc=.50, bw=.35, ba=.34, bg=1., bd=1., cejaH=.14, cejaA=.12),
     "picaro": dict(lid=.34, lidA=.16, bajo=.10, bc=.32, bw=.25, bt=.22, cejaH=.08, cejaA=.10, mira=(.6, 0.)), "aburrido": dict(lid=.52, bw=.20, bc=.0, cejaH=.0, cejaC=.05), "sereno": dict(lid=.40, bc=.24, bw=.22, cejaH=.08),
@@ -128,7 +129,7 @@ def _mat_plano(nombre, color=None, textura=None, luz=.62, alfa=False, brillo=0.0
         col = g.outputs[0]
     else:
         c = n.new("ShaderNodeRGB"); c.outputs[0].default_value = tuple(x ** hondo for x in mat._color(color)[:3]) + (1.0,); col = c.outputs[0]
-    e = n.new("ShaderNodeEmission"); e.name = "propia"; l.new(col, e.inputs[0]); e.inputs[1].default_value = luz * NIVEL[0]
+    e = n.new("ShaderNodeEmission"); e.name = "propia"; l.new(_volumen(n, l, col) if luz < .8 and not alfa else col, e.inputs[0]); e.inputs[1].default_value = luz * NIVEL[0]
     e["luz"] = luz
     d = n.new("ShaderNodeBsdfDiffuse"); l.new(col, d.inputs[0])
     dm = n.new("ShaderNodeMixShader"); dm.inputs[0].default_value = 1 - luz
@@ -149,6 +150,33 @@ def _mat_plano(nombre, color=None, textura=None, luz=.62, alfa=False, brillo=0.0
 
 
 NIVEL = [2.3]
+
+
+# Luz de dibujante: lado de sombra suave y sombra de contacto, para que la figura tenga volumen y no parezca una pegatina.
+LADO = [(-.52, .62, .58)]                              # de dónde entra, en ejes de cámara: derecha, arriba y hacia el espectador
+SOMBRA = {"dia": ("#A9B2DA", "#8488B4"), "manana": ("#B9AFD2", "#8D83AC"), "tarde": ("#B08FB4", "#805F8C"), "anochecer": ("#8A86C4", "#5A5690"), "furia": ("#A0707E", "#70404E"), "noche": ("#7C93D8", "#4C5C98")}
+TONO = [SOMBRA["dia"]]
+
+
+def _volumen(n, l, col):
+    def capa(ent, valor, a, b, color, nombre):         # color * (sombra -> blanco) según `valor`
+        mr = n.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; l.new(valor, mr.inputs[0]); mr.inputs[1].default_value, mr.inputs[2].default_value = a, b
+        mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.name = nombre; l.new(mr.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = mat._color(color); mx.inputs[7].default_value = (1., 1., 1., 1.)
+        mu = n.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1.; l.new(ent, mu.inputs[6]); l.new(mx.outputs[2], mu.inputs[7])
+        return mu.outputs[2]
+    ge = n.new("ShaderNodeNewGeometry"); vt = n.new("ShaderNodeVectorTransform"); vt.vector_type = "NORMAL"; vt.convert_from, vt.convert_to = "WORLD", "CAMERA"; l.new(ge.outputs["Normal"], vt.inputs[0])
+    dt = n.new("ShaderNodeVectorMath"); dt.operation = "DOT_PRODUCT"; dt.name = "lado"; l.new(vt.outputs[0], dt.inputs[0]); x, y, z = LADO[0]; dt.inputs[1].default_value = (x, y, -z)
+    ao = n.new("ShaderNodeAmbientOcclusion"); ao.samples = 6; ao.inputs["Distance"].default_value = .16
+    return capa(capa(col, dt.outputs["Value"], -.12, .52, TONO[0][0], "tono_lado"), ao.outputs["AO"], .10, .85, TONO[0][1], "tono_toca")
+
+
+def lado(x, clima="dia", y=.62, z=.58):
+    """Por qué lado entra la luz de dibujante (x > 0, por la derecha) y de qué color es la sombra. La llama `Toma.camara` con el sol del plano."""
+    LADO[0], TONO[0] = (x, y, z), SOMBRA[clima]
+    for m in bpy.data.materials:
+        if m.use_nodes and "lado" in m.node_tree.nodes:
+            n = m.node_tree.nodes; n["lado"].inputs[1].default_value = (x, y, -z)
+            for k, c in zip(("tono_lado", "tono_toca"), TONO[0]): n[k].inputs[6].default_value = mat._color(c)
 
 
 def nivel(x):
@@ -254,6 +282,16 @@ class _Malla:
         a, n, m = self.rango[clave]
         self.co[a:a + n * m] = np.asarray(P, np.float32).reshape(-1, 3)
 
+    def codo(self, clave, C, tope):
+        """En un codo muy cerrado los anillos de dentro se cruzan y la tinta asoma como un punto: nadie pasa del centro de la curva."""
+        a, n, m = self.rango[clave]
+        T = np.gradient(C, axis=0); L = np.linalg.norm(T, axis=1) + 1e-9; k = np.gradient(T / L[:, None], axis=0) / L[:, None]
+        q = np.linalg.norm(k, axis=1); i = np.flatnonzero(q > 6.)
+        if len(i):
+            N = k[i] / q[i, None]; V = self.co[a:a + n * m].reshape(n, m, 3)
+            d = np.einsum("imk,ik->im", V[i] - C[i, None], N) - tope / q[i, None]
+            V[i] -= (np.maximum(d, 0.)[..., None] * N[:, None]).astype(np.float32)
+
     def subir(self):
         me = self.o.data
         me.vertices.foreach_set("co", self.co.ravel())
@@ -263,7 +301,7 @@ class _Malla:
 # ------------------------------------------------------------------ vestuario y reparto
 REPARTO = {
     "gruero": dict(ropa="ropa_gruero.png", manga="#F2DFB8", mangaL=.42, puno="#E8742A", pierna="#2F66B0", bota="#8A4B22", botaL=.34, gorro="gorra", gafas=True, panza=1.12, ancho=1.05, ojos=.86),
-    "sheriff": dict(ropa="ropa_sheriff.png", manga="#D3AE72", mangaL=1.0, puno="#B98F54", pierna="#5A3A22", bota="#2E1B12", botaL=.45, gorro="sheriff", bigote="#4A2A1A", ceja="#4A2A1A", panza=1.10, ancho=1.12),
+    "sheriff": dict(ropa="ropa_sheriff.png", manga="#D3AE72", mangaL=1.0, puno="#B98F54", pierna="#5A3A22", bota="#7A4426", botaL=.45, gorro="sheriff", bigote="#4A2A1A", ceja="#4A2A1A", panza=1.10, ancho=1.12),
     "obrero": dict(ropa="ropa_obrero.png", manga="#2C4A86", mangaL=.42, puno="#3E62AC", pierna="#3E5C86", bota="#C98A3A", botaL=.34, gorro="casco", ancho=.98),
     "obrera": dict(ropa="ropa_obrero.png", manga="#2C4A86", mangaL=.42, puno="#3E62AC", pierna="#3E5C86", bota="#C98A3A", botaL=.34, gorro="casco_blanco", pestanas=True, ancho=.92),
     "viejita": dict(ropa="ropa_viejita.png", manga="#B58AD6", mangaL=1.0, puno="#FBF2E2", pierna="#F3D9C8", bota="#7A4A8C", botaL=.12, gorro="mono", gafas="finas", falda="#6A44A0", vuelo="#F6C1DC", ancho=.94, alto=.86, pestanas=True, ojos=.8),
@@ -343,7 +381,8 @@ class Figura:
         dist = float(np.linalg.norm(b - a))
         self.caminatas.append((t0, t1, a, b, pasos or max(2, round(dist / .34)), alza, brazos))
         d = b - a
-        self.en(t0, .12, "suave", giro=math.degrees(math.atan2(d[0], -d[1])))
+        g = math.degrees(math.atan2(d[0], -d[1])); g += 360 * round((float(self.valor("giro", t0)) - g) / 360)      # por el lado corto: 191° y -169° son el mismo rumbo
+        self.en(t0, .12, "suave", giro=g)
         self.en(t0, .0001, "corte", pos=tuple(a)); self.en(t1, .0001, "corte", pos=tuple(b))
         return self
 
@@ -474,9 +513,9 @@ class Figura:
             eje = H0 + np.outer(.14 - .37 * tt, up) + np.outer(tt ** 2 * vai, (1., .4, 0))
             rf = (.190 + .085 * tt ** 1.2) * an
             for m_, g in ((self.z, 0.), (self.h, .0115 * tr)):
-                m_.pon_anillos("falda", eje, np.outer((rf + g) * .92, (0, 1., 0)), np.outer(-(rf + g), (1., 0, 0)))
+                m_.pon_anillos("falda", eje, np.outer((rf + g) * .92, (0, 1., 0)), np.outer(rf + g, (1., 0, 0)))      # baja: sin este signo las caras miran adentro y la tinta la tapa de negro
                 e2 = eje[-1] + np.outer(np.array((.045, .040, .004, .0)) + np.array((g, 0, 0, -g)), up); r2 = np.array((rf[-1] + .001, rf[-1] + .010, rf[-1] + .012, rf[-1] * .7)) + g
-                m_.pon_anillos("vuelo", e2, np.outer(r2 * .92, (0, 1., 0)), np.outer(-r2, (1., 0, 0)))
+                m_.pon_anillos("vuelo", e2, np.outer(r2 * .92, (0, 1., 0)), np.outer(r2, (1., 0, 0)))
         # cabeza
         cy, cp, cr = np.radians(V["cab"])
         Rc = lean @ rt @ _rz(cy) @ _rx(-cp) @ _ry(cr)
@@ -555,10 +594,10 @@ class Figura:
         if len(P) != n:                                  # reparte a la topología pedida
             x = np.linspace(0, len(P) - 1, n); i = np.clip(x.astype(int), 0, len(P) - 2); fr = x - i
             P = P[i] * (1 - fr)[:, None] + P[i + 1] * fr[:, None]; q = q[i] * (1 - fr) + q[i + 1] * fr
-        self.z.pon_anillos(clave, *_anillos_tubo(P, q))
+        self.z.pon_anillos(clave, *_anillos_tubo(P, q)); self.z.codo(clave, P, .94)
         a, b = _u(P[0] - P[2]), _u(P[-1] - P[-3])
         P2 = P.copy(); P2[0] = P[0] + a * g; P2[-1] = P[-1] + b * g
-        self.h.pon_anillos(clave, *_anillos_tubo(P2, q + g * np.where(q < 2e-4, .02, 1.)))
+        self.h.pon_anillos(clave, *_anillos_tubo(P2, q + g * np.where(q < 2e-4, .02, 1.))); self.h.codo(clave, P, .86)
 
     def _mano(self, s, W_, f, p, g, dd, tr):
         rizo, pul, ind = dd
@@ -718,7 +757,8 @@ class Figura:
         else:
             self._banda("boca", x, top, bot, .0012)
             if V["bd"] > .05:
-                alto = (top - bot) if V["bg"] > .5 else np.minimum(top - bot, (.20 + .25 * (1 - red)) * ap * V["bd"] * np.sqrt(np.clip(_E, 0, 1)) + .0)
+                # cuanto más redonda la boca, más fina la franja: dientes altos y blancos sobre piel blanca se leen como una nariz
+                alto = (top - bot) if V["bg"] > .5 else np.minimum(top - bot, (.45 - .42 * red) * ap * V["bd"] * np.sqrt(np.clip(_E, 0, 1)))
                 self._banda("dientes", x, top, top - alto, .0024)
             else:
                 self._esconde("dientes")
@@ -813,7 +853,7 @@ def _gorra(fig):
     neg, vis = _mat_plano("fig_gorra", "#33343C", luz=.60, brillo=0.), _mat_plano("fig_visera", "#FF7A1A", luz=.62)
     def forma(a, r, z):
         x, y = math.sin(a), -math.cos(a)
-        fr = max(0, -y) ** 2
+        fr = max(0, -y) ** 2 * min(r, 1.)                       # se apaga hacia la coronilla: si no, el frente cerraba más alto que la nuca, en pico y con un agujero
         return (x * r * R * 1.075, y * r * R * 1.07 - .010 * fr, z * R * (1 + .10 * fr))
     perf = [(math.cos(t), .10 + math.sin(t) * 1.02) for t in np.linspace(0, math.pi / 2 - .001, 26)]
     perf = [(1.0, .02)] + perf
@@ -933,13 +973,70 @@ def _casquete(fig, nombre, color, frente=.62, atras=-.35, grosor=1.05, onda=0.0)
     return _pieza_gorro(fig, nombre, V, F, _mat_plano("fig_" + color, color))
 
 
+MELENA = [(26, 47), (10, 40), (-12, 31), (-34, 20), (-50, 6), (-56, -12), (-59, -34), (-67, -51), (-86, -49), (-125, -49), (-180, -50), (-235, -49), (-272, -49), (-293, -51), (-301, -36),
+          (-304, -14), (-307, 8), (-315, 25), (-325, 38), (-334, 47)]      # borde del peinado: (azimut, altura) en grados, una vuelta entera desde la raya hacia el flequillo
+
+
+@functools.lru_cache(maxsize=1)
+def _melena_malla():
+    """Una esfera que solo tiene grosor dentro del borde del peinado, y unos mechones de tinta que nacen en la raya. Devuelve [(nombre, puntos, caras, contorno)]."""
+    def di(a, e): a, e = np.radians(a), np.radians(e); return np.stack([np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e) * np.ones_like(a)], -1)
+    def uni(X): return X / np.linalg.norm(X, axis=-1, keepdims=True)
+    B = np.array(MELENA, float)
+    for _ in range(4): B = np.vstack([B[:1], np.stack([B[:-1] * .75 + B[1:] * .25, B[:-1] * .25 + B[1:] * .75], 1).reshape(-1, 2), B[-1:]])      # redondea las esquinas
+    L = np.r_[0, np.cumsum(np.hypot(np.diff(B[:, 0]) * np.cos(np.radians(B[:-1, 1])), np.diff(B[:, 1])))]; paso = L[-1] / 700; s = np.arange(700) * paso
+    BA, BE = np.interp(s, L, B[:, 0]), np.interp(s, L, B[:, 1]); H = di(BA, BE)      # el borde, en puntos a la misma distancia
+    T = uni(np.roll(H, -1, 0) - np.roll(H, 1, 0)); N = np.cross(T, H)
+    raya = uni(di(26., 48.) * np.linspace(1, 0, 60)[:, None] + di(172., 60.) * np.linspace(0, 1, 60)[:, None])
+
+    def medidas(D):      # azimut; grados hasta el borde, positivo donde hay pelo; grados hasta la raya
+        az, el = np.degrees(np.arctan2(D[..., 0], -D[..., 1])), np.degrees(np.arcsin(np.clip(D[..., 2], -1, 1)))
+        i = (D.astype(np.float32) @ H.T.astype(np.float32)).argmax(-1); a, b = (np.degrees(np.arcsin(np.clip((D * Q[i]).sum(-1), -1, 1))) for Q in (N, T))
+        d = np.minimum(np.hypot(a, np.maximum(abs(b) - paso / 2, 0)), 25)
+        d *= np.where(d < 2, np.sign(a), np.where(el > np.interp(np.where(az > 26, az - 360, az), BA[::-1], BE[::-1]), 1, -1))
+        return az, d, np.degrees(np.arccos(np.clip((D @ raya.T).max(-1), -1, 1)))
+
+    def grosor(az, borde, surco):      # abombado entre la raya y el borde; el borde se mete en la cabeza
+        g = np.clip(np.minimum(borde, surco) / 20, 0, 1); c = np.clip(1 - borde / 5, 0, 1)
+        return (.030 + .055 * np.exp(-((az + 14) / 36) ** 2)) * g * g * (3 - 2 * g) - .030 * np.exp(-(surco / 3.6) ** 2) - .055 * (1 - np.sqrt(1 - c ** 2)) - .090 * np.clip(-borde, 0, 8)
+
+    def piel(D, k):      # del ecuador para arriba sigue la cabeza; para abajo cuelga
+        e = np.arcsin(np.clip(D[..., 2], -1, 1)); f = np.maximum(-e / math.radians(50), 0); h = np.hypot(D[..., 0], D[..., 1]) + 1e-9
+        r = np.where(e >= 0, np.cos(e), 1 - .07 * f ** 2) * (1.085 + k); z = np.where(e >= 0, np.sin(e) * (1.10 + k), -.84 * f)
+        return np.stack([D[..., 0] / h * r, D[..., 1] / h * r * .99, z], -1) * R
+
+    m, n = 264, 118; D = di(np.tile(np.arange(m) / m * 360 - 180, (n, 1)), np.tile(np.linspace(90, -60, n)[:, None], (1, m)))
+    az, borde, surco = medidas(D); P = piel(D, grosor(az, borde, surco)).reshape(-1, 3); borde = borde.ravel()
+    F = np.array([(i * m + j, (i + 1) * m + j, (i + 1) * m + (j + 1) % m, i * m + (j + 1) % m) for i in range(n - 1) for j in range(m)]); F = F[borde[F].max(1) > -8]
+    usa, F = np.unique(np.where(F < m, 0, F), return_inverse=True); F = F.reshape(-1, 4)      # la coronilla es un solo punto: con la fila entera, el contorno dejaba un claro
+    out = [("melena", P[usa], [tuple(dict.fromkeys(q)) for q in F.tolist()], .013 * np.clip((borde[usa, None] + 1) / 3, .2, 1))]      # el contorno se afina en el borde, donde la línea la pone «borde»; a cero, las dos mallas coincidían y salían dientes
+    out.append(("borde", *_tubo_estatico(piel(H[::2], np.full(350, -.048)), .0052, 8, True), None))
+    V, F, u, g = [], [], np.linspace(0, 1, 18)[:, None], np.linspace(0, 2 * math.pi, 6, endpoint=False)[None, :, None]
+    for a, q, u0, u1, r in ((6, .02, .10, .86, .0046), (-24, .06, .10, .88, .0052), (-52, .18, .22, .84, .0044), (-84, .40, .34, .88, .0046), (-292, .34, .28, .86, .0046), (-314, .08, .16, .80, .0040),
+                            (-150, .9, .40, .88, .0044), (-214, .9, .40, .88, .0044)):      # cada mechón va primero hacia su lado y luego cae: (azimut, sitio en la raya, desde, hasta, grueso)
+        e = np.interp(a, BA[::-1], BE[::-1]); w = u0 + (u1 - u0) * u
+        X = uni((1 - w) ** 2 * raya[int(q * 59)] + 2 * w * (1 - w) * di(float(a), max(e + 6, 46.)) + w ** 2 * di(float(a), e))
+        C, U, W = _anillos_tubo(piel(X, grosor(*medidas(X)) + .010), r * np.sin(np.linspace(.05, .97, 18) * math.pi) ** .6)
+        F += [(len(V) * 108 + x * 6 + y, len(V) * 108 + x * 6 + (y + 1) % 6, len(V) * 108 + (x + 1) * 6 + (y + 1) % 6, len(V) * 108 + (x + 1) * 6 + y) for x in range(17) for y in range(6)]
+        V.append((C[:, None] + np.cos(g) * U[:, None] + np.sin(g) * W[:, None]).reshape(-1, 3))
+    return out + [("mechones", np.concatenate(V), F, None)]
+
+
+def _melena(fig, color="#C4622D"):
+    """Melena corta con raya al lado."""
+    tinta, out = _mat_plano("fig_" + TINTA, TINTA, luz=1.0), []
+    for nombre, V, F, contorno in _melena_malla():
+        out += _pieza_gorro(fig, nombre, [tuple(v) for v in V], F, tinta if contorno is None else _mat_plano("fig_" + color, color), contorno, casco=contorno is not None)
+    return out
+
+
 SOMBREROS = {
     "gorra": _gorra, "sheriff": _sombrero_sheriff, "casco": _casco_obra, "casco_blanco": lambda f: _casco_obra(f, "#F6F3EA"),
     "mono": lambda f: _casquete(f, "pelo", "#C9C6D4", .60, -.25, 1.06) + _pelo_bola(f, "mono", "#D8D5E2", [(0, .28, 1.12, .46, .46, .40)]),
     "tupe": lambda f: _casquete(f, "pelo", "#6B3A1E", .58, -.30, 1.05) + _pelo_bola(f, "tupe", "#6B3A1E", [(-.22, -.66, .80, .34, .32, .24), (.12, -.72, .86, .38, .34, .27), (.42, -.58, .82, .28, .28, .22)]),
-    "melena": lambda f: _casquete(f, "pelo", "#C4622D", .62, -.80, 1.09) + _pelo_bola(f, "lados", "#C4622D", [(-.86, .12, -.18, .26, .40, .62), (.86, .12, -.18, .26, .40, .62), (-.30, -.74, .74, .50, .26, .22)]),
+    "melena": _melena,
     "calvo": lambda f: _pelo_bola(f, "sienes", "#5B5F6B", [(-.94, .10, .10, .16, .42, .30), (.94, .10, .10, .16, .42, .30), (0, .90, .05, .60, .16, .28)]),
-    "rizos": lambda f: _pelo_bola(f, "rizos", "#2F2433", [(math.sin(a) * r, -math.cos(a) * r, z, .30, .30, .28) for z, r, n in ((.52, .88, 9), (.86, .58, 7), (1.06, .20, 3)) for a in [k / n * 2 * math.pi for k in range(n)] if not (z < .6 and math.cos(a) > .55)]),
+    "rizos": lambda f: _pelo_bola(f, "rizos", "#6B3E2A", [(math.sin(a) * r, -math.cos(a) * r, z, .30, .30, .28) for z, r, n in ((.52, .88, 9), (.86, .58, 7), (1.06, .20, 3)) for a in [k / n * 2 * math.pi for k in range(n)] if not (z < .6 and math.cos(a) > .55)]),
     "gorro_lana": lambda f: _casquete(f, "lana", "#C9423A", .42, .10, 1.10) + _pieza_gorro(f, "vuelta", *_revolucion([(1.0, .28), (1.13, .30), (1.15, .42), (1.12, .54), (1.0, .55)], 44, lambda a, r, z: (math.sin(a) * r * R * .98, -math.cos(a) * r * R * .96, z * R + .04 * R * -math.cos(a) * -1)), _mat_plano("fig_#E2574C", "#E2574C")) + _pelo_bola(f, "pompon", "#FFF4E2", [(0, 0, 1.20, .20, .20, .20)]),
 }
 

@@ -13,6 +13,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"setup"))
 import descargar_cartoon as dc  # noqa: E402
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 MODELOS = ["tree_small_02", "jacaranda_tree", "island_tree_01", "island_tree_02", "island_tree_03", "grass_medium_02",
            "tree_stump_01"]
@@ -66,7 +69,7 @@ def main():
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     mf = a.out/"manifest.json"
-    prev = json.loads(mf.read_text()) if mf.exists() else []
+    prev = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else []
     trabajos = []
     if a.solo in (None, "modelos"): trabajos += [("Poly Haven", n, lambda n=n: dc.polyhaven(n, a.out, a.res)) for n in MODELOS + (OPCIONALES if a.todo else [])]
     if a.solo in (None, "texturas"): trabajos += [("Poly Haven", n, lambda n=n: textura(n, a.out, a.res)) for n in TEXTURAS]
@@ -77,12 +80,12 @@ def main():
         try:
             r = fn()
             prev = [x for x in prev if (x["provider"], x["id"]) != (prov, name)] + [r]
-            mf.write_text(json.dumps(prev, ensure_ascii=False, indent=2))
+            mf.write_text(json.dumps(prev, ensure_ascii=False, indent=2), encoding="utf-8")
             print("PASA —", prov, name)
         except Exception as e:  # noqa: BLE001 - se informa y se sigue
             fallos += 1
             print(f"FALLA — {prov} {name}: {e}")
-    (a.out/"hdri.json").write_text(json.dumps(HDRIS, indent=1))
+    (a.out/"hdri.json").write_text(json.dumps(HDRIS, indent=1), encoding="utf-8")
     sys.exit(1 if fallos else 0)
 
 

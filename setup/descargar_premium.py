@@ -9,9 +9,9 @@ Los órganos quedan en <short>/assets/organos/<nombre>.obj, en sus coordenadas o
 viajan a la GPU con el short. La atribución CC BY va en CREDITOS.txt junto a ellos: cópiala en la descripción.
 Para animales, comida u otros objetos: setup/buscar_modelo.py.
 """
+import os
 import argparse
 import shutil
-import ssl
 import sys
 import urllib.request
 import zipfile
@@ -19,6 +19,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import polyhaven_props  # noqa: E402
+if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 BASE = "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/"
 ARCHIVOS = ("partof_BP3D_4.0_obj_99.zip", "partof_element_parts.txt")
@@ -34,11 +37,11 @@ def cache():
 
 
 def _contexto():
-    try:
-        import certifi
-        return ssl.create_default_context(cafile=certifi.where())
-    except ImportError:
-        return ssl.create_default_context()
+    ruta = str(Path(__file__).resolve().parent)
+    if ruta not in sys.path:
+        sys.path.append(ruta)
+    from descargar_assets import contexto_tls
+    return contexto_tls()
 
 
 def asegurar_bp3d():
@@ -52,7 +55,7 @@ def asegurar_bp3d():
         parcial = f.with_suffix(f.suffix + ".part")
         with urllib.request.urlopen(BASE + n, context=_contexto(), timeout=600) as r, open(parcial, "wb") as out:
             shutil.copyfileobj(r, out)
-        parcial.rename(f)
+        os.replace(parcial, f)
     return d
 
 

@@ -107,13 +107,13 @@ def cargar_voces(carpeta, segs, defecto_voice_id):
 
 def _dur(wav):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wav)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return float(r.stdout.strip())
 
 
 def _lufs(wav):
     r = subprocess.run(["ffmpeg", "-i", str(wav), "-af", "ebur128=peak=true", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = re.findall(r"I:\s*(-?[\d.]+) LUFS", r.stderr)
     return float(m[-1]) if m else None
 
@@ -164,7 +164,8 @@ def sintetizar(segs, voces, carpeta, tts, out_wav, narrador="NARRADOR"):
             trozos.append(aire)
             t += GAP_S
     concat = tmp / "lista.txt"
-    concat.write_text("".join(f"file '{p}'\n" for p in trozos), encoding="utf-8")
+    # solo el nombre: ffmpeg lo resuelve junto a la lista, así un apóstrofo en la carpeta no corta la ruta
+    concat.write_text("".join(f"file '{p.name}'\n" for p in trozos), encoding="utf-8")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat),
                     "-ar", "44100", str(out_wav)], check=True)
     (carpeta / "voz_segmentos.json").write_text(json.dumps(lista, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

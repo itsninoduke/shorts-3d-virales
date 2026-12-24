@@ -9,10 +9,11 @@ Uso:
   Escena entera (legado):
     python3 render.py <blend_file> <output_dir> [--format low-poly]
 """
-import argparse, json, os, platform, shutil, subprocess, sys, tempfile, time
+import argparse, json, os, platform, plistlib, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import registro
+from despierto import despierto
 if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acentos y símbolos no revienten
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -20,6 +21,33 @@ if hasattr(sys.stdout, "reconfigure"):  # consola de Windows (cp1252): que acent
 SCRIPT_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = SCRIPT_DIR / "config.json"
 IS_WIN = platform.system() == "Windows"
+APPS_MAC = Path("/Applications")
+
+
+def version_carpeta(ruta) -> tuple:
+    """«Blender 5.10» va después de «Blender 5.2»: compara los números, no el texto."""
+    return tuple(int(x) for x in re.findall(r"\d+", Path(ruta).name))
+
+
+def version_blender(exe) -> tuple:
+    """Versión sin abrir Blender: en Mac, la del Info.plist del .app o la de su nombre; fuera, la de la carpeta."""
+    exe = Path(exe)
+    if exe.parent.name != "MacOS":
+        return version_carpeta(exe.parent)
+    try:
+        with open(exe.parent.parent / "Info.plist", "rb") as f:
+            v = tuple(int(x) for x in re.findall(r"\d+", str(plistlib.load(f)["CFBundleShortVersionString"])))
+        if v:
+            return v
+    except Exception:                      # sin Info.plist, roto o sin la clave: queda el nombre del .app
+        pass
+    return version_carpeta(exe.parent.parent.parent)
+
+
+def es_vieja(exe) -> bool:
+    """Blender con versión conocida y menor que 5.2."""
+    v = version_blender(exe)
+    return bool(v) and v < (5, 2)
 
 
 def blender_candidates() -> list:
@@ -30,15 +58,15 @@ def blender_candidates() -> list:
             Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Blender Foundation",
             Path(os.environ.get("LOCALAPPDATA", "")) / "Blender Foundation",
         ]
-        out = []
-        for base in bases:
-            if base.exists():
-                out += [d / "blender.exe" for d in sorted(base.iterdir(), reverse=True)]
-        return out
-    apps = [Path("/Applications/Blender.app")]
-    apps += sorted(Path("/Applications").glob("Blender*.app"), reverse=True)
-    apps += sorted((Path.home() / "Applications").glob("Blender*.app"), reverse=True)
-    return [a / "Contents/MacOS/Blender" for a in apps]
+        # por versión entre todas las carpetas (no carpeta a carpeta); después Steam, y al final las menores de 5.2
+        dirs = sorted((d for base in bases if base.exists() for d in base.iterdir()), key=version_carpeta, reverse=True)
+        steam = Path(os.environ.get("PROGRAMFILES(X86)", "C:\\Program Files (x86)")) / "Steam/steamapps/common/Blender"
+        exes = [d / "blender.exe" for d in dirs]
+        return ([e for e in exes if not es_vieja(e)] + [steam / "blender.exe"] + [e for e in exes if es_vieja(e)])
+    apps = [APPS_MAC / "Blender.app"]
+    apps += sorted(APPS_MAC.glob("Blender*.app"), key=version_carpeta, reverse=True)
+    apps += sorted((Path.home() / "Applications").glob("Blender*.app"), key=version_carpeta, reverse=True)
+    return sorted((a / "Contents/MacOS/Blender" for a in apps), key=es_vieja)   # estable: las viejas, al final
 
 
 def find_blender(config_bin: str) -> str:
@@ -47,14 +75,36 @@ def find_blender(config_bin: str) -> str:
     if Path(config_bin).is_file():
         return config_bin
     for exe in blender_candidates():
-        if exe.exists():
-            return str(exe)
+        if not exe.exists():
+            continue
+        if es_vieja(exe):                 # las viejas van al final: si llegó aquí, no hay otra
+            nombre = (exe.parent.name if exe.parent.name != "MacOS"
+                      else "Blender " + ".".join(map(str, version_blender(exe))))
+            sys.exit(f"ERROR: tienes {nombre}, que es una versión vieja. Instala 5.2 o más nuevo desde "
+                     "blender.org/download (o pon la ruta de tu Blender 5.2 en blender_bin de pipeline/config.local.json)."
+                     + barras_windows())
+        return str(exe)
+    sys.path.insert(0, str(SCRIPT_DIR.parent / "setup"))
+    from check import orden, pide_ampersand  # setup/check.py: el mismo Python y las mismas rutas que el chequeo
+    nota = "     En PowerShell, pon & delante:\n" if pide_ampersand() else ""
     sys.exit("ERROR: no encuentro Blender. Tienes dos caminos:\n"
              "  1) Local: instálalo desde blender.org/download (5.2 o más nuevo) o pon su ruta en "
-             "blender_bin de pipeline/config.local.json.\n"
+             f"blender_bin de pipeline/config.local.json.{barras_windows()}\n"
              "  2) En la nube, sin Blender local: lee formatos/render-nube.md (Claude lo hace con el conector de "
-             "Higgsfield). Empieza con `python3 pipeline/cloud_pack.py <slug> --etapa stills`. Ojo: la nube gasta "
-             "créditos de Higgsfield (L40S ~71 cr/h; un short low-poly entero ronda 12 cr) además de Fish Audio.")
+             "Higgsfield). Empieza con esta orden:\n"
+             f"{nota}     `{orden('pipeline/cloud_pack.py', '<slug> --etapa stills', aviso=False)}`\n"
+             "     Ojo: la nube gasta créditos de Higgsfield, además de Fish Audio (L40S ~71 cr/h; un short low-poly "
+             "entero ronda 17-18 cr: 12 entre stills y clay y 5-6 el render; la cifra de tu short la da "
+             "`studio.py estimar <slug>`).")
+
+
+def barras_windows() -> str:
+    """Cómo escribir la ruta en config.local.json; solo hace falta en Windows."""
+    if not IS_WIN:
+        return ""
+    sys.path.insert(0, str(SCRIPT_DIR.parent / "setup"))
+    from check import BARRAS
+    return f" Ojo: {BARRAS}."
 
 
 def motor_psx(fmt: dict, motor: str | None) -> tuple[str, int]:
@@ -96,7 +146,7 @@ def render_por_planos(args, blender, blend, outdir, engine, res_x, res_y, fps, s
     if args.fmt in ("roblox", "roblox-premium"):
         if args.estilo == "psx":
             raise ValueError("Roblox no admite acabado PSX")
-        subprocess.run([sys.executable, "-I", str(SCRIPT_DIR / "roblox_textures.py"),
+        subprocess.run([sys.executable, "-EXutf8", str(SCRIPT_DIR / "roblox_textures.py"),
                         "--out", str(short / "assets/roblox")], check=True)
     shots = json.loads((short / "shots.json").read_text(encoding="utf-8"))
     ids = [int(s.get("id", i + 1)) for i, s in enumerate(shots)]
@@ -134,7 +184,8 @@ def render_por_planos(args, blender, blend, outdir, engine, res_x, res_y, fps, s
         if not IS_WIN and shutil.which("caffeinate"):
             cmd = ["caffeinate", "-i"] + cmd
         t0 = time.time()
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        with despierto():
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         log = proc.stdout + proc.stderr
         ok = proc.returncode == 0 and f"PLANO_OK {sid}" in log
         print(f"  plano {sid:2d}: {'OK' if ok else 'FALLA'} en {time.time() - t0:.1f}s")
@@ -184,7 +235,7 @@ def main():
         ap.error("--benchmark necesita exactamente un plano: --shots N")
 
     if not CONFIG_PATH.exists():
-        sys.exit(f"ERROR: missing {CONFIG_PATH}")
+        sys.exit(f"ERROR: falta {CONFIG_PATH}")
 
     cfg = registro.load_config(CONFIG_PATH)   # incluye config.local.json (p. ej. blender_bin)
     try:
@@ -198,7 +249,7 @@ def main():
     if args.fmt == "cartoon" and args.estilo == "psx":
         sys.exit("Cartoon y PSX son acabados distintos; usa --estilo cartoon")
     if not blend.exists() and args.fmt != "cartoon":
-        sys.exit(f"ERROR: {blend} not found")
+        sys.exit(f"ERROR: no encuentro {blend}")
 
     outdir = Path(args.outdir).resolve()
     outdir.mkdir(parents=True, exist_ok=True)
@@ -207,7 +258,8 @@ def main():
         sys.path.insert(0, str(SCRIPT_DIR))
         from render_doc import render_project
         try:
-            sys.exit(render_project(args, cfg))
+            with despierto():
+                sys.exit(render_project(args, cfg))
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             sys.exit(f"FALLA — {exc}")
 
@@ -235,11 +287,11 @@ def main():
 
     outdir_str = str(outdir).replace("\\", "/")
 
-    print(f"=== canal-faceless render ===")
-    print(f"  Blend:  {blend}")
-    print(f"  Output: {outdir}")
-    print(f"  Format: {args.fmt} ({engine} {res_x}x{res_y} @{fps}fps)")
-    print(f"  OS:     {platform.system()}")
+    print("=== canal-faceless render ===")
+    print(f"  Blend:   {blend}")
+    print(f"  Salida:  {outdir}")
+    print(f"  Formato: {args.fmt} ({engine} {res_x}x{res_y} @{fps}fps)")
+    print(f"  Sistema: {platform.system()}")
 
     if args.short:
         sys.exit(render_por_planos(args, blender, blend, outdir, engine, res_x, res_y, fps,
@@ -256,10 +308,11 @@ def main():
     if not IS_WIN and shutil.which("caffeinate"):   # caffeinate solo existe en macOS
         cmd = ["caffeinate", "-i"] + cmd
 
-    print("  Rendering...")
+    print("  Renderizando…")
     t0 = time.time()
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    with despierto():
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     for line in (proc.stdout + proc.stderr).splitlines():
         if any(k in line for k in ("Fra:", "Saved:", "Error", "WARNING")):
             print(f"    {line.strip()}")
@@ -269,11 +322,11 @@ def main():
 
     os.unlink(render_py.name)
 
-    print(f"  Done: {len(frames)} frames in {elapsed:.1f}s")
-    print(f"  Output: {outdir}")
+    print(f"  Listo: {len(frames)} cuadros en {elapsed:.1f} s")
+    print(f"  Salida: {outdir}")
 
     if proc.returncode != 0:
-        print(f"  WARNING: Blender exited with code {proc.returncode}", file=sys.stderr)
+        print(f"  AVISO: Blender salió con código {proc.returncode}", file=sys.stderr)
         sys.exit(proc.returncode)
 
 

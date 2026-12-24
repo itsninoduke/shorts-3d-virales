@@ -204,12 +204,12 @@ def load_config(path=None, *, local=True):
     format_registry, ese espejo no sustituye los JSON del registro.
     """
     path = Path(path) if path else PIPELINE_DIR / "config.json"
-    config = json.loads(path.read_text(encoding="utf-8"))
+    config = json.loads(path.read_text(encoding="utf-8-sig"))
     legacy = {} if config.get("format_registry") else config.get("formats", {})
     config["formats"] = merge(load_formats(), legacy)
     private = path.with_name("config.local.json")
     if local and private.is_file():
-        config = merge(config, json.loads(private.read_text(encoding="utf-8")))
+        config = merge(config, json.loads(private.read_text(encoding="utf-8-sig")))
     return config
 
 
@@ -264,7 +264,7 @@ def gate_command(spec, directory, video=None):
     for filename, flags in spec.get("optional_files", {}).items():
         if (directory / filename).exists():
             args.extend(str(arg).format_map(values) for arg in flags)
-    return [sys.executable, "-I", str(script), *args]
+    return [sys.executable, "-EXutf8", str(script), *args]
 
 
 def load_commands(directories=None):

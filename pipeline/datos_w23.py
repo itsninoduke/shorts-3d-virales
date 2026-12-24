@@ -60,8 +60,8 @@ def main(owid, wb, out):
     for r in rd(wb/'births.csv'):
         v = r['births__sex_all__age_all__variant_estimates']
         if v: births[(r['entity'], int(r['year']))] = float(v)
-    ctry = {c['id']: c for c in json.load(open(wb/'ctry.json'))[1] if c['region']['id'] != 'NA'}
-    gni = {g['countryiso3code']: g['value'] for g in json.load(open(wb/'gni.json'))[1] if g['value'] and g['countryiso3code'] in ctry}
+    ctry = {c['id']: c for c in json.load(open(wb/'ctry.json', encoding="utf-8"))[1] if c['region']['id'] != 'NA'}
+    gni = {g['countryiso3code']: g['value'] for g in json.load(open(wb/'gni.json', encoding="utf-8"))[1] if g['value'] and g['countryiso3code'] in ctry}
     paises = []
     for (ent, code, y), p in pop.items():
         if y != 2023 or len(code) != 3 or code.startswith('OWID'): continue
@@ -80,7 +80,7 @@ def main(owid, wb, out):
              'vida1950': le[('World', 1950)], 'europa2024': pop[('Europe (UN)', '', 2024)] if ('Europe (UN)', '', 2024) in pop else None}
     for (e, c, y), p in pop.items():
         if e == 'Europe (UN)' and y == 2024: mundo['europa2024'] = p
-    json.dump({'fuente': FUENTE, 'paises': paises, 'nacimientos': nac, 'mundo': mundo}, open(out, 'w'), ensure_ascii=False, indent=1)
+    json.dump({'fuente': FUENTE, 'paises': paises, 'nacimientos': nac, 'mundo': mundo}, open(out, 'w', encoding="utf-8"), ensure_ascii=False, indent=1)
     print('PASA', len(paises), 'países;', len(nac), 'series; mundo', mundo)
 
 

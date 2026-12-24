@@ -11,6 +11,7 @@ Uso:
     python3 pipeline/studio.py status tiburones
 """
 import argparse
+import contextlib
 import json
 import os
 import platform
@@ -42,6 +43,7 @@ FORMATOS_DIR = SKILL_ROOT / "formatos"
 BLENDER_DIR = SKILL_ROOT / "blender"
 RECURSOS_DIR = SKILL_ROOT / "recursos"
 sys.path.insert(0, str(SKILL_ROOT))
+from despierto import despierto
 from registro import (load_formats, format_ids, get_format, project_format, render_config,
                       new_meta, validate_meta, gate_specs, gate_inputs, gate_command, load_commands)
 
@@ -151,7 +153,7 @@ def run_script(script_name: str, args: list[str], cwd: Path | None = None) -> in
     script = PIPELINE_DIR / script_name
     if not script.exists():
         sys.exit(f"Script no encontrado: {script}")
-    cmd = [sys.executable, "-I", str(script)] + args
+    cmd = [sys.executable, "-EXutf8", str(script)] + args
     sys.stdout.flush()  # que los mensajes salgan en orden con los del script hijo
     result = subprocess.run(cmd, cwd=cwd)
     return result.returncode
@@ -283,8 +285,13 @@ def main(argv=None):
                 profile = project_format(directory)
                 if profile.get("adapter"):
                     module, function = profile["adapter"].split(":", 1)
-                    if getattr(importlib.import_module(module), function)(sys.modules[__name__], args):
-                        return
+                    adaptador = getattr(importlib.import_module(module), function)
+                    # render largos fuera de render.py (cartoon pro…): que el equipo no se duerma
+                    largo = args.command in ("render", "stills", "clay") or (
+                        profile["id"] == "resulta-que" and args.command in ("armar", "audio"))  # también renderizan
+                    with despierto() if largo else contextlib.nullcontext():
+                        if adaptador(sys.modules[__name__], args):
+                            return
         return args.handler(args)
     except (ValueError, OSError) as exc:
         raise SystemExit(f"FALLA: {exc}") from None

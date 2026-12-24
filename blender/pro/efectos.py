@@ -111,7 +111,7 @@ def _mover(me, co):
 
 
 def _ocultar(o):
-    o.scale = (0, 0, 0)
+    o.scale = (1e-4,) * 3                       # nunca 0: una matriz degenerada con desenfoque de movimiento barre toda la imagen
 
 
 def _suave(a, b, x):
@@ -190,9 +190,12 @@ def _plano(hexa, alfa=1.0):
     return m
 
 
-def _mat_bocanada(color, opacidad=1.0, borde=.5, relleno=.22):
-    """Bocanada suave. Del objeto lee `color` = (opacidad, erosión, tono)."""
-    nombre = f"fx_bocanada_{color}_{opacidad:.2f}_{borde:.2f}_{relleno:.2f}"
+def _mat_bocanada(color, opacidad=1.0, relleno=.40):
+    """Bocanada de polvo o humo: masa blanda de borde deshecho. Del objeto lee `color` = (opacidad, erosión, tono).
+
+    `relleno` es la luz propia: aplana la sombra entre lóbulos, que es lo que hace que el polvo parezca plastilina.
+    """
+    nombre = f"fx_bocanada_{color}_{opacidad:.2f}_{relleno:.2f}"
     m, n, l = materiales.nuevo(nombre)
     if n is None:
         return m
@@ -218,12 +221,17 @@ def _mat_bocanada(color, opacidad=1.0, borde=.5, relleno=.22):
     b.inputs["Roughness"].default_value = 1.0
     b.inputs["Specular IOR Level"].default_value = 0.0
 
-    # borde suave: lo que se ve de canto se desvanece
+    # borde suave: lo que se ve de canto se desvanece, y un ruido fino lo deja irregular
+    tc = n.new("ShaderNodeTexCoord")
     lw = n.new("ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = .5
-    canto = rango(lw.outputs["Facing"], borde, .97, 1.0, 0.0)
-    # erosión: un ruido grande se va comiendo la bocanada al disiparse
-    tc = n.new("ShaderNodeTexCoord")
+    fino = n.new("ShaderNodeTexNoise")
+    for k, v in (("Scale", 2.6), ("Detail", 4), ("Roughness", .62)):
+        fino.inputs[k].default_value = v
+    l.new(tc.outputs["Object"], fino.inputs["Vector"])
+    roto = mat("MULTIPLY", mat("SUBTRACT", fino.outputs["Fac"], .5), .8)
+    canto = rango(mat("ADD", lw.outputs["Facing"], roto), 0.0, .80, 1.0, 0.0)
+    # erosión: otro ruido se va comiendo la bocanada al disiparse
     suma = n.new("ShaderNodeVectorMath")
     suma.operation = "ADD"
     l.new(tc.outputs["Object"], suma.inputs[0])
@@ -233,12 +241,12 @@ def _mat_bocanada(color, opacidad=1.0, borde=.5, relleno=.22):
     l.new(info.outputs["Random"], az.inputs["Scale"])
     l.new(az.outputs[0], suma.inputs[1])
     ru = n.new("ShaderNodeTexNoise")
-    ru.inputs["Scale"].default_value = 1.25
-    ru.inputs["Detail"].default_value = 1
+    ru.inputs["Scale"].default_value = 2.0
+    ru.inputs["Detail"].default_value = 5
     l.new(suma.outputs[0], ru.inputs["Vector"])
     valor = rango(ru.outputs["Fac"], .32, .68)
     ero = sep.outputs["Green"]
-    comido = rango(valor, mat("SUBTRACT", ero, .34), mat("ADD", ero, .34))
+    comido = rango(valor, mat("SUBTRACT", ero, .60), mat("ADD", ero, .60))
     alfa = mat("MULTIPLY", mat("MULTIPLY", canto, comido), mat("MULTIPLY", sep.outputs["Red"], opacidad))
     l.new(alfa, b.inputs["Alpha"])
     return m
@@ -297,7 +305,7 @@ def _icoesfera(nivel=4):
 
 
 def _bocanadas(material, variantes=8):
-    """Mallas de coliflor: unión de lóbulos esféricos, con las aristas apenas suavizadas. Radio ≈ 1."""
+    """Mallas de nube: unión de lóbulos esféricos con los surcos bien suavizados. Radio ≈ 1."""
     clave = ("boc", material.name)
     if clave in _CACHE:
         return _CACHE[clave]
@@ -318,7 +326,7 @@ def _bocanadas(material, variantes=8):
             p = u @ (eje * d)
             disc = p * p - d * d + r * r
             radio = np.maximum(radio, np.where(disc > 0, p + np.sqrt(np.maximum(disc, 0)), 0))
-        for _ in range(3):
+        for _ in range(14):
             media = np.bincount(aristas[:, 0], weights=radio[aristas[:, 1]], minlength=len(u)) / grado
             radio = .45 * radio + .55 * media
         mallas.append(_malla(f"fx_boc_{k}", u * (radio / radio.mean())[:, None], caras, material, suave=True))
@@ -330,17 +338,19 @@ def _nueva_bocanada(nombre, material, padre, rng):
     mallas = _bocanadas(material)
     o = _obj(nombre, mallas[rng.randrange(len(mallas))], padre)
     o.rotation_mode = "XYZ"
+    o.cycles.use_motion_blur = False            # nacen y mueren de un cuadro a otro: el desenfoque uniría los dos sitios con un barrido
     return o
 
 
 def _poner_bocanada(o, pos, radio, opacidad, erosion, tono, giro):
-    if opacidad <= .004 or erosion >= 1.34 or radio <= .001:
+    """`erosion` va de 0 (recién nacida) a 1 (deshecha). Ni la más nueva es maciza: por eso arranca en .34."""
+    if opacidad <= .004 or radio <= .001:
         _ocultar(o)
         return
     o.location = pos
     o.scale = (radio,) * 3
     o.rotation_euler = giro
-    o.color = (opacidad, erosion, tono, 1)
+    o.color = (opacidad, .34 + .70 * erosion, tono, 1)
 
 
 # ───────────────────────────── humo y polvo ─────────────────────────────
@@ -379,7 +389,7 @@ def humo_columna(origen, ini, fin, altura=9, ancho=1.2, color="#8C8F94", densida
             giro = (s[6] * 6.28 + u * (s[7] - .5) * 3, s[7] * 6.28 + u * (s[8] - .5) * 3, s[8] * 6.28 + u * 1.5)
             r *= 1 - .3 * _suave(.8, 1, u)
             alfa = _suave(0, .025, u) * (1 - _suave(.55, .98, u) ** 1.3)
-            _poner_bocanada(o, pos, r, alfa, -.4 + 1.2 * _suave(.55, 1.0, u), .72 * s[1] + .25 * u, giro)
+            _poner_bocanada(o, pos, r, alfa, _suave(.55, 1.0, u), .72 * s[1] + .25 * u, giro)
 
     _registrar(poner)
     return raiz
@@ -400,7 +410,7 @@ def polvo_impacto(origen, cuadro, radio=2.2, color="#C9B48F", direccion=(0, 0, 1
     raiz = _vacio("fx_polvo", pos=origen)
     raiz.rotation_mode = "QUATERNION"
     raiz.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(direccion).normalized())
-    mat = _mat_bocanada(color, 1.0, borde=.55, relleno=.2)
+    mat = _mat_bocanada(color)
     piezas = []
 
     def agregar(destino, r, retraso, sube):
@@ -435,7 +445,7 @@ def polvo_impacto(origen, cuadro, radio=2.2, color="#C9B48F", direccion=(0, 0, 1
             tam = r * (.45 + .55 * min(1, (t + .6) / 2.6)) * (1 + .02 * t) * (1 - (.3 + .3 * s[4]) * _suave(11, 25, t))
             pos.z += radio * .12 * s[3] * _suave(6, 25, t)
             giro = (s[0] * 6.28 + t * .03 * (s[3] - .5), s[1] * 6.28 + t * .04 * (s[4] - .5), s[2] * 6.28)
-            _poner_bocanada(o, pos, tam, 1 - _suave(8, 25, t) ** 1.2, -.4 + 1.25 * _suave(8, 25, t), .25 + .75 * s[5], giro)
+            _poner_bocanada(o, pos, tam, 1 - _suave(8, 25, t) ** 1.2, _suave(8, 25, t), .25 + .75 * s[5], giro)
 
     _registrar(poner)
     terrones = []
@@ -472,7 +482,7 @@ def _volar(o, cuadro, gravedad, v0, tam, rng, dura):
         p = v0 * t + gravedad * (.5 * t * t)
         p.z = max(p.z, tam * .5)
         o.location = p
-        o.scale = (tam * (1 - _suave(dura * .7, dura, f - cuadro)),) * 3
+        o.scale = (max(1e-4, tam * (1 - _suave(dura * .7, dura, f - cuadro))),) * 3
         o.rotation_axis_angle = (giro * t, *eje)
 
     _registrar(poner)
@@ -493,7 +503,7 @@ def polvo_ruedas(vehiculo_raiz, ini, fin, color="#CDB893", tam=.36, semilla=4):
             puntos[f] = [vehiculo_raiz.matrix_world @ Vector((x, -1.4, .3)) for x in (-.85, .85)]
     escena.frame_set(antes)
     raiz = _vacio("fx_estela")
-    mat = _mat_bocanada(color, .9, borde=.5, relleno=.2)
+    mat = _mat_bocanada(color, .9)
     piezas = []
     for f in range(int(ini), int(fin) + 1):
         for i, p in enumerate(puntos[f]):
@@ -514,7 +524,7 @@ def polvo_ruedas(vehiculo_raiz, ini, fin, color="#CDB893", tam=.36, semilla=4):
                 continue
             pos = q + Vector(((s[0] - .5) * .06 * t, (s[1] - .5) * .06 * t, t * (.008 + .05 * s[2] * s[2])))
             r = tam * (.35 + .8 * _suave(0, 10, t) + .018 * t) * (.45 + 1.0 * s[3] * s[3] + .25) * (.5 + .5 * fuerza)
-            _poner_bocanada(o, pos, r, fuerza * (1 - _suave(6, 24, t)), -.4 + 1.2 * _suave(8, 24, t), s[4],
+            _poner_bocanada(o, pos, r, fuerza * (1 - _suave(6, 24, t)), _suave(8, 24, t), s[4],
                             (s[0] * 6, s[1] * 6, s[5] * 6))
 
     _registrar(poner)
@@ -675,7 +685,7 @@ def rueda_suelta(objeto, cuadro, desde, hacia, botes=3, altura=1.3, segundos=2.0
     def poner(f):
         t = f - cuadro
         for x, s in originales:
-            x.scale = (0, 0, 0) if t >= 0 else s
+            x.scale = (1e-4,) * 3 if t >= 0 else s
         if t < 0:
             _ocultar(o)
             return
@@ -825,7 +835,7 @@ def hojas_cayendo(origen, ini, fin, cantidad=60, radio=4.0, color="#4F9427", tam
             o.rotation_euler = (libre * (.9 * math.cos(seg * 3.2 + fase) + (s[4] - .5)),
                                 libre * (.6 * math.sin(seg * 4.1 + fase)),
                                 s[5] * 6.28 + seg * (s[6] - .5) * 3 * libre)
-            o.scale = (tam * (.75 + .5 * s[7]) * (1 - _suave(vida - 8, vida, t)),) * 3
+            o.scale = (tam * (.75 + .5 * s[7]) * max(1e-4, 1 - _suave(vida - 8, vida, t)),) * 3
 
     def rng_z(s):
         return (s[3] - .5) * radio * .35
@@ -939,7 +949,7 @@ def billetes(origen, ini, fin, piezas=None, cantidad=60, radio=2.0, suelo=0.0, s
             o.rotation_euler = (libre * (1.15 * math.sin(seg * 4.2 + fase) + .5),
                                 libre * .8 * math.cos(seg * 3.1 + fase),
                                 s[5] * 6.28 + libre * seg * (s[6] - .5) * 4)
-            o.scale = escala * (1 - _suave(vida - 10, vida, t))
+            o.scale = escala * max(1e-4, 1 - _suave(vida - 10, vida, t))
 
     _registrar(poner)
     return raiz
@@ -1076,7 +1086,7 @@ def vapor_orejas(objeto, ini, fin, oreja=.25, camara=None, desplaza=(0, 0, 0), s
     """Chorros de vapor a presión por las dos orejas. `oreja` es la distancia del centro de la cabeza a la oreja."""
     rng = random.Random(semilla)
     raiz = _anclar("fx_vapor", objeto, camara, desplaza)
-    mat = _mat_bocanada("#F4F7FA", .97, borde=.62, relleno=.35)
+    mat = _mat_bocanada("#F4F7FA", .97, relleno=.55)
     vida, paso, n = 14, 1.6, 10
     piezas = [(lado, k, _nueva_bocanada("fx_vapor_b", mat, raiz, rng), [rng.random() for _ in range(5)])
               for lado in (-1, 1) for k in range(n)]
@@ -1094,7 +1104,7 @@ def vapor_orejas(objeto, ini, fin, oreja=.25, camara=None, desplaza=(0, 0, 0), s
             pos = (lado * (oreja * 1.05 + oreja * 2.7 * av), oreja * (1.5 * av * av + (s[0] - .5) * .35 * u),
                    oreja * .2)
             r = oreja * (.13 + .55 * av) * (.85 + .3 * s[1])
-            _poner_bocanada(o, pos, r, 1 - _suave(.5, 1, u), -.4 + 1.2 * _suave(.6, 1, u), .6 + .4 * s[2],
+            _poner_bocanada(o, pos, r, 1 - _suave(.5, 1, u), _suave(.6, 1, u), .6 + .4 * s[2],
                             (s[2] * 6, s[3] * 6, s[4] * 6))
             o.visible_shadow = False
 
@@ -1109,6 +1119,7 @@ def lineas_velocidad(camara, ini, fin, cantidad=46, color="#FFFFFF", semilla=13)
     hondo = 1.0
     k = hondo / -esquinas[0].z
     mx, my = abs(esquinas[0].x * k), abs(esquinas[0].y * k)
+    lejos = max(1.0, cam.data.lens / cam.get("lente_min", cam.data.lens))              # si la lente se abre en el plano, esperan más afuera
     raiz = _vacio("fx_veloz", cam, (0, 0, -hondo))
     mat = _plano(color, .72)
     caras = [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(cantidad)]
@@ -1116,16 +1127,12 @@ def lineas_velocidad(camara, ini, fin, cantidad=46, color="#FFFFFF", semilla=13)
     o = _obj("fx_veloz", me, raiz, sombra=False)
 
     def poner(f):
-        if not ini <= f <= fin:
-            _ocultar(o)
-            return
-        o.scale = (1, 1, 1)
         rng = random.Random(semilla * 1000 + int(f) // 2)
         v = []
         for i in range(cantidad):
             a = (i + rng.random()) / cantidad * math.tau
             c, s = math.cos(a) * mx, math.sin(a) * my
-            fuera, dentro = 1.5, rng.uniform(.66, 1.0)
+            fuera, dentro = (1.5, rng.uniform(.66, 1.0)) if ini <= f <= fin else (1.5 * lejos, 1.45 * lejos)     # apagadas esperan fuera del cuadro: con escala, el desenfoque las estira desde el centro
             w = rng.uniform(.004, .016) * mx * 2
             largo = math.hypot(c, s)
             px, py = -s / largo * w, c / largo * w
@@ -1369,10 +1376,10 @@ def salpicaduras(zona, ini, fin, cantidad=90, suelo=0.0, tam=.13, semilla=16):
             p = (g.uniform(zona[0], zona[1]), g.uniform(zona[2], zona[3]), suelo + .006)
             a.location = b.location = p
             r = tam * g.uniform(.7, 1.3)
-            a.scale = (r * (.25 + .9 * u) * (1 - _suave(.7, 1, u)),) * 2 + (1,)
+            a.scale = (max(1e-4, r * (.25 + .9 * u) * (1 - _suave(.7, 1, u))),) * 2 + (1,)
             h = math.sin(u / .6 * math.pi) if u < .55 and i % 3 else 0.0     # corona solo al inicio y de pie
             h = .45 + .55 * h if h > 0 else 0.0
-            b.scale = (r * (.35 + .5 * u), r * (.35 + .5 * u), r * h * .9) if h > 0 else (0, 0, 0)
+            b.scale = (r * (.35 + .5 * u), r * (.35 + .5 * u), r * h * .9) if h > 0 else (1e-4,) * 3
             b.rotation_euler = (0, 0, g.uniform(0, 6))
 
     _registrar(poner)
@@ -1455,7 +1462,7 @@ def gotas_cristal(objeto_parabrisas, ini, fin, cantidad=240, tam=.014, semilla=1
                 d *= 1.25 * (1 - _suave(36, 45, k))
             o.location = pos - baja * (d * (estira - 1) * .8)
             crece = min(1.0, t / 3)
-            o.scale = (d * estira * crece, d * crece, d * .42 * crece)
+            o.scale = tuple(max(1e-4, q * crece) for q in (d * estira, d, d * .42))
 
     _registrar(poner)
     return raiz

@@ -41,7 +41,7 @@ class Etapas(unittest.TestCase):
 
     def test_ningun_glb_versionado(self):
         import subprocess
-        out = subprocess.run(["git", "ls-files", "ejemplos/miniatura-calco/*.glb"], cwd=ROOT, capture_output=True, text=True).stdout
+        out = subprocess.run(["git", "ls-files", "ejemplos/miniatura-calco/*.glb"], cwd=ROOT, capture_output=True, encoding="utf-8", text=True).stdout
         self.assertEqual(out.strip(), "")
 
     @unittest.skipUnless((Path(__file__).resolve().parents[1] / "ejemplos/miniatura-calco").exists(), "material interno: no viaja en el zip")
@@ -79,6 +79,17 @@ class Instruccion(unittest.TestCase):
         self.assertEqual(len(e["personas"]), 1)
         self.assertEqual({p["kind"] for p in e["props"]}, {"cajero", "billetes"})
         self.assertEqual(e["etiquetas"], ["HACKER", "CAJERO"])
+
+    def test_el_maletin_lleva_lo_que_pide_la_frase(self):
+        for frase, contenido in (("Un hombre con un maletín de pistolas", "pistolas"),
+                                 ("Una mujer con un maletín abierto lleno de armas y un cajero", "pistolas"),
+                                 ("Las pistolas en el maletín y un hacker", "pistolas"),
+                                 ("Un hombre junto a un maletín vacío", "vacio"),
+                                 ("Un maletín y un cajero vacío", None), ("Un maletín y una pistola al lado", None),
+                                 ("Un hacker con un maletín lleno de billetes", None)):
+            with self.subTest(frase=frase):
+                props = {p["kind"]: p for p in I.plan_desde_instruccion(frase + ", «PRUEBA»")["props"]}
+                self.assertEqual(props["maletin"].get("contenido"), contenido)
 
     def test_plan_valido_y_preset(self):
         plan = I.plan_desde_instruccion("Un hacker y un cajero con billetes, etiquetas «HACKER» y «CAJERO»")

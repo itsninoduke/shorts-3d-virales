@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Subtítulos Roblox a 1080x1920 nativo; Pillow + ffmpeg, sin servicios."""
 import argparse
+import difflib
 import json
 import math
 import os
@@ -18,10 +19,12 @@ from PIL import Image, ImageDraw, ImageFont
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from finish_psx import frame_sequence, read_list, interval, audio_duration, write_srt, perfil_formato
+    from finish_psx import frame_sequence, read_list, audio_duration, write_srt, perfil_formato
+    from guion_dialogo import LINEA
     import subtitulos
 else:
-    from .finish_psx import frame_sequence, read_list, interval, audio_duration, write_srt, perfil_formato
+    from .finish_psx import frame_sequence, read_list, audio_duration, write_srt, perfil_formato
+    from .guion_dialogo import LINEA
     from . import subtitulos
 
 FORMATO = 'roblox'
@@ -56,63 +59,101 @@ def normalized(text):
                    if c.isalnum())
 
 
+SIGLAS = set('adn afk ai api atm bbc bios cctv ceo cia cpu ddos dni ee eeuu fbi gif gpu gta hdmi http https ia id ig ios ip iva lan led nasa '
+             'ok onu op otan ovni pib pin ram rom sim sos ssd uci ue url usa usb usbc uu vip wifi'.split())
+
+
+def es_sigla(letras):
+    """«TV», «PC», «GPS»: sin vocales; las demás, en la lista. «SHHH» o «GRRR» repiten letra: son ruidos, no siglas."""
+    return letras in SIGLAS or not (set(letras) & set('aeiou') or re.search(r'([a-z])\1', letras))
+
+
+def gritos(textos, archivo):
+    """Qué palabras gritan: las que van entre «» y las escritas en MAYÚSCULAS. Una letra suelta («Y salió»), una sigla («la TV»)
+    o un número solo gritan si lo hace la palabra de al lado dentro de la misma frase («VOY A POR LA TV»)."""
+    grita, dudosas, dentro = [], [], False
+    for i, texto in enumerate(textos):
+        dentro = dentro or '«' in texto
+        letras = normalized(texto)
+        dudosa = (texto.isupper() or not any(c.isalpha() for c in letras)) and (sum(c.isalpha() for c in letras) < 2 or es_sigla(letras))
+        if dudosa and texto.isupper() and '¡' in texto and '!' in texto:
+            dudosa = False
+        grita.append(dentro or (texto.isupper() and not dudosa))
+        if dudosa and not dentro:
+            dudosas.append(i)
+        if '»' in texto:
+            dentro = False
+    if dentro:
+        raise ValueError(f'{archivo} tiene « sin cerrar')
+    corte = [i + 1 == len(textos) or '«' in textos[i + 1] or textos[i][-1:] in '.,?!;:…»' for i in range(len(textos))]   # entre i e i+1
+    for i in dudosas + dudosas[::-1]:
+        grita[i] = grita[i] or (i > 0 and grita[i - 1] and not corte[i - 1]) or (not corte[i] and grita[i + 1])
+    return grita
+
+
 def script_tokens(script):
-    """«...» y mayúsculas marcan gritos; # comentarios no llegan a la voz."""
-    quoted = False
-    result = []
-    script = '\n'.join(l for l in script.splitlines() if not l.lstrip().startswith('#'))
-    prev_marker = False
-    for token in script.split():
-        # «>> NOMBRE:» es la etiqueta del hablante, no una palabra que se diga.
-        if token == '>>':
-            prev_marker = True
-            continue
-        if prev_marker:
-            prev_marker = False
-            if token.endswith(':'):
-                continue
-        if '«' in token:
-            quoted = True
-        clean = token.strip('«»')
-        shout = quoted or clean.isupper()
-        if normalized(clean):
-            result.append((clean, shout))
-        if '»' in token:
-            quoted = False
-    if quoted:
-        raise ValueError('El guion tiene « sin cerrar')
-    return result
+    """«...» y mayúsculas marcan gritos; ni los # comentarios ni la etiqueta del hablante («>> EL NOOB:») llegan a la voz."""
+    lineas = [l for l in script.splitlines() if not l.lstrip().startswith('#')]
+    result = ' '.join(LINEA.sub(lambda m: m[2].strip().strip('"“”'), l) for l in lineas).split()
+    return [(token.replace('«', '').replace('»', ''), shout) for token, shout in zip(result, gritos(result, 'say.txt')) if normalized(token)]
 
 
-def subtitle_groups(words, script=None, max_words=3):
-    tokens = script_tokens(script) if script is not None else None
-    if tokens is not None and len(tokens) != len(words):
-        raise ValueError('say.txt y words.json tienen distinta cantidad de palabras; realinea la voz')
-    entries, quoted, previous = [], False, 0.0
-    for i, word in enumerate(words):
-        start, end = interval(word, 'start', 'end')
+PARECIDO_MIN = .9   # voces reales medidas: 0,96–1; por debajo, la voz es de otro guion
+
+
+def subtitle_entries(words, script=None):
+    """Una entrada por palabra: tiempos de words.json; ortografía y gritos («…» o MAYÚSCULAS), de say.txt y sin comillas.
+
+    Whisper escribe «99» donde el guion dice «noventa y nueve», o parte «subsuelo» en dos: ahí se queda la palabra de la voz y
+    sale un aviso. Si no coincide ni el 90 %, falla."""
+    entries, previous = [], 0.0
+    for word in words:
+        start, end = float(word['start']), float(word['end'])
+        if not (math.isfinite(start) and math.isfinite(end) and 0 <= start <= end):   # whisper da palabras de duración cero
+            raise ValueError(f'Intervalo inválido en words.json: start={start}, end={end}')
         text = str(word['word']).strip()
-        if len(text.split()) != 1 or not normalized(text):
+        if len(text.split()) != 1:
             raise ValueError('Cada entrada de words.json necesita una palabra')
         if start < previous - 1e-6:
             raise ValueError('words.json debe estar ordenado y sin solapamientos')
         previous = end
-        if tokens is not None:
-            display, shout = tokens[i]
-            if normalized(display) != normalized(text):
-                raise ValueError(f'Palabra {i}: say.txt y words.json no coinciden')
-            text = display
-        else:
-            quoted = quoted or '«' in text
-            shout = quoted or text.isupper() or word.get('shout') is True
-            if '»' in text:
-                quoted = False
-        text = text.replace('«', '').replace('»', '')
-        entries.append(dict(t0=start, t1=end, text=text.upper() if shout else text, shout=shout))
-    if quoted:
-        raise ValueError('words.json tiene « sin cerrar')
-    groups = []
+        entries.append(dict(t0=start, t1=end, text=text, shout=word.get('shout') is True))
+    if script is None:
+        for entry, grita in zip(entries, gritos([e['text'] for e in entries], 'words.json')):
+            entry['shout'] = entry['shout'] or grita
+    else:
+        tokens = script_tokens(script)
+        dichas = [e for e in entries if normalized(e['text'])]   # un guion o unos puntos sueltos no cuentan
+        guion, voz = [normalized(t) for t, _ in tokens], [normalized(e['text']) for e in dichas]
+        iguales, distintas = 0, []
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, guion, voz, autojunk=False).get_opcodes():
+            if tag == 'equal':
+                iguales += i2 - i1
+                for (text, shout), entry in zip(tokens[i1:i2], dichas[j1:j2]):
+                    entry.update(text=text, shout=shout)
+            else:
+                distintas.append(f'«{" ".join(t for t, _ in tokens[i1:i2])}» / «{" ".join(e["text"] for e in dichas[j1:j2])}»')
+                for cifras, palabras in ((voz[j1:j2], i2 - i1), (guion[i1:i2], j2 - j1)):
+                    if cifras and all(x.isdigit() for x in cifras):      # «noventa y nueve» y «99» son lo mismo
+                        iguales += min(palabras, 6 * len(cifras))
+                        break
+                for entry in dichas[j1:j2]:
+                    entry['shout'] = any(shout for _, shout in tokens[i1:i2])
+        if iguales < PARECIDO_MIN * max(len(guion), len(voz)):
+            raise ValueError(f'say.txt y words.json no dicen lo mismo (guion / voz): {"; ".join(distintas[:4])}. Corrige words.json '
+                             '(no hace falta renderizar otra vez) o realinea la voz')
+        if distintas:
+            print(f'AVISO: en el subtítulo se queda lo que oyó whisper (guion / voz): {"; ".join(distintas)}. '
+                  'Si no te sirve, corrige words.json', file=sys.stderr)
     for entry in entries:
+        text = entry['text'].replace('«', '').replace('»', '')
+        entry['text'] = text.upper() if entry['shout'] else text
+    return entries
+
+
+def subtitle_groups(words, script=None, max_words=3):
+    groups = []
+    for entry in subtitle_entries(words, script):
         current = groups[-1] if groups else None
         candidate = (current['text'] + ' ' + entry['text']) if current else entry['text']
         if (current and len(current['text'].split()) < max_words and current['shout'] == entry['shout']
@@ -213,8 +254,10 @@ def encode(frames_dir, audio, out, fps=None, words=(), script=None, formato=None
     return dict(frames=len(frames), duration=duration, output=str(out))
 
 
-def encode_pro(frames_dir, audio, out, fps=30, words=(), formato=None):
+def encode_pro(frames_dir, audio, out, fps=30, words=(), formato=None, script=None):
     """Acabado W21: grade (sat x1,45, curva de 6 puntos, bloom) por ffmpeg -> subtítulos Exo 2 con Pillow -> x264 slow CRF 16.
+
+    Con `script` (el texto de say.txt), los gritos salen en rojo y sin comillas, y falla si la voz es de otro guion.
 
     El grade y los subtítulos van en una sola tubería sin archivos intermedios: ffmpeg lee los PNG, aplica el grade y
     entrega cuadros crudos; Python quema el subtítulo y otro ffmpeg codifica con el audio (AAC 320 k, 48 kHz)."""
@@ -229,8 +272,8 @@ def encode_pro(frames_dir, audio, out, fps=30, words=(), formato=None):
     duration = len(frames) / fps
     if audio and audio_duration(audio) > duration + 1/fps:
         raise ValueError('El audio supera los frames; amplía el último plano y vuelve a renderizar')
-    fr = roblox_subs.frases([dict(w, word=str(w['word']).strip(), quien=w.get('quien', 'NARRADOR'), fuerte=bool(w.get('fuerte') or w.get('shout')))
-                             for w in words])
+    fr = roblox_subs.frases([dict(w, word=e['text'], quien=w.get('quien') or w.get('speaker') or 'NARRADOR', fuerte=bool(e['shout'] or w.get('fuerte') or w.get('shout')))
+                             for w, e in zip(words, subtitle_entries(words, script))])
     if not fr:
         raise ValueError('Roblox necesita words.json con subtítulos')
     tiempos = roblox_subs.tiempos(fr, duration)
@@ -295,15 +338,15 @@ def main():
         formato = args.formato or registro_formato(base)
         if args.pro and perfil_formato(formato)['subs'].get('profile') == 'roblox-premium':
             args.pro = False   # premium: el color sale del render; aquí solo el subtítulo de una palabra
+        script = args.script or base / 'say.txt'
+        script = script.read_text(encoding='utf-8') if args.script or script.exists() else None
         if args.pro:
             result = encode_pro(args.frames_dir, args.audio if args.audio and args.audio.exists() else None,
                                 args.out or base / f'{base.name}_final.mp4', args.fps or 30,
-                                read_list(args.words or base / 'words.json'), args.formato or registro_formato(base))
+                                read_list(args.words or base / 'words.json'), args.formato or registro_formato(base), script)
             print('PASA acabado Roblox PRO: ' + json.dumps(result, ensure_ascii=False)); return
-        script = args.script or base / 'say.txt'
         result = encode(args.frames_dir, args.audio, args.out or base / f'{base.name}_final.mp4',
-                        args.fps, read_list(args.words or base / 'words.json'),
-                        script.read_text(encoding='utf-8') if args.script or script.exists() else None,
+                        args.fps, read_list(args.words or base / 'words.json'), script,
                         args.formato or registro_formato(base))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         p.exit(1, f'FALLA: {exc}\n')
